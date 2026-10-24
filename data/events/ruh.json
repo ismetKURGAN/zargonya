@@ -1,0 +1,76 @@
+[
+  {
+    "id": "tukenmislik",
+    "type": "random",
+    "conditions": { "min_age": 14, "max": { "ruh": 25 } },
+    "probability": 0.15,
+    "cooldown_weeks": 20,
+    "title": "Tükenmişlik",
+    "description": "Sabah alarmı çaldığında içinden ağlamak geliyor. Eskiden sevdiğin şeyler artık renksiz.",
+    "voices": [
+      { "if": { "max": { "ruh": 15 } }, "text": "[Ruh] Bu sadece yorgunluk değil. Bunu biliyorsun." }
+    ],
+    "choices": [
+      { "text": "Terapiye başla", "cost": 600, "set_flags": ["terapi", "tukenmislik"], "effects": { "ruh": 12 } },
+      { "text": "Doktora git, ilaç yazdır", "cost": 100, "set_flags": ["tukenmislik"], "effects": { "ruh": 7, "saglik": -1 } },
+      { "text": "Bir hafta izin al", "requires": { "has_job": true }, "effects": { "ruh": 8, "para": -200 } },
+      { "text": "Kimseye söyleme, devam et", "set_flags": ["tukenmislik"], "effects": { "ruh": -4, "saglik": -2 } }
+    ]
+  },
+  {
+    "id": "ruhsal_cokus",
+    "type": "random",
+    "conditions": { "min_age": 12, "max": { "ruh": 5 } },
+    "probability": 1.0,
+    "cooldown_weeks": 26,
+    "title": "Dibe Vurmak",
+    "description": "Günlerdir yataktan çıkamıyorsun. Telefonun sessizde, mesajlar okunmamış. Bir şeylerin değişmesi lazım.",
+    "choices": [
+      { "text": "Ailenden yardım iste", "requires": { "has_rel": ["anne"] }, "set_living": "aile", "set_flags": ["terapi"], "effects": { "ruh": 25, "rel:anne": 6, "sosyallik": -2 } },
+      { "text": "Hastaneye yat, profesyonel destek al", "cost": 1500, "set_flags": ["terapi"], "effects": { "ruh": 30, "saglik": 2 } },
+      { "text": "Tek başına toparlanmaya çalış", "check": { "stat": "saglik", "difficulty": 50, "success": { "text": "Yavaş yavaş, gün gün toparlandın.", "effects": { "ruh": 20 } }, "fail": { "text": "Toparlandın ama bedenin bunun bedelini ödedi.", "effects": { "ruh": 12, "saglik": -8 } } } }
+    ]
+  },
+  {
+    "id": "hobi",
+    "type": "random",
+    "conditions": { "min_age": 10 },
+    "probability": 0.02,
+    "cooldown_weeks": 52,
+    "title": "Yeni Bir Hobi",
+    "description": "Hayat sadece sınav ve maaştan ibaret olmamalı. Bir şeye başlamak istiyorsun.",
+    "choices": [
+      { "text": "Gitar kursuna yazıl", "cost": 400, "effects": { "ruh": 5, "sosyallik": 2 } },
+      { "text": "Koşuya başla", "effects": { "ruh": 3, "saglik": 4 } },
+      { "text": "Origami: kağıttan figürler katla", "effects": { "ruh": 5, "zeka": 1 } }
+    ]
+  },
+  {
+    "id": "tatil",
+    "type": "random",
+    "conditions": { "min_age": 18, "has_job": true },
+    "probability": 0.02,
+    "cooldown_weeks": 52,
+    "title": "Yıllık İzin",
+    "description": "Yıllık iznin onaylandı. Bir haftan var.",
+    "choices": [
+      { "text": "Yurt dışı tatili", "cost": 3000, "effects": { "ruh": 10, "rel:partner": 6, "sosyallik": 2 } },
+      { "text": "Memlekete, ailenin yanına git", "cost": 300, "effects": { "ruh": 5, "rel:anne": 6, "rel:baba": 4 } },
+      { "text": "İzni sat, çalışmaya devam et", "effects": { "para": 500, "ruh": -4 } }
+    ]
+  },
+  {
+    "id": "yalnizlik",
+    "type": "random",
+    "conditions": { "min_age": 18, "not_living": "aile", "max": { "sosyallik": 45 } },
+    "probability": 0.03,
+    "cooldown_weeks": 26,
+    "title": "Yalnızlık",
+    "description": "Cumartesi akşamı. Telefonun hiç çalmadı. Buzdolabının sesi evdeki tek ses.",
+    "choices": [
+      { "text": "Eski bir arkadaşı ara", "check": { "stat": "sosyallik", "difficulty": 40, "success": { "text": "Saatlerce konuştunuz.", "effects": { "ruh": 6, "rel:arkadas": 6 } }, "fail": { "text": "Açmadı.", "effects": { "ruh": -2 } } } },
+      { "text": "Bir kedi sahiplen", "cost": 200, "set_flags": ["kedi"], "effects": { "ruh": 8 } },
+      { "text": "Dizilere göm kendini", "effects": { "ruh": -2, "zeka": -1 } }
+    ]
+  }
+]

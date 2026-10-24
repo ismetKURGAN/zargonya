@@ -1,0 +1,970 @@
+[
+  {
+    "id": "evlilik_baskisi",
+    "type": "random",
+    "conditions": {
+      "min_age": 24,
+      "flags_none": [
+        "evli"
+      ],
+      "no_rel": [
+        "partner"
+      ]
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "Bayram Ziyareti",
+    "description": "Bayramda teyzen herkesin önünde sordu: 'Eee, ne zaman evleniyorsun? Yaşın geçiyor.'",
+    "choices": [
+      {
+        "text": "Görücüye çıkmayı kabul et",
+        "effects": {
+          "rel:anne": 8
+        },
+        "add_rel": {
+          "id": "partner",
+          "type": "partner",
+          "bond": 35
+        }
+      },
+      {
+        "text": "'Kariyer önce' de",
+        "effects": {
+          "sosyallik": -2
+        }
+      },
+      {
+        "text": "Konuyu siyasete çevir",
+        "effects": {
+          "sosyallik": 1,
+          "saglik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "evden_ayrilma",
+    "type": "manual",
+    "title": "Evden Ayrılmak",
+    "description": "Kendi hayatını kurmanın zamanı geldi mi? Ayrılırsan özgürsün ama kira, yemek, faturalar artık senin. Annen kapının önünde gözleri dolu bekliyor.",
+    "choices": [
+      {
+        "text": "Tek başına ev tut (depozito + eşya)",
+        "cost": 800,
+        "set_living": "ev",
+        "effects": {
+          "sosyallik": 2,
+          "saglik": 1,
+          "rel:anne": -5,
+          "rel:baba": -2
+        }
+      },
+      {
+        "text": "{arkadas} ile ortak ev tut",
+        "requires": {
+          "has_rel": [
+            "arkadas"
+          ],
+          "min": {
+            "rel:arkadas": 45
+          }
+        },
+        "cost": 400,
+        "set_living": "ortak_ev",
+        "effects": {
+          "rel:arkadas": 6,
+          "sosyallik": 3,
+          "rel:anne": -3
+        }
+      },
+      {
+        "text": "{partner} ile birlikte yaşa",
+        "requires": {
+          "has_rel": [
+            "partner"
+          ],
+          "min": {
+            "rel:partner": 60
+          }
+        },
+        "cost": 400,
+        "set_living": "ortak_ev",
+        "effects": {
+          "rel:partner": 10,
+          "saglik": 2,
+          "rel:anne": -10,
+          "rel:baba": -8
+        },
+        "set_flags": [
+          "partnerle_yasiyor"
+        ]
+      },
+      {
+        "text": "Vazgeç, biraz daha para biriktir",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "eve_donus",
+    "type": "manual",
+    "title": "Ailenin Yanına Dönmek",
+    "description": "Kira, faturalar, bitmeyen market fişleri... Ailenin evine dönmek cebini rahatlatır ama özgürlüğün kısıtlanır.",
+    "choices": [
+      {
+        "text": "Eve dön",
+        "set_living": "aile",
+        "clear_flags": [
+          "partnerle_yasiyor"
+        ],
+        "effects": {
+          "rel:anne": 5,
+          "sosyallik": -3,
+          "saglik": -1,
+          "rel:partner": -6
+        }
+      },
+      {
+        "text": "Vazgeç",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "aile_saat_baskisi",
+    "type": "random",
+    "conditions": {
+      "min_age": 15,
+      "living": "aile"
+    },
+    "probability": 0.04,
+    "cooldown_weeks": 20,
+    "title": "Akşam 11'de Evde Ol",
+    "description": "Arkadaşların doğum günü partisine çağırdı. Baban 'Saat 11'de evdesin, nokta' dedi.",
+    "choices": [
+      {
+        "text": "Söz dinle",
+        "effects": {
+          "rel:baba": 3,
+          "sosyallik": -2,
+          "rel:arkadas": -2
+        }
+      },
+      {
+        "text": "İkna etmeye çalış",
+        "check": {
+          "stat": "rel:baba",
+          "difficulty": 55,
+          "success": {
+            "text": "'Tamam ama beni ara' dedi.",
+            "effects": {
+              "sosyallik": 3,
+              "rel:arkadas": 3
+            }
+          },
+          "fail": {
+            "text": "Tartışma büyüdü, kapıyı çarptın.",
+            "effects": {
+              "rel:baba": -6,
+              "rel:anne": -2,
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Gizlice çık",
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "Kimse fark etmedi. Gecenin yıldızı sendin.",
+            "effects": {
+              "sosyallik": 5,
+              "rel:arkadas": 5
+            }
+          },
+          "fail": {
+            "text": "Eve dönünce salonun ışığı yanıyordu.",
+            "effects": {
+              "rel:baba": -10,
+              "rel:anne": -5,
+              "sicil": -1
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "anne_kahvalti",
+    "type": "random",
+    "conditions": {
+      "min_age": 17,
+      "not_living": "aile"
+    },
+    "probability": 0.05,
+    "cooldown_weeks": 10,
+    "title": "Pazar Kahvaltısı",
+    "description": "Annen aradı: 'Pazar kahvaltıya gel, börek yaptım. Dönüşte de erzak koyarım.'",
+    "choices": [
+      {
+        "text": "Git",
+        "effects": {
+          "rel:anne": 5,
+          "rel:baba": 3,
+          "para": 60,
+          "saglik": 2
+        }
+      },
+      {
+        "text": "Partnerinle git",
+        "requires": {
+          "has_rel": [
+            "partner"
+          ]
+        },
+        "check": {
+          "stat": "rel:anne",
+          "difficulty": 55,
+          "success": {
+            "text": "Annen {partner}'i çok sevdi.",
+            "effects": {
+              "rel:anne": 4,
+              "rel:partner": 8,
+              "para": 60
+            }
+          },
+          "fail": {
+            "text": "Masada buz gibi bir hava vardı.",
+            "effects": {
+              "rel:anne": -4,
+              "rel:partner": -5
+            }
+          }
+        }
+      },
+      {
+        "text": "Yorgunum, gelemem",
+        "effects": {
+          "rel:anne": -6,
+          "saglik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "kardes_ders",
+    "type": "random",
+    "conditions": {
+      "min_age": 13,
+      "has_rel": [
+        "kardes"
+      ]
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 40,
+    "title": "{kardes} Zor Durumda",
+    "description": "{kardes} matematikten kalmak üzere. Sana umutla bakıyor.",
+    "choices": [
+      {
+        "text": "Akşamları ders ver",
+        "effects": {
+          "rel:kardes": 8,
+          "zeka": 1,
+          "saglik": -1
+        }
+      },
+      {
+        "text": "Özel ders parasını sen öde",
+        "cost": 300,
+        "effects": {
+          "rel:kardes": 6,
+          "rel:anne": 3
+        }
+      },
+      {
+        "text": "Zamanım yok",
+        "effects": {
+          "rel:kardes": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "kardes_borc",
+    "type": "random",
+    "conditions": {
+      "min_age": 21,
+      "has_rel": [
+        "kardes"
+      ]
+    },
+    "probability": 0.02,
+    "cooldown_weeks": 78,
+    "title": "{kardes} Para İstiyor",
+    "description": "{kardes} utanarak aradı: 'Ev sahibine borcum var, ay sonu geri veririm.'",
+    "choices": [
+      {
+        "text": "Ver",
+        "cost": 800,
+        "effects": {
+          "rel:kardes": 10,
+          "rel:anne": 3
+        }
+      },
+      {
+        "text": "Yarısını ver",
+        "cost": 400,
+        "effects": {
+          "rel:kardes": 3
+        }
+      },
+      {
+        "text": "Benim de yok",
+        "effects": {
+          "rel:kardes": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "baba_hastane",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 19,
+      "has_rel": [
+        "baba"
+      ]
+    },
+    "probability": 0.008,
+    "title": "Baban Hastanede",
+    "description": "Gece annen ağlayarak aradı: Baban kalp krizi geçirmiş. Devlet hastanesinde ameliyat için 4 ay sonraya gün verdiler.",
+    "choices": [
+      {
+        "text": "Özel hastane masrafını öde",
+        "cost": 4000,
+        "effects": {
+          "rel:baba": 15,
+          "rel:anne": 8,
+          "saglik": -2
+        }
+      },
+      {
+        "text": "Ailece borç bul, hep birlikte öde",
+        "effects": {
+          "finans": -15,
+          "rel:baba": 8,
+          "rel:anne": 5,
+          "saglik": -3
+        }
+      },
+      {
+        "text": "Devlet hastanesinde sıra bekle",
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "Bir iptal oldu, ameliyat erkene alındı. Baban iyileşti.",
+            "effects": {
+              "rel:baba": 4
+            }
+          },
+          "fail": {
+            "text": "Bekleme sürecinde durumu ağırlaştı. Kurtuldu ama eskisi gibi değil.",
+            "effects": {
+              "finans": -10,
+              "saglik": -6,
+              "rel:baba": -4
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "arkadas_dogum_gunu",
+    "type": "random",
+    "conditions": {
+      "min_age": 9,
+      "has_rel": [
+        "arkadas"
+      ]
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "{arkadas}'ın Doğum Günü",
+    "description": "{arkadas}'ın doğum günü bu hafta. Herkes hediye alacak.",
+    "choices": [
+      {
+        "text": "Güzel bir hediye al",
+        "cost": 120,
+        "effects": {
+          "rel:arkadas": 8,
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Kendi ellerinle bir şey yap",
+        "effects": {
+          "rel:arkadas": 5,
+          "zeka": 1
+        }
+      },
+      {
+        "text": "Unutmuş gibi yap",
+        "effects": {
+          "rel:arkadas": -8
+        }
+      }
+    ]
+  },
+  {
+    "id": "arkadas_borc",
+    "type": "random",
+    "conditions": {
+      "min_age": 18,
+      "has_rel": [
+        "arkadas"
+      ]
+    },
+    "probability": 0.02,
+    "cooldown_weeks": 78,
+    "title": "{arkadas} Borç İstiyor",
+    "description": "{arkadas}: 'Kardeşim, işler kötü. 3 ay içinde geri veririm, söz.'",
+    "choices": [
+      {
+        "text": "Ver",
+        "cost": 1000,
+        "effects": {
+          "rel:arkadas": 8
+        },
+        "schedule": {
+          "weeks": 14,
+          "event_id": "arkadas_borc_iade"
+        }
+      },
+      {
+        "text": "Verme",
+        "effects": {
+          "rel:arkadas": -10
+        }
+      }
+    ]
+  },
+  {
+    "id": "arkadas_borc_iade",
+    "type": "scheduled",
+    "title": "Borç Meselesi",
+    "description": "{arkadas}'a verdiğin paranın vadesi doldu.",
+    "choices": [
+      {
+        "text": "Nazikçe hatırlat",
+        "check": {
+          "stat": "rel:arkadas",
+          "difficulty": 50,
+          "success": {
+            "text": "Parayı faiziyle geri verdi, bir de yemek ısmarladı.",
+            "effects": {
+              "para": 1100,
+              "rel:arkadas": 5
+            }
+          },
+          "fail": {
+            "text": "Telefonlarına çıkmıyor. Hem paran hem arkadaşın gitti.",
+            "effects": {
+              "rel:arkadas": -25,
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Boş ver, helal olsun",
+        "effects": {
+          "rel:arkadas": 10,
+          "itibar": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "arkadas_uzaklasti",
+    "type": "random",
+    "conditions": {
+      "has_rel": [
+        "arkadas"
+      ],
+      "max": {
+        "rel:arkadas": 20
+      }
+    },
+    "probability": 0.2,
+    "cooldown_weeks": 26,
+    "title": "Uzaklaşan Arkadaş",
+    "description": "{arkadas} ile aylardır doğru dürüst konuşmadınız. Son mesajın 'görüldü'de kaldı.",
+    "choices": [
+      {
+        "text": "Arayıp buluşma ayarla",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Eski günlerdeki gibi saatlerce güldünüz.",
+            "effects": {
+              "rel:arkadas": 25
+            }
+          },
+          "fail": {
+            "text": "Konuşacak bir şeyiniz kalmamış.",
+            "effects": {
+              "ruh": -3
+            },
+            "remove_rel": "arkadas"
+          }
+        }
+      },
+      {
+        "text": "Bırak, hayat bu",
+        "effects": {
+          "sosyallik": -2
+        },
+        "remove_rel": "arkadas"
+      }
+    ]
+  },
+  {
+    "id": "yeni_arkadas",
+    "type": "random",
+    "conditions": {
+      "min_age": 10,
+      "no_rel": [
+        "arkadas"
+      ]
+    },
+    "probability": 0.05,
+    "cooldown_weeks": 20,
+    "title": "Yeni Bir Yüz",
+    "description": "Okulda/işte biriyle aynı şeylere gülüyorsunuz. Belki bu bir arkadaşlığın başlangıcı.",
+    "choices": [
+      {
+        "text": "Kahveye davet et",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 45,
+          "success": {
+            "text": "Kahve uzadı da uzadı.",
+            "add_rel": {
+              "id": "arkadas",
+              "type": "arkadas",
+              "bond": 45
+            }
+          },
+          "fail": {
+            "text": "'Başka zaman' dedi.",
+            "effects": {
+              "ruh": -1
+            }
+          }
+        }
+      },
+      {
+        "text": "Çekin, yaklaşma",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "tanisma",
+    "type": "random",
+    "conditions": {
+      "min_age": 15,
+      "no_rel": [
+        "partner",
+        "es"
+      ]
+    },
+    "probability": 0.015,
+    "cooldown_weeks": 26,
+    "title": "Göz Göze",
+    "description": "Bir arkadaş ortamında biriyle uzun uzun sohbet ettin. Ayrılırken numaranı istedi.",
+    "choices": [
+      {
+        "text": "Ver ve ertesi gün yaz",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Birkaç buluşmadan sonra resmen sevgili oldunuz.",
+            "add_rel": {
+              "id": "partner",
+              "type": "partner",
+              "bond": 50
+            },
+            "effects": {
+              "saglik": 4
+            }
+          },
+          "fail": {
+            "text": "Mesajların kısa cevaplarla geçiştirildi.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Şu an ilişkiye hazır değilim",
+        "effects": {
+          "zeka": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tanisma_uygulamasi",
+    "type": "random",
+    "conditions": {
+      "min_age": 18,
+      "not_living": "aile",
+      "no_rel": [
+        "partner",
+        "es"
+      ]
+    },
+    "probability": 0.02,
+    "cooldown_weeks": 16,
+    "title": "Tanışma Uygulaması",
+    "description": "Ev arkadaşın bir tanışma uygulaması önerdi. 'Yalnız yaşıyorsun, kimse karışmıyor, ne duruyorsun?'",
+    "choices": [
+      {
+        "text": "Premium üyelik al ve dene",
+        "cost": 100,
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 40,
+          "success": {
+            "text": "Eşleştiniz, ilk buluşma harikaydı.",
+            "add_rel": {
+              "id": "partner",
+              "type": "partner",
+              "bond": 45
+            }
+          },
+          "fail": {
+            "text": "Bir ay kaydırdın, hiçbir şey olmadı.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Ücretsiz sürümle dene",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Biriyle tanıştın, sohbet akıyor.",
+            "add_rel": {
+              "id": "partner",
+              "type": "partner",
+              "bond": 40
+            }
+          },
+          "fail": {
+            "text": "Sahte profiller ve hayaletler...",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Gerek yok",
+        "effects": {}
+      }
+    ]
+  },
+  {
+    "id": "partner_bulusma",
+    "type": "random",
+    "conditions": {
+      "has_rel": [
+        "partner"
+      ]
+    },
+    "probability": 0.04,
+    "cooldown_weeks": 8,
+    "title": "{partner} ile Hafta Sonu",
+    "description": "{partner} 'Bu hafta sonu ne yapıyoruz?' diye sordu.",
+    "choices": [
+      {
+        "text": "Şık bir restoranda akşam yemeği",
+        "cost": 250,
+        "effects": {
+          "rel:partner": 8,
+          "saglik": 1
+        }
+      },
+      {
+        "text": "Sahilde yürüyüş, simit-çay",
+        "cost": 20,
+        "effects": {
+          "rel:partner": 4,
+          "saglik": 2
+        }
+      },
+      {
+        "text": "Evde film",
+        "requires": {
+          "not_living": "aile"
+        },
+        "effects": {
+          "rel:partner": 5,
+          "saglik": 2
+        }
+      },
+      {
+        "text": "İptal et, yorgunum",
+        "effects": {
+          "rel:partner": -7,
+          "saglik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "partner_kiskanclik",
+    "type": "random",
+    "conditions": {
+      "has_rel": [
+        "partner"
+      ]
+    },
+    "probability": 0.025,
+    "cooldown_weeks": 30,
+    "title": "Kıskançlık",
+    "description": "{partner} telefonuna gelen bir mesajı gördü: 'Kim bu?'",
+    "choices": [
+      {
+        "text": "Sakince açıkla",
+        "check": {
+          "stat": "rel:partner",
+          "difficulty": 50,
+          "success": {
+            "text": "Güldünüz geçtiniz.",
+            "effects": {
+              "rel:partner": 3
+            }
+          },
+          "fail": {
+            "text": "İnanmadı, iki gün konuşmadınız.",
+            "effects": {
+              "rel:partner": -10,
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Telefonunu ver, baksın",
+        "effects": {
+          "rel:partner": 4,
+          "ruh": -1
+        }
+      },
+      {
+        "text": "Özel hayatıma karışma!",
+        "effects": {
+          "rel:partner": -12,
+          "sosyallik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "partner_aile_tanisma",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "partner"
+      ],
+      "min": {
+        "rel:partner": 55
+      }
+    },
+    "probability": 0.04,
+    "title": "Aileyle Tanışma",
+    "description": "{partner} 'Artık ailenle tanışmak istiyorum' dedi. Annenin 'Ne iş yapıyor, ailesi kim?' sorularını şimdiden duyar gibisin.",
+    "choices": [
+      {
+        "text": "Akşam yemeğine getir",
+        "check": {
+          "stat": "rel:anne",
+          "difficulty": 55,
+          "success": {
+            "text": "Annen 'Gelinim/damadım olur mu acaba' diye fısıldadı.",
+            "effects": {
+              "rel:partner": 10,
+              "rel:anne": 3
+            },
+            "set_flags": [
+              "aile_onayi"
+            ]
+          },
+          "fail": {
+            "text": "Baban akşam boyunca tek kelime etmedi.",
+            "effects": {
+              "rel:partner": -6,
+              "rel:baba": -5
+            }
+          }
+        }
+      },
+      {
+        "text": "Henüz erken",
+        "effects": {
+          "rel:partner": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "partner_ayrilik",
+    "type": "random",
+    "conditions": {
+      "has_rel": [
+        "partner"
+      ],
+      "max": {
+        "rel:partner": 20
+      }
+    },
+    "probability": 0.25,
+    "cooldown_weeks": 8,
+    "title": "Ayrılık",
+    "description": "{partner}: 'Konuşmamız lazım. Bu böyle yürümüyor.'",
+    "choices": [
+      {
+        "text": "Kabul et",
+        "effects": {
+          "sosyallik": -2,
+          "ruh": -8
+        },
+        "remove_rel": "partner",
+        "clear_flags": [
+          "aile_onayi",
+          "partnerle_yasiyor"
+        ]
+      },
+      {
+        "text": "Son bir şans iste",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 60,
+          "success": {
+            "text": "'Peki, bir kez daha deneyelim.'",
+            "effects": {
+              "rel:partner": 25
+            }
+          },
+          "fail": {
+            "text": "Kapı kapandı.",
+            "effects": {
+              "sosyallik": -2,
+              "ruh": -10
+            },
+            "remove_rel": "partner",
+            "clear_flags": [
+              "aile_onayi",
+              "partnerle_yasiyor"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "evlilik_teklifi",
+    "type": "random",
+    "conditions": {
+      "min_age": 22,
+      "has_rel": [
+        "partner"
+      ],
+      "min": {
+        "rel:partner": 75
+      },
+      "flags_none": [
+        "evli"
+      ]
+    },
+    "probability": 0.02,
+    "cooldown_weeks": 26,
+    "title": "Evlilik Zamanı mı?",
+    "description": "{partner} ile her şey yolunda. Aileler de 'artık bir yuva kurun' demeye başladı. Ama Zargonya'da düğün yapmak bir servet.",
+    "choices": [
+      {
+        "text": "Büyük düğün (salon, takı, gelinlik...)",
+        "cost": 12000,
+        "effects": {
+          "rel:partner": 10,
+          "rel:anne": 10,
+          "rel:baba": 8,
+          "itibar": 4,
+          "saglik": 4
+        },
+        "set_flags": [
+          "evli"
+        ],
+        "set_rel_type": {
+          "partner": "es"
+        }
+      },
+      {
+        "text": "Düğünü krediyle yap",
+        "effects": {
+          "rel:partner": 8,
+          "rel:anne": 10,
+          "itibar": 3
+        },
+        "set_flags": [
+          "evli",
+          "dugun_kredisi"
+        ],
+        "set_rel_type": {
+          "partner": "es"
+        },
+        "add_loan": {
+          "name": "Düğün kredisi",
+          "weekly": 130,
+          "weeks": 104
+        }
+      },
+      {
+        "text": "Sade nikah, kimseye haber verme",
+        "cost": 1000,
+        "effects": {
+          "rel:partner": 6,
+          "rel:anne": -8,
+          "saglik": 3
+        },
+        "set_flags": [
+          "evli"
+        ],
+        "set_rel_type": {
+          "partner": "es"
+        }
+      },
+      {
+        "text": "Henüz hazır değilim",
+        "effects": {
+          "rel:partner": -12
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,260 @@
+[
+  {
+    "id": "family_financial_event",
+    "type": "random",
+    "once": false,
+    "conditions": {
+      "min_age": 7,
+      "max_age": 30
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 40,
+    "title": "Ailede Beklenmedik Gider",
+    "description": "Ailende beklenmedik bir masraf çıktı (sağlık, tamirat, vs.). Ev bütçesi bir süre zorlanacak.",
+    "choices": [
+      {
+        "text": "Durumu kabullen",
+        "effects": {
+          "finans": -8,
+          "saglik": -2
+        }
+      },
+      {
+        "text": "Kendi birikiminle yardım et",
+        "cost": 400,
+        "effects": {
+          "rel:anne": 6,
+          "rel:baba": 6,
+          "itibar": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "kira_artisi",
+    "type": "random",
+    "conditions": {
+      "min_age": 18,
+      "livings": [
+        "ev",
+        "ortak_ev"
+      ]
+    },
+    "probability": 0.025,
+    "cooldown_weeks": 52,
+    "title": "Ev Sahibi",
+    "description": "Ev sahibi kapıya geldi: 'Piyasa bu, kirayı iki katına çıkarıyorum. Olmazsa oğlum taşınacak.'",
+    "choices": [
+      {
+        "text": "Kabul et, artışı öde",
+        "rent_increase": 80,
+        "effects": {
+          "ruh": -1
+        }
+      },
+      {
+        "text": "Pazarlık yap",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 60,
+          "success": {
+            "text": "Yarısında anlaştınız.",
+            "rent_increase": 35
+          },
+          "fail": {
+            "text": "'O zaman çıkıyorsun' dedi. Tahliye taahhütnamesini hatırlattı.",
+            "rent_increase": 80,
+            "effects": {
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Daha küçük bir eve taşın (nakliye)",
+        "cost": 300,
+        "set_living": "ev",
+        "effects": {
+          "sosyallik": -1,
+          "ruh": -3
+        }
+      },
+      {
+        "text": "Ailenin yanına dön",
+        "set_living": "aile",
+        "effects": {
+          "sosyallik": -3,
+          "rel:anne": 4,
+          "ruh": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "borc_batagi",
+    "type": "random",
+    "conditions": {
+      "min_age": 17,
+      "max": {
+        "para": -200
+      }
+    },
+    "probability": 0.5,
+    "cooldown_weeks": 8,
+    "title": "Borç Batağı",
+    "description": "Hesabın eksiye düştü. Faturalar, kira, kredi kartı... Gece uyuyamıyorsun.",
+    "choices": [
+      {
+        "text": "Ailenden yardım iste",
+        "requires": {
+          "min": {
+            "rel:anne": 40
+          }
+        },
+        "effects": {
+          "para": 1200,
+          "finans": -5,
+          "rel:anne": -5,
+          "rel:baba": -5
+        }
+      },
+      {
+        "text": "Kredi kartından nakit çek",
+        "effects": {
+          "para": 1500
+        },
+        "schedule": {
+          "weeks": 20,
+          "event_id": "kredi_karti_faiz"
+        }
+      },
+      {
+        "text": "Tefeciden borç al",
+        "effects": {
+          "para": 2000,
+          "sicil": -3
+        },
+        "schedule": {
+          "weeks": 10,
+          "event_id": "tefeci"
+        }
+      },
+      {
+        "text": "Ailenin yanına taşın",
+        "requires": {
+          "not_living": "aile"
+        },
+        "set_living": "aile",
+        "effects": {
+          "rel:anne": 3,
+          "sosyallik": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "kredi_karti_faiz",
+    "type": "scheduled",
+    "title": "Kredi Kartı Ekstresi",
+    "description": "Çektiğin nakit avans faiziyle birlikte geri geldi.",
+    "choices": [
+      {
+        "text": "Öde",
+        "effects": {
+          "para": -2100,
+          "saglik": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "tefeci",
+    "type": "scheduled",
+    "title": "Tefeci Kapıda",
+    "description": "Borç aldığın adam iki 'arkadaşıyla' kapına geldi.",
+    "choices": [
+      {
+        "text": "Öde",
+        "effects": {
+          "para": -3500,
+          "ruh": -4
+        },
+        "set_flags": [
+          "tefeci_odendi"
+        ]
+      },
+      {
+        "text": "Biraz süre iste",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 60,
+          "success": {
+            "text": "Bir ay süre verdi... faizi ikiye katlayarak.",
+            "effects": {
+              "para": -1000
+            },
+            "schedule": {
+              "weeks": 4,
+              "event_id": "tefeci"
+            }
+          },
+          "fail": {
+            "text": "Arabanın camları kırıldı, sonra borç yine de alındı.",
+            "effects": {
+              "para": -4000,
+              "rel:anne": -3,
+              "ruh": -10
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ekonomik_kriz",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max": {
+        "ekonomi": 40
+      }
+    },
+    "probability": 0.04,
+    "cooldown_weeks": 78,
+    "title": "Kur Fırladı",
+    "description": "Bir gecede Zargonya parası değerinin üçte birini kaybetti. Marketteki etiketler her gün değişiyor.",
+    "choices": [
+      {
+        "text": "Birikimleri altına/dövize çevir",
+        "check": {
+          "stat": "sans",
+          "difficulty": 55,
+          "success": {
+            "text": "Doğru zamanda aldın.",
+            "effects": {
+              "para": 800
+            }
+          },
+          "fail": {
+            "text": "Tepeden aldın, sonra düştü.",
+            "effects": {
+              "para": -600
+            }
+          }
+        },
+        "requires": {
+          "min": {
+            "para": 500
+          }
+        }
+      },
+      {
+        "text": "Kemerleri sık",
+        "effects": {
+          "finans": -3,
+          "saglik": -2
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,441 @@
+[
+  {
+    "id": "start_ilkokul",
+    "type": "milestone",
+    "trigger_age": 7,
+    "title": "Okula Başlıyorsun",
+    "description": "Zargonya'da 7 yaşına bastın ve ilkokula başlama zamanı geldi. Yeni bir hayatın kapıları açılıyor.",
+    "choices": [
+      {
+        "text": "Heyecanla okula başla",
+        "effects": {
+          "sosyallik": 2
+        },
+        "set_life_stage": "ilkokul"
+      }
+    ]
+  },
+  {
+    "id": "start_ortaokul",
+    "type": "milestone",
+    "trigger_age": 11,
+    "title": "Ortaokula Geçiş",
+    "description": "İlkokulu bitirdin, ortaokul yılların başlıyor.",
+    "choices": [
+      {
+        "text": "Devam et",
+        "effects": {},
+        "set_life_stage": "ortaokul"
+      }
+    ]
+  },
+  {
+    "id": "exam_system_change",
+    "type": "milestone",
+    "trigger_age": 13,
+    "title": "Sınav Sistemi Değişti!",
+    "description": "Tam 8. sınıfa geldiğinde Zargonya Eğitim Bakanlığı sınav sistemini baştan değiştirdi. Artık sosyal aktiviteler ve network de bir şekilde değerlendiriliyor; ama sınavdan net puan almak eskisinden daha zor.",
+    "choices": [
+      {
+        "text": "Yeni sisteme uyum sağlamaya çalış",
+        "effects": {
+          "sosyallik": 3
+        },
+        "set_exam_system": "yeni"
+      }
+    ]
+  },
+  {
+    "id": "construction_near_exam_school",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "ortaokul",
+      "min_age": 13,
+      "max_age": 13
+    },
+    "probability": 0.015,
+    "title": "Sınav Günü Şoku",
+    "description": "Sınava gireceğin okulun tam karşısında yol/tadilat çalışması var. Gürültüden bir türlü konsantre olamadın.",
+    "choices": [
+      {
+        "text": "Yine de elinden geleni yap",
+        "effects": {
+          "saglik": -2
+        },
+        "set_flags": [
+          "sinav_soku"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lgs_exam",
+    "type": "decision",
+    "trigger_age": 14,
+    "title": "Lise Yerleştirme Sınavı (LGS)",
+    "description": "Liseye yerleşmek için sınava giriyorsun. Sonucun; zekana, biraz da şansına bağlı. Nasıl bir strateji izlemek istersin?",
+    "choices": [
+      {
+        "text": "Son ana kadar sıkı çalış (riskli ama yüksek potansiyel)",
+        "effects": {
+          "zeka": 5,
+          "saglik": -5,
+          "sosyallik": -3
+        },
+        "exam": "lgs"
+      },
+      {
+        "text": "Dengeli git, sosyal hayatı da ihmal etme",
+        "effects": {
+          "sosyallik": 5,
+          "zeka": -2
+        },
+        "exam": "lgs"
+      },
+      {
+        "text": "Sakin kal, sınav sabahı iyi kahvaltı yap",
+        "check": {
+          "stat": "saglik",
+          "difficulty": 55,
+          "success": {
+            "text": "Kafan berraktı.",
+            "effects": {
+              "zeka": 4
+            },
+            "exam": "lgs"
+          },
+          "fail": {
+            "text": "Gece uyuyamadın, sınavda kafan durdu.",
+            "effects": {
+              "zeka": -4
+            },
+            "exam": "lgs"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "karne_gunu",
+    "type": "random",
+    "conditions": {
+      "stages": [
+        "ilkokul",
+        "ortaokul"
+      ]
+    },
+    "probability": 0.04,
+    "cooldown_weeks": 26,
+    "title": "Karne Günü",
+    "description": "Karneler dağıtıldı. Eve giderken çantandaki kağıt her adımda biraz daha ağırlaşıyor.",
+    "choices": [
+      {
+        "text": "Karneyi babana göster",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 55,
+          "success": {
+            "text": "Takdir aldın! Harçlığın arttı, komşulara bile söylendi.",
+            "effects": {
+              "finans": 2,
+              "itibar": 3,
+              "saglik": 2
+            }
+          },
+          "fail": {
+            "text": "Babanın yüzü düştü. 'Komşunun oğlu...' diye başlayan cümleyi duydun.",
+            "effects": {
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Karneyi 'kaybettiğini' söyle",
+        "effects": {
+          "sicil": -2,
+          "sosyallik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "mahalle_maci",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max_age": 13
+    },
+    "probability": 0.05,
+    "cooldown_weeks": 10,
+    "title": "Mahallede Maç Var",
+    "description": "Sokaktan top sesleri geliyor, arkadaşların camın altında seni çağırıyor. Ama yarına ödevin var.",
+    "choices": [
+      {
+        "text": "Maça koş",
+        "effects": {
+          "sosyallik": 3,
+          "saglik": 2,
+          "zeka": -1
+        }
+      },
+      {
+        "text": "Ödevini bitir",
+        "effects": {
+          "zeka": 2,
+          "sosyallik": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "teneffus_kavga",
+    "type": "random",
+    "conditions": {
+      "min_age": 8,
+      "max_age": 16
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 30,
+    "title": "Teneffüste Kavga",
+    "description": "Teneffüste biri seni herkesin önünde itti ve gülmeye başladılar.",
+    "choices": [
+      {
+        "text": "Karşılık ver",
+        "check": {
+          "stat": "saglik",
+          "difficulty": 50,
+          "success": {
+            "text": "Bir daha kimse sana bulaşmadı.",
+            "effects": {
+              "sosyallik": 4,
+              "itibar": 2
+            }
+          },
+          "fail": {
+            "text": "Burnun kanadı, üstüne bir de disiplin kuruluna gittin.",
+            "effects": {
+              "saglik": -4,
+              "sicil": -4
+            }
+          }
+        }
+      },
+      {
+        "text": "Öğretmene söyle",
+        "effects": {
+          "sosyallik": -2,
+          "sicil": 1
+        }
+      },
+      {
+        "text": "Espriyle durumu kurtar",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Herkes bu sefer seninle güldü.",
+            "effects": {
+              "sosyallik": 5
+            }
+          },
+          "fail": {
+            "text": "Espri patladı, lakabın çıktı.",
+            "effects": {
+              "sosyallik": -3,
+              "saglik": -2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "komsu_teyze",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max_age": 13
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 40,
+    "title": "Komşu Teyze",
+    "description": "Komşu teyze annene 'Bizimki matematik olimpiyatına seçildi, seninki ne yapıyor?' dedi. Evde hava değişti.",
+    "choices": [
+      {
+        "text": "Annenle her akşam ekstra çalış",
+        "effects": {
+          "zeka": 3,
+          "sosyallik": -1,
+          "ruh": -2
+        }
+      },
+      {
+        "text": "Umursama, çocukluğunu yaşa",
+        "effects": {
+          "saglik": 2,
+          "sosyallik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "tablet_bagimliligi",
+    "type": "random",
+    "conditions": {
+      "min_age": 9,
+      "max_age": 17
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 40,
+    "title": "Ekrana Gömüldün",
+    "description": "Son haftalarda telefon/tablet elinden düşmüyor. Gece 3'te hâlâ video izliyorsun.",
+    "choices": [
+      {
+        "text": "Kendine bir kural koy",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 50,
+          "success": {
+            "text": "Disiplini sağladın.",
+            "effects": {
+              "zeka": 2,
+              "saglik": 2
+            }
+          },
+          "fail": {
+            "text": "İki gün dayandın, sonra her şey eskisi gibi.",
+            "effects": {
+              "zeka": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Ne olacak ki, devam",
+        "effects": {
+          "sosyallik": 2,
+          "zeka": -3,
+          "saglik": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ogretmen_tayin",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stages": [
+        "ilkokul",
+        "ortaokul"
+      ]
+    },
+    "probability": 0.01,
+    "title": "Öğretmenin Tayini Çıktı",
+    "description": "En sevdiğin öğretmenin tayini doğuya çıktı. Yerine dönem ortasında ücretli bir öğretmen geldi; dersler aksıyor.",
+    "choices": [
+      {
+        "text": "Kendi başına çalışmaya devam et",
+        "effects": {
+          "zeka": -2,
+          "egitim_kalitesi": -1
+        }
+      },
+      {
+        "text": "Öğretmenine mektup yaz",
+        "effects": {
+          "sosyallik": 2,
+          "saglik": 1,
+          "zeka": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "dershane_teklifi",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "ortaokul",
+      "min_age": 11,
+      "max_age": 13,
+      "flags_none": [
+        "dershane",
+        "ozel_ders"
+      ]
+    },
+    "probability": 0.04,
+    "title": "Dershane Meselesi",
+    "description": "Annen akşam yemeğinde konuyu açtı: 'Herkes dershaneye gidiyor, sen geride kalırsın.' Babanın kaşığı havada kaldı.",
+    "choices": [
+      {
+        "text": "Dershaneye yazıl",
+        "requires": {
+          "min": {
+            "finans": 35
+          }
+        },
+        "effects": {
+          "finans": -8,
+          "sosyallik": -2
+        },
+        "set_flags": [
+          "dershane"
+        ]
+      },
+      {
+        "text": "Birebir özel ders al",
+        "requires": {
+          "min": {
+            "finans": 55
+          }
+        },
+        "effects": {
+          "finans": -12
+        },
+        "set_flags": [
+          "ozel_ders"
+        ]
+      },
+      {
+        "text": "Gerek yok, kendim çalışırım",
+        "effects": {
+          "zeka": 1,
+          "finans": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "harclik_bayram",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max_age": 14
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 26,
+    "title": "Bayram Harçlığı",
+    "description": "Bayramda el öptün, cebin harçlıkla doldu.",
+    "choices": [
+      {
+        "text": "Kumbaraya at",
+        "effects": {
+          "para": 120,
+          "rel:anne": 2
+        }
+      },
+      {
+        "text": "Hepsini bakkalda harca",
+        "effects": {
+          "para": 30,
+          "saglik": 2,
+          "sosyallik": 2,
+          "rel:kardes": 3
+        }
+      }
+    ]
+  }
+]

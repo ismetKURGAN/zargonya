@@ -1,0 +1,384 @@
+extends Node
+
+## Oyunun tüm kaydedilebilir durumunu tutan merkezi autoload.
+## Save/Load fonksiyonları da burada toplanır.
+
+signal stats_changed
+signal week_advanced(new_week: int)
+
+const WEEKS_PER_YEAR := 52
+const SAVE_PATH := "user://zargonya_save.json"
+const SAVE_VERSION := 2
+const END_AGE := 30
+
+const DIFFICULTIES := {
+	"rahat": { "label": "Rahat", "inflation": 0.6, "check": 8, "expense": 0.85, "money": 300, "finans": 50 },
+	"normal": { "label": "Normal", "inflation": 1.0, "check": 0, "expense": 1.0, "money": 50, "finans": 40 },
+	"gercekler": { "label": "Zargonya Gerçekleri", "inflation": 1.4, "check": -6, "expense": 1.15, "money": 0, "finans": 30 },
+}
+
+# Görünür statlar (0-100)
+var stats := {
+	"zeka": 50,
+	"sosyallik": 50,
+	"saglik": 60,
+	"ruh": 65,
+	"finans": 40,
+}
+
+# Gizli statlar (oyuncuya UI'da gösterilmez)
+var hidden_stats := {
+	"sicil": 70,
+	"sans": 50,
+	"siyasi_egilim": 0,
+	"itibar": 40,
+}
+
+# Karakter meta bilgisi
+var character_name := "Karakter"
+var gender := "male" # "male" | "female"
+
+# Zaman
+var current_week := 0
+
+# Yaşam durumu
+var life_stage := "dogum"
+var exam_system := "eski" # "eski" | "yeni"
+
+# Zargonya (ülke) değişkenleri - yavaş değişir
+var zargonya := {
+	"ekonomi": 55,
+	"egitim_kalitesi": 50,
+	"siyasi_iklim": 50,
+	"issizlik": 45,
+}
+
+# Olay motoru durumu (save'e dahil edilmeli)
+var triggered_event_ids: Array = []
+var scheduled_events: Array = [] # [{ "trigger_week": int, "event_id": String }]
+
+var event_log: Array = [] # son olayların okunabilir kaydı
+var flags: Array = [] # kararların bıraktığı kalıcı izler
+var event_cooldowns: Dictionary = {} # event_id -> tekrar tetiklenebileceği hafta
+var weekly_plan: Array = ["ders", "dinlen"] # [akşamlar, hafta sonu] -> ders | sosyal | dinlen | is | iliski
+var difficulty := "normal"
+
+# Varlıklar, krediler, yatırımlar
+var assets: Dictionary = { "ev": false, "araba": false }
+var loans: Array = [] # [{ "name": String, "weekly": int, "weeks_left": int }]
+var investments: Dictionary = { "altin": 0.0, "doviz": 0.0, "borsa": 0.0, "kripto": 0.0 }
+var inflation_rate := 0.10
+var peak_money := 0
+
+# Siyaset
+var policy: Dictionary = { "bedelli": 6000, "kyk_borc": 3000 }
+var next_election_week := WEEKS_PER_YEAR * 9
+var government_changes := 0
+var ruling_party_years := 12
+
+# Bitiş
+var game_over := false
+var ending_reason := ""
+
+# Bu hafta UI'a yazılacak mesajlar (kaydedilmez)
+var pending_messages: Array = []
+
+# Ekonomi
+var money := 50
+var price_index := 1.0 # enflasyon çarpanı
+var living := "aile" # aile | yurt | ev | ortak_ev
+var rent_extra := 0 # kira artışları
+var job := { "title": "", "salary": 0 }
+var last_income := 0
+var last_expense := 0
+
+# İlişkiler: id -> { "name": String, "type": aile|arkadas|partner|es, "bond": 0-100 }
+var relationships: Dictionary = {}
+
+const LIVING_COSTS := {
+	"aile": { "label": "Ailenin yanında", "rent": 0, "food": 0 },
+	"yurt": { "label": "Yurtta", "rent": 30, "food": 60 },
+	"ev": { "label": "Kirada", "rent": 200, "food": 100 },
+	"ortak_ev": { "label": "Ortak evde", "rent": 110, "food": 90 },
+	"kendi_ev": { "label": "Kendi evinde (mülk)", "rent": 0, "food": 100 },
+}
+
+const SAVE_FIELDS := [
+	"stats", "hidden_stats", "character_name", "gender", "current_week", "life_stage", "exam_system",
+	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
+	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
+	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
+	"government_changes", "ruling_party_years", "game_over", "ending_reason",
+]
+const INT_FIELDS := ["current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years"]
+const FLOAT_FIELDS := ["price_index", "inflation_rate"]
+
+const NAMES := ["Deniz", "Ece", "Can", "Elif", "Emre", "Zeynep", "Mert", "Selin", "Burak", "Ceren", "Kerem", "Defne", "Arda", "İrem", "Onur", "Melis", "Barış", "Ayça"]
+
+
+func scaled(amount) -> int:
+	return int(round(float(amount) * price_index))
+
+
+func diff() -> Dictionary:
+	return DIFFICULTIES.get(difficulty, DIFFICULTIES["normal"])
+
+
+func weekly_expense() -> int:
+	var c: Dictionary = LIVING_COSTS.get(living, LIVING_COSTS["aile"])
+	var base := int(c["rent"]) + int(c["food"])
+	if assets.get("araba", false):
+		base += 40
+	for r in relationships.values():
+		if r["type"] == "cocuk":
+			base += 70
+	var total := int(scaled(base) * float(diff()["expense"]))
+	if living == "ev" or living == "ortak_ev":
+		total += rent_extra
+	return total
+
+
+func loan_total_weekly() -> int:
+	var t := 0
+	for l in loans:
+		t += int(l["weekly"])
+	return t
+
+
+func portfolio_value() -> int:
+	var t := 0.0
+	for v in investments.values():
+		t += float(v)
+	return int(t)
+
+
+func has_job() -> bool:
+	return int(job.get("salary", 0)) > 0
+
+
+func add_money(delta: int) -> void:
+	money += delta
+	peak_money = maxi(peak_money, money)
+	stats_changed.emit()
+
+
+func message(text: String) -> void:
+	pending_messages.append(text)
+
+
+func set_living(new_living: String) -> void:
+	if new_living == "ev" and assets.get("ev", false):
+		new_living = "kendi_ev"
+	living = new_living
+	rent_extra = 0
+
+
+func random_name() -> String:
+	var used: Array = []
+	for r in relationships.values():
+		used.append(r["name"])
+	var pool: Array = NAMES.filter(func(n): return not used.has(n))
+	if pool.is_empty():
+		pool = NAMES
+	return pool[randi() % pool.size()]
+
+
+func add_rel(id: String, rel_name: String, rel_type: String, bond: int) -> void:
+	if rel_name == "" or rel_name == "$random":
+		rel_name = random_name()
+	relationships[id] = { "name": rel_name, "type": rel_type, "bond": clampi(bond, 0, 100) }
+	stats_changed.emit()
+
+
+func remove_rel(id: String) -> void:
+	relationships.erase(id)
+	stats_changed.emit()
+
+
+func get_rel_bond(id: String) -> int:
+	if not relationships.has(id):
+		return -1
+	return int(relationships[id]["bond"])
+
+
+func get_rel_name(id: String) -> String:
+	if not relationships.has(id):
+		return id
+	return String(relationships[id]["name"])
+
+
+func modify_rel(id: String, delta: int) -> void:
+	if relationships.has(id):
+		relationships[id]["bond"] = clampi(int(relationships[id]["bond"]) + delta, 0, 100)
+		stats_changed.emit()
+
+
+func get_value(key: String) -> int:
+	if key == "para":
+		return money
+	if key.begins_with("rel:"):
+		return get_rel_bond(key.substr(4))
+	if stats.has(key):
+		return int(stats[key])
+	if hidden_stats.has(key):
+		return int(hidden_stats[key])
+	if zargonya.has(key):
+		return int(zargonya[key])
+	return 0
+
+
+func add_flag(flag: String) -> void:
+	if not flags.has(flag):
+		flags.append(flag)
+
+
+func get_age() -> int:
+	return int(current_week / float(WEEKS_PER_YEAR))
+
+
+## Yumuşak tavan: stat yükseldikçe artışlar küçülür (70'te ~%60, 90'da ~%20).
+func _soft_gain(current: int, delta: int) -> int:
+	if delta <= 0 or current < 50:
+		return delta
+	var factor := clampf((100.0 - current) / 50.0, 0.15, 1.0)
+	var scaled_delta := delta * factor
+	var whole := int(scaled_delta)
+	if randf() < scaled_delta - whole:
+		whole += 1
+	return whole
+
+
+func modify_stat(stat_name: String, delta: int) -> void:
+	if stats.has(stat_name):
+		var cur := int(stats[stat_name])
+		stats[stat_name] = clampi(cur + _soft_gain(cur, delta), 0, 100)
+		stats_changed.emit()
+	elif hidden_stats.has(stat_name):
+		if stat_name == "siyasi_egilim":
+			hidden_stats[stat_name] = clampi(int(hidden_stats[stat_name]) + delta, -100, 100)
+		else:
+			hidden_stats[stat_name] = clampi(int(hidden_stats[stat_name]) + delta, 0, 100)
+		stats_changed.emit()
+
+
+func modify_zargonya(var_name: String, delta: int) -> void:
+	if zargonya.has(var_name):
+		zargonya[var_name] = clampi(int(zargonya[var_name]) + delta, 0, 100)
+
+
+func advance_week() -> void:
+	current_week += 1
+	week_advanced.emit(current_week)
+
+
+func add_log(text: String) -> void:
+	event_log.append(text)
+
+
+func to_dict() -> Dictionary:
+	var d := { "version": SAVE_VERSION }
+	for key in SAVE_FIELDS:
+		d[key] = get(key)
+	return d
+
+
+## Eski sürüm kayıtları güncel formata taşır. Eksik alanlar reset_new_game varsayılanlarıyla kalır.
+func _migrate(data: Dictionary) -> Dictionary:
+	var version := int(data.get("version", 1))
+	if version < 2:
+		var focus: String = data.get("weekly_focus", "ders")
+		data["weekly_plan"] = [focus, "dinlen"]
+		var st: Dictionary = data.get("stats", {})
+		if not st.has("ruh"):
+			st["ruh"] = 65
+		data["stats"] = st
+	data["version"] = SAVE_VERSION
+	return data
+
+
+func from_dict(data: Dictionary) -> void:
+	data = _migrate(data)
+	reset_new_game(data.get("gender", "male"), data.get("difficulty", "normal"))
+	for key in SAVE_FIELDS:
+		if not data.has(key):
+			continue
+		if INT_FIELDS.has(key):
+			set(key, int(data[key]))
+		elif FLOAT_FIELDS.has(key):
+			set(key, float(data[key]))
+		else:
+			set(key, data[key])
+	if relationships.is_empty():
+		_default_relationships()
+	stats_changed.emit()
+
+
+func save_game() -> void:
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(to_dict(), "\t"))
+		f.close()
+
+
+func load_game() -> bool:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return false
+	var f := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if not f:
+		return false
+	var parsed = JSON.parse_string(f.get_as_text())
+	f.close()
+	if parsed is Dictionary:
+		if int(parsed.get("version", 1)) > SAVE_VERSION:
+			push_warning("Kayıt dosyası oyunun daha yeni bir sürümüne ait, yüklenmedi.")
+			return false
+		from_dict(parsed)
+		return true
+	return false
+
+
+func reset_new_game(selected_gender: String = "male", selected_difficulty: String = "normal") -> void:
+	gender = selected_gender
+	difficulty = selected_difficulty if DIFFICULTIES.has(selected_difficulty) else "normal"
+	character_name = "Ayşe" if selected_gender == "female" else "Mehmet"
+	stats = { "zeka": 50, "sosyallik": 50, "saglik": 60, "ruh": 65, "finans": int(diff()["finans"]) }
+	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40 }
+	current_week = WEEKS_PER_YEAR * 7 # oyun 7 yaşında başlıyor
+	life_stage = "dogum"
+	exam_system = "eski"
+	zargonya = { "ekonomi": 55, "egitim_kalitesi": 50, "siyasi_iklim": 50, "issizlik": 45 }
+	triggered_event_ids = []
+	scheduled_events = []
+	event_log = []
+	flags = []
+	event_cooldowns = {}
+	weekly_plan = ["ders", "dinlen"]
+	money = int(diff()["money"])
+	peak_money = money
+	price_index = 1.0
+	assets = { "ev": false, "araba": false }
+	loans = []
+	investments = { "altin": 0.0, "doviz": 0.0, "borsa": 0.0, "kripto": 0.0 }
+	inflation_rate = 0.10
+	policy = { "bedelli": 6000, "kyk_borc": 3000 }
+	next_election_week = WEEKS_PER_YEAR * 9
+	government_changes = 0
+	ruling_party_years = 12
+	game_over = false
+	ending_reason = ""
+	pending_messages = []
+	living = "aile"
+	rent_extra = 0
+	job = { "title": "", "salary": 0 }
+	last_income = 0
+	last_expense = 0
+	relationships = {}
+	_default_relationships()
+	stats_changed.emit()
+
+
+func _default_relationships() -> void:
+	add_rel("anne", "Annen", "aile", 70)
+	add_rel("baba", "Baban", "aile", 60)
+	add_rel("kardes", "$random", "aile", 55)
+	add_rel("arkadas", "$random", "arkadas", 50)

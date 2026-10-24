@@ -1,0 +1,287 @@
+[
+  {
+    "id": "ortaklik_teklifi",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 23,
+      "has_rel": [
+        "arkadas"
+      ],
+      "min": {
+        "rel:arkadas": 50
+      }
+    },
+    "probability": 0.012,
+    "title": "{arkadas}'ın İş Fikri",
+    "description": "{arkadas} gözleri parlayarak anlatıyor: 'Kahve dükkanı + sahaf. Sen sermaye koy, ben işletirim. Kârı yarı yarıya bölüşürüz.'",
+    "choices": [
+      {
+        "text": "₺8000 ile ortak ol",
+        "cost": 8000,
+        "set_flags": [
+          "ortaklik"
+        ],
+        "schedule": {
+          "weeks": 26,
+          "event_id": "ortaklik_buyume"
+        },
+        "effects": {
+          "rel:arkadas": 8
+        }
+      },
+      {
+        "text": "Fikri beğendim ama param yok",
+        "effects": {
+          "rel:arkadas": -2
+        }
+      },
+      {
+        "text": "Arkadaşlık ve para karışmaz",
+        "effects": {
+          "rel:arkadas": -5
+        }
+      }
+    ]
+  },
+  {
+    "id": "ortaklik_buyume",
+    "type": "scheduled",
+    "title": "İşler Büyüyor",
+    "description": "Dükkan dolup taşıyor. {arkadas} ikinci şubeyi açmak istiyor: 'Şimdi büyümezsek başkası büyür.'",
+    "choices": [
+      {
+        "text": "Kâr payını al, sakin büyüyün",
+        "schedule": {
+          "weeks": 52,
+          "event_id": "ortaklik_final"
+        },
+        "effects": {
+          "para": 3000,
+          "ruh": 3
+        }
+      },
+      {
+        "text": "İkinci şubeye ₺10000 daha koy",
+        "cost": 10000,
+        "set_flags": [
+          "ortaklik_buyuk"
+        ],
+        "schedule": {
+          "weeks": 52,
+          "event_id": "ortaklik_final"
+        },
+        "effects": {
+          "rel:arkadas": 6
+        }
+      },
+      {
+        "text": "Payını sat, çık",
+        "clear_flags": [
+          "ortaklik"
+        ],
+        "effects": {
+          "para": 11000,
+          "rel:arkadas": -6
+        }
+      }
+    ]
+  },
+  {
+    "id": "ortaklik_final",
+    "type": "scheduled",
+    "title": "Hesaplar",
+    "description": "Muhasebeci seni aradı: 'Kayıtlarda tuhaflıklar var. {arkadas} ile konuştunuz mu?'",
+    "choices": [
+      {
+        "text": "{arkadas}'a güven",
+        "check": {
+          "stat": "rel:arkadas",
+          "difficulty": 60,
+          "success": {
+            "text": "Hata muhasebecideymiş. İşler harika; artık bir işletme sahibisin!",
+            "set_flags": [
+              "kafe_sahibi"
+            ],
+            "effects": {
+              "para": 15000,
+              "rel:arkadas": 10,
+              "ruh": 6
+            }
+          },
+          "fail": {
+            "text": "{arkadas} kasayla birlikte ortadan kayboldu.",
+            "remove_rel": "arkadas",
+            "clear_flags": [
+              "ortaklik"
+            ],
+            "effects": {
+              "ruh": -12,
+              "itibar": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Bağımsız denetim yaptır",
+        "cost": 1500,
+        "check": {
+          "stat": "zeka",
+          "difficulty": 55,
+          "success": {
+            "text": "Erken yakaladın; payını kurtardın ama arkadaşlık bitti.",
+            "remove_rel": "arkadas",
+            "clear_flags": [
+              "ortaklik"
+            ],
+            "effects": {
+              "para": 9000,
+              "ruh": -4
+            }
+          },
+          "fail": {
+            "text": "Denetimden önce kasa boşaltılmıştı.",
+            "remove_rel": "arkadas",
+            "clear_flags": [
+              "ortaklik"
+            ],
+            "effects": {
+              "ruh": -10
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "viral_video",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 14
+    },
+    "probability": 0.0015,
+    "title": "Videon Viral Oldu",
+    "description": "Mahalle kedisiyle çektiğin 15 saniyelik video bir gecede 2 milyon izlendi. Telefonun bildirimden ısındı.",
+    "choices": [
+      {
+        "text": "İçerik üretmeye devam et",
+        "set_flags": [
+          "viral"
+        ],
+        "schedule": {
+          "weeks": 12,
+          "event_id": "viral_sponsor"
+        },
+        "effects": {
+          "sosyallik": 4,
+          "itibar": 3,
+          "ruh": 3
+        }
+      },
+      {
+        "text": "Videoyu sil, mahremiyetini koru",
+        "effects": {
+          "ruh": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "viral_sponsor",
+    "type": "scheduled",
+    "title": "Sponsor Teklifi",
+    "description": "İki teklif var: biri yasal gri alanda bir bahis sitesi (çok para), diğeri organik sabun yapan küçük bir marka (az para).",
+    "choices": [
+      {
+        "text": "Bahis sitesiyle anlaş",
+        "set_flags": [
+          "bahis_reklam"
+        ],
+        "schedule": {
+          "weeks": 20,
+          "event_id": "viral_kriz"
+        },
+        "effects": {
+          "para": 6000,
+          "sicil": -8
+        }
+      },
+      {
+        "text": "Sabun markasıyla anlaş",
+        "effects": {
+          "para": 1500,
+          "itibar": 3,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Sponsor yok, saf içerik",
+        "effects": {
+          "itibar": 2,
+          "ruh": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "viral_kriz",
+    "type": "scheduled",
+    "title": "Linç",
+    "description": "Bahis reklamın gündem oldu; üstüne yıllar önce attığın bir tweet ortaya çıkarıldı. Bildirimler artık nefret dolu.",
+    "choices": [
+      {
+        "text": "Özür videosu çek",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 60,
+          "success": {
+            "text": "Samimi bulundun, fırtına dindi.",
+            "effects": {
+              "itibar": -2
+            }
+          },
+          "fail": {
+            "text": "'Ezber özür' dediler. Takipçilerin yarıya indi.",
+            "effects": {
+              "itibar": -10,
+              "ruh": -8
+            }
+          }
+        }
+      },
+      {
+        "text": "Hesabı kapat",
+        "clear_flags": [
+          "bahis_reklam"
+        ],
+        "effects": {
+          "itibar": -5,
+          "ruh": 3
+        }
+      },
+      {
+        "text": "Tartışmayı büyüt",
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "Gündem değişti, sen daha da ünlü oldun.",
+            "effects": {
+              "sosyallik": 6,
+              "itibar": 3,
+              "para": 2000
+            }
+          },
+          "fail": {
+            "text": "Bahis reklamı nedeniyle ifadeye çağrıldın.",
+            "effects": {
+              "sicil": -10,
+              "ruh": -10
+            }
+          }
+        }
+      }
+    ]
+  }
+]

@@ -1,0 +1,102 @@
+# Zargonya: Kağıttan Bir Hayat
+
+Kağıt-origami estetiğinde, Zargonya adlı kurgusal bir ülkede 7 yaşından itibaren bir karakterin
+hayatını (eğitim + ilk kariyer yılları, MVP: 7-30 yaş) haftalık simülasyon ve Disco Elysium
+tarzı karar/stat mekaniğiyle yönettiğimiz bir yönetim/hayat simülasyonu oyunu. Godot 4 ile
+geliştiriliyor.
+
+## Projeyi Çalıştırma
+1. Godot 4.7+ ile bu klasördeki `project.godot` dosyasını aç.
+2. `F5` ile çalıştır (ana sahne `scenes/Main.tscn`).
+
+> Not: Godot editörü açıkken `project.godot` dışarıdan değiştirilirse editör kapanırken eski halini
+> geri yazabilir. Autoload listesinde 6 kayıt olmalı: GameState, EventEngine, Economy, Politics,
+> Chronicle, Achievements.
+
+## Oynanış
+- **Yeni Hayat**: Cinsiyet (Mehmet/Ayşe) ve zorluk (Rahat / Normal / Zargonya Gerçekleri) seçilerek 7 yaşında başlar.
+- **Haftalık plan**: "Akşamlar" ve "Hafta sonu" için ayrı odak (ders, sosyalleş, dinlen, para kazan, sevdiklerine vakit).
+- **Haftayı Geçir / Bir şey olana kadar ilerle**: Olaylar kağıt gibi açılan panelde gösterilir;
+  zar seçeneklerinde başarı yüzdesi, ücretli seçeneklerde fiyat yazar. Panelin altında **iç ses**
+  (statların ve geçmiş kararların konuşması) görünür.
+- **Yılbaşı**: Zargonya Gazetesi (enflasyon, ekonomi, politika değişiklikleri, hiciv manşetler).
+- **5 yılda bir genel seçim**: Oyun etkisi var; iktidar yıprandıkça kaybedebilir. İktidar değişince
+  torpil, sürgün, terfi gibi gecikmeli sonuçlar tetiklenir.
+- **Evden Ayrıl / Yatırım Masası** butonları (17 / 16 yaşından itibaren).
+- **30 yaşında (ya da göç edince) son**: "Hayat Gazetesi" özeti, unvan ve hayat puanı.
+- **Başarımlar**: Hayatlar arası kalıcı (`user://zargonya_achievements.json`), ID'ler Steam'e eşlenebilir.
+- **Kayıt**: `user://zargonya_save.json`, sürüm numaralı (`SAVE_VERSION`); eski kayıtlar otomatik taşınır.
+
+## Proje Yapısı
+```
+scenes/Main.tscn                  # Ana ekran
+scripts/ui/Main.gd                # UI akışı, olay paneli, son ekranı
+scripts/autoload/GameState.gd     # Tüm kaydedilebilir durum, zorluk, kayıt/migrasyon
+scripts/autoload/EventEngine.gd   # Olay yükleme, koşullar, seçim uygulama, sınavlar (LGS/YKS/KPSS)
+scripts/autoload/Economy.gd       # Gelir/gider, kredi taksitleri, yatırım getirileri, enflasyon
+scripts/autoload/Politics.gd      # Yıllık ülke dalgalanması, seçim, politika değişiklikleri, gazete
+scripts/autoload/Chronicle.gd     # Son ekranı, unvan, iç ses, gizli stat ipuçları
+scripts/autoload/Achievements.gd  # Kalıcı başarımlar
+data/events/*.json                # Olaylar (cocukluk, lise, universite, kariyer, meslek, iliskiler,
+                                  #          ekonomi, yasam, ruh, zincirler, genel)
+themes/paper_theme.tres           # Kağıt teması (butonlar, paneller)
+shaders/paper.gdshader            # Lifli, katlanma izli kağıt arka plan
+tools/simulate.gd                 # Denge botu (headless)
+design/                           # Tasarım notları
+```
+Yeni bir olay dosyası eklerken `EventEngine.EVENT_FILES` listesine de ekle. Dışa aktarırken
+(export) `*.json` dosyalarını "non-resource" filtresine eklemeyi ve `tools/` klasörünü hariç tutmayı unutma.
+
+## Denge Botu
+Yüzlerce hayatı rastgele kararlarla oynayıp rapor basar (başarımlara/kayıtlara dokunmaz):
+```
+godot --headless --path . -s res://tools/simulate.gd -- 200 normal
+```
+Rapor: ortalama statlar, reel servet, borçlu/işli/evli oranları, unvan dağılımı, en sık bayraklar
+ve olaylar, hiç tetiklenmeyen olaylar.
+
+## Olay Sistemi Özeti
+Her olay bir `type` taşır:
+- **milestone**: Belirli bir yaşta (`trigger_age`) bir kez tetiklenir (ör. okula başlama,
+  8. sınıfta sınav sistemi değişimi).
+- **decision**: milestone gibi yaşa bağlı tetiklenir ama genelde birden fazla anlamlı seçenek
+  sunar (ör. LGS stratejisi, kariyer yolu seçimi).
+- **random**: Belirli yaş/`life_stage` koşulları sağlandığında her hafta düşük olasılıkla
+  (`probability`) tetiklenmeyi dener (ör. "sınav günü şoku", "ailede beklenmedik gider").
+- **scheduled**: Doğrudan tetiklenmez; bir `choices[].schedule = {weeks, event_id}` alanıyla
+  ileri bir haftaya programlanır (ör. akademisyenlik kısayolunun 10 yıl sonraki sonucu).
+
+Ek alanlar:
+- **`conditions`**: `min_age`, `max_age`, `stage`, `stages`, `gender`, `exam_system`,
+  `min`/`max` (stat eşikleri), `flags_all`/`flags_none` (geçmiş kararların izleri).
+- **`choices[].requires`**: Aynı koşul formatı; sağlanmazsa seçenek `[KİLİTLİ]` görünür.
+- **`choices[].check`**: Disco Elysium tarzı zar: `{stat, difficulty, success, fail}`; butonda % gösterilir.
+- **`set_flags` / `clear_flags`**: Kalıcı izler bırakır, ileride olayları açar/kapatır.
+- **`exam`**: `"lgs"` / `"yks"` — puanı zeka, şans, sağlık, bayraklar (dershane, sınav şoku,
+  lise kalitesi) ve yeni sınav sisteminde sosyallik cezası ile hesaplar.
+- **`cooldown_weeks`**: Rastgele olayın tekrar gelmesi için beklenecek hafta (varsayılan 26).
+- **Ekonomi**: `cost` (₺, yetmezse seçenek kilitli), `effects.para`, `set_job {title, salary}`,
+  `quit_job`, `salary_raise` (%), `rent_increase`, `set_living` (`aile|yurt|ev|ortak_ev`).
+  Tüm tutarlar `price_index` (enflasyon) ile ölçeklenir.
+- **İlişkiler**: `effects["rel:anne"]`, `add_rel {id, type, bond}`, `remove_rel`, `set_rel_type`;
+  koşullarda `has_rel`, `no_rel`, `min/max {"rel:partner": 60}`; zar statı olarak `"rel:baba"`.
+  Metinlerde `{partner}`, `{kardes}`, `{arkadas}` isimle değiştirilir.
+- **Diğer koşullar**: `living`, `livings`, `not_living`, `has_job`, `flags_any`, `has_asset`, `no_asset`.
+- **Yeni sonuç alanları**: `cost_policy` (politikayla değişen fiyat, ör. bedelli), `add_loan {name, weekly, weeks}`,
+  `set_asset {ev|araba}`, `invest {altin|doviz|borsa|kripto: tutar}`, `sell_all`, `exam: "kpss"`.
+- **`voices`**: Olaya özel iç ses satırları: `[{"if_flag": ..., "if": {koşul}, "text": ...}]`.
+- **`type: "manual"`**: Otomatik tetiklenmez, UI butonuyla açılır (Evden Ayrıl, Yatırım Masası).
+- **`type: "synthetic"`**: Kodda üretilen olaylar (gazete, seçim, başarım listesi).
+
+Her `choices[].effects` sözlüğü, `GameState.stats`, `GameState.hidden_stats` veya
+`GameState.zargonya` anahtarlarından birini değiştirir; `EventEngine.apply_choice()` hedefi
+otomatik bulur. Detaylar için `design/stats_matrix.md`.
+
+## Sırada Ne Var (Plan Dosyasına Göre)
+- **Faz 2 — İçerik genişletme**: Daha fazla kariyer dalı, global Zargonya değişkenlerinin
+  olaylara geri beslemesi, daha fazla rastgele/koşullu senaryo.
+- **Faz 3 — Sanat entegrasyonu**: El çizimi kağıt-origami karakter/UI illüstrasyonları, kağıt
+  doku/kenar shader'ları, sayfa çevirme/katlama geçiş animasyonları.
+- **Faz 4 — Steam hazırlığı**: GodotSteam entegrasyonu, playtest/dengeleme, mağaza varlıkları.
+
+Tam plan: `~/.windsurf/plans/zargonya-life-sim-a5bf6c.md`

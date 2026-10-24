@@ -1,0 +1,569 @@
+[
+  {
+    "id": "bolum_secimi",
+    "type": "decision",
+    "trigger_age": 18,
+    "conditions": {
+      "stage": "universite",
+      "flags_none": [
+        "bolum_tip",
+        "bolum_hukuk",
+        "bolum_muhendislik",
+        "bolum_ogretmenlik",
+        "bolum_isletme"
+      ]
+    },
+    "title": "Tercih Dönemi",
+    "description": "Tercih kılavuzu masada, akrabalar telefonda. Puanın belli; şimdi hayatının yönünü seçeceksin.",
+    "voices": [
+      {
+        "text": "[Aile Serveti] Annen 'doktor ol' diyor, baban 'mühendis'. Kimse sana ne istediğini sormuyor."
+      },
+      {
+        "if_flag": "proje_odulu",
+        "text": "[Zeka] O proje ödülünü kazandığında bir mühendis gibi düşünmüştün."
+      }
+    ],
+    "choices": [
+      {
+        "text": "Tıp (6 yıl, prestijli, nöbetler ağır)",
+        "requires": {
+          "flags_all": [
+            "uni_iyi"
+          ]
+        },
+        "set_flags": [
+          "bolum_tip"
+        ],
+        "effects": {
+          "zeka": 2,
+          "ruh": -2,
+          "rel:anne": 8,
+          "itibar": 4
+        }
+      },
+      {
+        "text": "Hukuk (avukatlık, hakimlik)",
+        "requires": {
+          "flags_any": [
+            "uni_iyi",
+            "uni_orta"
+          ]
+        },
+        "set_flags": [
+          "bolum_hukuk"
+        ],
+        "effects": {
+          "sosyallik": 2,
+          "rel:baba": 4
+        }
+      },
+      {
+        "text": "Mühendislik (iş bulması kolay, yurt dışı kapısı)",
+        "requires": {
+          "flags_any": [
+            "uni_iyi",
+            "uni_orta"
+          ]
+        },
+        "set_flags": [
+          "bolum_muhendislik"
+        ],
+        "effects": {
+          "zeka": 2,
+          "rel:baba": 6
+        }
+      },
+      {
+        "text": "Öğretmenlik (atanabilirsen güvenceli)",
+        "set_flags": [
+          "bolum_ogretmenlik"
+        ],
+        "effects": {
+          "ruh": 2
+        }
+      },
+      {
+        "text": "İşletme (herkes okuyor, herkes mezun oluyor)",
+        "set_flags": [
+          "bolum_isletme"
+        ],
+        "effects": {
+          "sosyallik": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "tip_mezuniyet",
+    "type": "decision",
+    "trigger_age": 24,
+    "conditions": {
+      "stage": "universite",
+      "flags_all": [
+        "bolum_tip"
+      ]
+    },
+    "title": "Hekim Oldun",
+    "description": "Altı yıl, sayısız nöbet ve bir beyaz önlük. Şimdi ne olacak?",
+    "choices": [
+      {
+        "text": "TUS'a gir, uzmanlık kazan",
+        "set_life_stage": "kariyer",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 65,
+          "success": {
+            "text": "İstediğin branşı kazandın!",
+            "set_job": {
+              "title": "Asistan hekim",
+              "salary": 560
+            },
+            "effects": {
+              "itibar": 4,
+              "ruh": -2
+            }
+          },
+          "fail": {
+            "text": "Puanın yetmedi; mecburi hizmet seni bekliyor.",
+            "set_job": {
+              "title": "Pratisyen hekim (mecburi hizmet)",
+              "salary": 480
+            },
+            "effects": {
+              "ruh": -5,
+              "rel:partner": -8
+            }
+          }
+        }
+      },
+      {
+        "text": "Mecburi hizmete git, sonra düşünürsün",
+        "set_life_stage": "kariyer",
+        "set_job": {
+          "title": "Pratisyen hekim",
+          "salary": 480
+        },
+        "effects": {
+          "sosyallik": -3,
+          "rel:partner": -10,
+          "rel:anne": -3
+        }
+      },
+      {
+        "text": "Yurt dışı denklik sınavlarına hazırlan",
+        "requires": {
+          "min": {
+            "zeka": 62
+          }
+        },
+        "cost": 3000,
+        "set_life_stage": "kariyer",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 70,
+          "success": {
+            "text": "Denkliğin onaylandı. Bilet alındı.",
+            "set_job": {
+              "title": "Yurt dışında doktor",
+              "salary": 1800
+            },
+            "set_flags": [
+              "yurt_disi"
+            ]
+          },
+          "fail": {
+            "text": "Dil sınavında takıldın. Şimdilik buradasın.",
+            "set_job": {
+              "title": "Pratisyen hekim",
+              "salary": 480
+            },
+            "effects": {
+              "ruh": -6
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "saglikta_siddet",
+    "type": "random",
+    "conditions": {
+      "flags_all": [
+        "bolum_tip"
+      ],
+      "has_job": true
+    },
+    "probability": 0.02,
+    "cooldown_weeks": 52,
+    "title": "Acil Serviste Gece",
+    "description": "Sırası gelmediği için sinirlenen bir hasta yakını üzerine yürüdü. Güvenlik görevlisi yoktu.",
+    "choices": [
+      {
+        "text": "Şikayetçi ol",
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "Dava açıldı, saldırgan ceza aldı.",
+            "effects": {
+              "ruh": -2,
+              "itibar": 2
+            }
+          },
+          "fail": {
+            "text": "Ertesi gün serbest bırakıldı, seni tehdit etti.",
+            "effects": {
+              "ruh": -8
+            }
+          }
+        }
+      },
+      {
+        "text": "Sus, nöbete devam et",
+        "effects": {
+          "ruh": -6,
+          "saglik": -2
+        }
+      },
+      {
+        "text": "Özel hastaneye geç",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Daha iyi maaş, daha az şiddet.",
+            "salary_raise": 25,
+            "effects": {
+              "ruh": 3
+            }
+          },
+          "fail": {
+            "text": "Kadro yokmuş.",
+            "effects": {
+              "ruh": -3
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "avukat_ruhsat",
+    "type": "scheduled",
+    "title": "Avukatlık Ruhsatı",
+    "description": "Bir yıllık staj bitti. Cüppen hazır, ruhsatın elinde.",
+    "choices": [
+      {
+        "text": "Büyük bir büroda maaşlı avukat ol",
+        "set_job": {
+          "title": "Avukat",
+          "salary": 420
+        },
+        "effects": {
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Kendi büronu aç",
+        "cost": 3000,
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Müvekkiller kapıda sıra oldu.",
+            "set_job": {
+              "title": "Serbest avukat",
+              "salary": 650
+            },
+            "effects": {
+              "itibar": 5
+            }
+          },
+          "fail": {
+            "text": "Aylarca tek bir dosya gelmedi.",
+            "set_job": {
+              "title": "Serbest avukat (müvekkilsiz)",
+              "salary": 150
+            },
+            "effects": {
+              "ruh": -5
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "hakimlik_mulakat",
+    "type": "scheduled",
+    "title": "Hakimlik Mülakatı",
+    "description": "Yazılıyı geçtin. Şimdi komisyonun karşısındasın. Sorulardan biri: 'Hangi derneklere üyesiniz?'",
+    "choices": [
+      {
+        "text": "Bilginle ve dürüstçe cevap ver",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 70,
+          "success": {
+            "text": "Liyakatle kazandın.",
+            "set_job": {
+              "title": "Hakim adayı",
+              "salary": 520
+            },
+            "set_flags": [
+              "memur"
+            ],
+            "effects": {
+              "itibar": 6
+            }
+          },
+          "fail": {
+            "text": "'Mülakatta yetersiz.' Gerekçe yok.",
+            "effects": {
+              "ruh": -6
+            }
+          }
+        }
+      },
+      {
+        "text": "Bir milletvekili referansı bul",
+        "requires": {
+          "min": {
+            "sosyallik": 60
+          }
+        },
+        "set_job": {
+          "title": "Hakim adayı (referanslı)",
+          "salary": 520
+        },
+        "set_flags": [
+          "memur",
+          "referansli"
+        ],
+        "effects": {
+          "sicil": -8,
+          "siyasi_egilim": 15
+        }
+      }
+    ]
+  },
+  {
+    "id": "kpss_hazirlik",
+    "type": "random",
+    "conditions": {
+      "min_age": 21,
+      "stages": [
+        "kariyer",
+        "calisma"
+      ],
+      "flags_none": [
+        "memur",
+        "kpss_bekliyor"
+      ]
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "Devlet Kapısı",
+    "description": "Annen her telefonda aynı şeyi söylüyor: 'Devlet memuru ol oğlum/kızım, garantisi var.' KPSS başvuruları açıldı.",
+    "choices": [
+      {
+        "text": "Kursa yazıl ve hazırlan",
+        "cost": 1500,
+        "set_flags": [
+          "kpss_kurs",
+          "kpss_bekliyor"
+        ],
+        "schedule": {
+          "weeks": 26,
+          "event_id": "kpss_sinav"
+        },
+        "effects": {
+          "rel:anne": 4
+        }
+      },
+      {
+        "text": "Evde kendi başına çalış",
+        "set_flags": [
+          "kpss_bekliyor"
+        ],
+        "schedule": {
+          "weeks": 26,
+          "event_id": "kpss_sinav"
+        },
+        "effects": {
+          "ruh": -2,
+          "rel:anne": 3
+        }
+      },
+      {
+        "text": "Devlet bana göre değil",
+        "effects": {
+          "rel:anne": -3
+        }
+      }
+    ]
+  },
+  {
+    "id": "kpss_sinav",
+    "type": "scheduled",
+    "title": "KPSS Günü",
+    "description": "Sabah 7'de sınav binasının önünde binlerce kişi. Herkesin elinde aynı yeşil kapaklı kitap.",
+    "choices": [
+      {
+        "text": "Sınava gir",
+        "exam": "kpss",
+        "clear_flags": [
+          "kpss_bekliyor"
+        ]
+      },
+      {
+        "text": "Kaygını yönetmeye çalış, nefes egzersizi yap",
+        "clear_flags": [
+          "kpss_bekliyor"
+        ],
+        "check": {
+          "stat": "ruh",
+          "difficulty": 50,
+          "success": {
+            "text": "Sakin ve odaklıydın.",
+            "effects": {
+              "zeka": 3
+            },
+            "exam": "kpss"
+          },
+          "fail": {
+            "text": "Elin titredi, optik formu kaydırdın.",
+            "effects": {
+              "zeka": -3
+            },
+            "exam": "kpss"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "surgun",
+    "type": "scheduled",
+    "title": "Sürgün",
+    "description": "Yeni iktidar 'kadro yenilemesi' başlattı. Eski yönetime yakın bilinen memurlar arasında senin de adın var: Doğuda bir ilçeye tayinin çıktı.",
+    "choices": [
+      {
+        "text": "Git, kaderine razı ol",
+        "set_living": "ev",
+        "effects": {
+          "ruh": -6,
+          "rel:anne": -5,
+          "rel:partner": -10,
+          "sosyallik": -3
+        }
+      },
+      {
+        "text": "İstifa et",
+        "quit_job": true,
+        "clear_flags": [
+          "memur"
+        ],
+        "effects": {
+          "ruh": -3
+        }
+      },
+      {
+        "text": "Yeni iktidara yanaş, saf değiştir",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 65,
+          "success": {
+            "text": "Tayinin iptal edildi. Eski arkadaşların seninle konuşmuyor.",
+            "effects": {
+              "siyasi_egilim": -50,
+              "itibar": -6
+            }
+          },
+          "fail": {
+            "text": "Kimse seni ciddiye almadı; tayin kesinleşti.",
+            "set_living": "ev",
+            "effects": {
+              "ruh": -8,
+              "itibar": -4
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "terfi_yeni_iktidar",
+    "type": "scheduled",
+    "title": "Beklenmedik Terfi",
+    "description": "Yıllarca muhalif bilindiğin için kenarda kalmıştın. Yeni iktidar seni müdür yardımcılığına getirmek istiyor.",
+    "choices": [
+      {
+        "text": "Kabul et",
+        "salary_raise": 40,
+        "effects": {
+          "itibar": 5,
+          "ruh": 4
+        }
+      },
+      {
+        "text": "Liyakatsiz bulduğun için reddet",
+        "effects": {
+          "itibar": 3,
+          "ruh": 2,
+          "sicil": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "isten_cikarma",
+    "type": "random",
+    "conditions": {
+      "has_job": true,
+      "flags_none": [
+        "memur"
+      ],
+      "max": {
+        "ekonomi": 42
+      }
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "Şirket Küçülüyor",
+    "description": "Kriz derinleşti. İK herkesi tek tek odaya çağırıyor. Koridorda kimse konuşmuyor.",
+    "choices": [
+      {
+        "text": "Performansına güven",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 55,
+          "success": {
+            "text": "Listede yoksun. Ama iş yükün ikiye katlandı.",
+            "effects": {
+              "ruh": -3
+            }
+          },
+          "fail": {
+            "text": "Kartın iptal edildi; eşyaların bir koliye konmuş.",
+            "quit_job": true,
+            "effects": {
+              "para": 1500,
+              "ruh": -6
+            }
+          }
+        }
+      },
+      {
+        "text": "Gönüllü ayrılık paketini al",
+        "quit_job": true,
+        "effects": {
+          "para": 3000,
+          "ruh": -2
+        }
+      }
+    ]
+  }
+]

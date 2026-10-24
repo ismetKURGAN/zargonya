@@ -1,0 +1,166 @@
+extends Node
+
+## Zargonya siyaseti: yıllık dalgalanma, 5 yılda bir genel seçim, "sistem yine değişti" politikaları
+## ve yılbaşında çıkan Zargonya Gazetesi.
+
+const ELECTION_INTERVAL_YEARS := 5
+const EXAM_SYSTEMS := ["eski", "yeni", "karma"]
+const EXAM_SYSTEM_NAMES := { "eski": "klasik test", "yeni": "sosyal puanlı", "karma": "karma (test + proje)" }
+
+const FLAVOR_HEADLINES := [
+	"Zargonya Milli Takımı yine son dakikada elendi.",
+	"Uzmanlar: 'Kriz yok, sadece fiyatlar artıyor.'",
+	"Köprü ve otoyol garantileri için yine ödeme yapıldı.",
+	"Yeni bir 'dev proje'nin temeli atıldı; açılış seçimden önce yapılacak.",
+	"Beyin göçü rekor kırdı: Gençlerin %60'ı yurt dışına gitmek istiyor.",
+	"Sınav sorularında hata: Binlerce öğrenci mağdur.",
+	"Yerli otomobilin seri üretimi yine ertelendi.",
+	"Asgari ücrete ara zam tartışması alevlendi.",
+	"Kiralar son bir yılda ikiye katlandı.",
+	"Zargonya'da çay fiyatlarına zam: 'Vatandaş içmesin' önerisi tepki çekti.",
+	"Ünlü sunucu: 'Ben de zamanında asgari ücretle geçindim.'",
+	"Yeni üniversiteler açıldı; bazılarının henüz binası yok.",
+]
+
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.randomize()
+
+
+## Yıllık ülke dalgalanması. Gazete manşetlerini döndürür.
+func yearly(inflation: float) -> Array:
+	var s := GameState
+	var headlines: Array = []
+	var eco_before := s.get_value("ekonomi")
+	s.ruling_party_years += 1
+	s.modify_zargonya("ekonomi", _rng.randi_range(-7, 5) + int(round((52 - eco_before) / 8.0)))
+	s.modify_zargonya("siyasi_iklim", _rng.randi_range(-5, 5) - (1 if s.ruling_party_years > 12 else 0))
+	s.modify_zargonya("egitim_kalitesi", _rng.randi_range(-4, 2))
+	var eco := s.get_value("ekonomi")
+	s.modify_zargonya("issizlik", 2 if eco < 45 else -2)
+
+	headlines.append("Yıllık enflasyon %%%d olarak açıklandı. %s" % [
+		int(inflation * 100), "Vatandaş: 'Market fişi başka söylüyor.'" if inflation > 0.15 else "Hükümet 'başarı' diye niteledi."
+	])
+	if eco < eco_before - 3:
+		headlines.append("Ekonomide daralma: İşten çıkarmalar hızlandı.")
+	elif eco > eco_before + 2:
+		headlines.append("Büyüme rakamları beklentinin üzerinde geldi.")
+	if s.get_value("issizlik") > 60:
+		headlines.append("Genç işsizliği tarihi zirvede.")
+	if _rng.randf() < 0.3:
+		headlines.append(apply_random_policy())
+	headlines.append(FLAVOR_HEADLINES[_rng.randi_range(0, FLAVOR_HEADLINES.size() - 1)])
+	return headlines
+
+
+func build_newspaper(headlines: Array) -> Dictionary:
+	var lines: Array = []
+	for h in headlines:
+		lines.append("• " + String(h))
+	return {
+		"id": "gazete",
+		"type": "synthetic",
+		"title": "ZARGONYA GAZETESİ — %d yaşına bastığın yıl" % GameState.get_age(),
+		"description": "\n".join(lines),
+		"choices": [{ "text": "Gazeteyi katla, hayatına dön" }],
+	}
+
+
+func is_election_due() -> bool:
+	return GameState.current_week >= GameState.next_election_week
+
+
+func build_election_event() -> Dictionary:
+	var s := GameState
+	return {
+		"id": "genel_secim",
+		"type": "synthetic",
+		"title": "Genel Seçim",
+		"description": "Zargonya sandık başında. İktidar %d yıldır görevde. Anketler %s.\nHer seçim 'hayati önemde' ve bu sefer gerçekten öyle görünüyor." % [
+			s.ruling_party_years, "başa baş" if s.get_value("siyasi_iklim") < 50 else "iktidarın önde olduğunu"
+		],
+		"choices": [
+			{ "text": "İktidara oy ver", "requires": { "min_age": 18 }, "vote": "iktidar", "effects": { "siyasi_egilim": 10 } },
+			{ "text": "Muhalefete oy ver", "requires": { "min_age": 18 }, "vote": "muhalefet", "effects": { "siyasi_egilim": -10 } },
+			{ "text": "Sandık görevlisi ol, oyları say", "requires": { "min_age": 18 }, "vote": "yok", "effects": { "itibar": 2, "saglik": -2 } },
+			{ "text": "Sonuçları televizyondan izle", "vote": "yok" },
+		],
+	}
+
+
+## Seçim sonucunu hesaplar. İktidar yıprandıkça kaybetme olasılığı artar.
+func run_election(vote: String) -> String:
+	var s := GameState
+	var score := s.get_value("siyasi_iklim") + _rng.randf_range(-15.0, 15.0) - maxf(0.0, s.ruling_party_years - 12) * 0.5
+	if vote == "iktidar":
+		score += 3
+	elif vote == "muhalefet":
+		score -= 3
+	s.next_election_week = s.current_week + GameState.WEEKS_PER_YEAR * ELECTION_INTERVAL_YEARS
+
+	if score >= 36:
+		s.modify_zargonya("siyasi_iklim", 5)
+		return "SONUÇ: İktidar %d. yılına devam ediyor." % s.ruling_party_years
+
+	s.government_changes += 1
+	s.ruling_party_years = 0
+	s.zargonya["siyasi_iklim"] = 65
+	s.add_flag("hukumet_degisti")
+	var text := "SONUÇ: İktidar değişti! Bürokraside büyük 'temizlik' başlayacağı konuşuluyor. "
+	text += apply_random_policy() + " "
+
+	if s.flags.has("torpilli_akademisyen"):
+		_reschedule("academic_shortcut_consequence", 12)
+	if s.flags.has("memur") and s.get_value("siyasi_egilim") >= 30:
+		s.scheduled_events.append({ "trigger_week": s.current_week + 10, "event_id": "surgun" })
+	if s.flags.has("memur") and s.get_value("siyasi_egilim") <= -30:
+		s.scheduled_events.append({ "trigger_week": s.current_week + 20, "event_id": "terfi_yeni_iktidar" })
+	return text
+
+
+## Zamanlanmış bir olayı öne çeker (yoksa ekler).
+func _reschedule(event_id: String, weeks: int) -> void:
+	var s := GameState
+	var remaining: Array = []
+	for sched in s.scheduled_events:
+		if sched.get("event_id", "") != event_id:
+			remaining.append(sched)
+	remaining.append({ "trigger_week": s.current_week + weeks, "event_id": event_id })
+	s.scheduled_events = remaining
+
+
+## "Sistem yine değişti": rastgele bir politika uygular, manşet döndürür.
+func apply_random_policy() -> String:
+	var s := GameState
+	match _rng.randi_range(0, 6):
+		0:
+			s.policy["bedelli"] = int(int(s.policy["bedelli"]) * 1.6)
+			return "Bedelli askerlik ücretine %60 zam geldi."
+		1:
+			var idx := (EXAM_SYSTEMS.find(s.exam_system) + 1) % EXAM_SYSTEMS.size()
+			s.exam_system = EXAM_SYSTEMS[idx]
+			return "Eğitimde yeni reform: Sınav sistemi yine değişti, artık '%s' modeli uygulanacak." % EXAM_SYSTEM_NAMES[s.exam_system]
+		2:
+			s.policy["kyk_borc"] = int(int(s.policy["kyk_borc"]) * 1.5)
+			return "Öğrenim kredilerine enflasyon farkı uygulanacak: Borçlar %50 arttı."
+		3:
+			s.policy["kyk_borc"] = int(int(s.policy["kyk_borc"]) * 0.5)
+			if s.flags.has("icralik"):
+				s.flags.erase("icralik")
+				s.modify_stat("sicil", 6)
+				s.message("Borç affı çıktı! İcra kaydın silindi.")
+			return "Seçim öncesi borç affı: Kredi ve icra borçlarına büyük indirim."
+		4:
+			if s.has_job() and int(s.job["salary"]) < s.scaled(350):
+				s.job["salary"] = int(int(s.job["salary"]) * 1.25)
+				s.message("Asgari ücrete ara zam: Maaşın %25 arttı.")
+			return "Asgari ücrete ara zam yapıldı; fiyatlar ertesi gün güncellendi."
+		5:
+			s.rent_extra = int(s.rent_extra * 0.5)
+			return "Kira artışlarına yasal tavan getirildi."
+		_:
+			s.price_index *= 1.04
+			return "Akaryakıt ve sigaraya ÖTV zammı: Her şey bir kez daha pahalandı."

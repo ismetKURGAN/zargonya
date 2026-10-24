@@ -1,0 +1,534 @@
+[
+  {
+    "id": "career_start_choice",
+    "type": "decision",
+    "trigger_age": 22,
+    "conditions": {
+      "stage": "universite",
+      "flags_none": [
+        "bolum_tip"
+      ]
+    },
+    "title": "Kariyer Yolunu Seç",
+    "description": "Üniversiteyi bitirdin. Diploman elinde, önünde birkaç yol var: bölümünün kapıları, akademi ya da network'ünü kullanıp kısa yoldan ilerlemek.",
+    "choices": [
+      {
+        "text": "Mühendis olarak işe gir",
+        "requires": {
+          "flags_all": [
+            "bolum_muhendislik"
+          ]
+        },
+        "set_life_stage": "kariyer",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 50,
+          "success": {
+            "text": "Bir teknoloji şirketinde mühendis oldun.",
+            "set_job": {
+              "title": "Mühendis",
+              "salary": 470
+            }
+          },
+          "fail": {
+            "text": "Şimdilik 'teknik ressam' kadrosunda başladın.",
+            "set_job": {
+              "title": "Teknik ressam",
+              "salary": 300
+            }
+          }
+        }
+      },
+      {
+        "text": "Avukatlık stajına başla",
+        "requires": {
+          "flags_all": [
+            "bolum_hukuk"
+          ]
+        },
+        "set_life_stage": "kariyer",
+        "set_job": {
+          "title": "Stajyer avukat",
+          "salary": 150
+        },
+        "schedule": {
+          "weeks": 52,
+          "event_id": "avukat_ruhsat"
+        }
+      },
+      {
+        "text": "Hakimlik sınavına gir",
+        "requires": {
+          "flags_all": [
+            "bolum_hukuk"
+          ]
+        },
+        "set_life_stage": "kariyer",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 62,
+          "success": {
+            "text": "Yazılıyı geçtin! Mülakat bir ay sonra.",
+            "schedule": {
+              "weeks": 4,
+              "event_id": "hakimlik_mulakat"
+            }
+          },
+          "fail": {
+            "text": "Yazılıda elendin.",
+            "effects": {
+              "ruh": -4
+            }
+          }
+        }
+      },
+      {
+        "text": "Ücretli öğretmenlik yaparken KPSS'ye hazırlan",
+        "requires": {
+          "flags_all": [
+            "bolum_ogretmenlik"
+          ]
+        },
+        "set_life_stage": "kariyer",
+        "set_job": {
+          "title": "Ücretli öğretmen",
+          "salary": 170
+        },
+        "set_flags": [
+          "kpss_bekliyor"
+        ],
+        "schedule": {
+          "weeks": 26,
+          "event_id": "kpss_sinav"
+        }
+      },
+      {
+        "text": "Bankada müşteri temsilcisi ol",
+        "requires": {
+          "flags_all": [
+            "bolum_isletme"
+          ]
+        },
+        "set_life_stage": "kariyer",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Bankada işe başladın. Satış hedefleri seni bekliyor.",
+            "set_job": {
+              "title": "Müşteri temsilcisi",
+              "salary": 360
+            }
+          },
+          "fail": {
+            "text": "'Bölümünde çok mezun var' dediler.",
+            "effects": {
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Network kullanarak araya birini sok, çalışmadan akademisyen ol",
+        "requires": {
+          "min": {
+            "sosyallik": 55
+          }
+        },
+        "set_flags": [
+          "torpilli_akademisyen"
+        ],
+        "effects": {
+          "sosyallik": 5,
+          "sicil": -15,
+          "itibar": 8
+        },
+        "set_job": {
+          "title": "Araştırma Görevlisi (torpilli)",
+          "salary": 420
+        },
+        "set_life_stage": "kariyer",
+        "schedule": {
+          "weeks": 520,
+          "event_id": "academic_shortcut_consequence"
+        }
+      },
+      {
+        "text": "Normal yoldan, emek vererek akademisyenliğe çalış",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 65,
+          "success": {
+            "text": "Kadroya kendi emeğinle girdin.",
+            "effects": {
+              "itibar": 6
+            },
+            "set_job": {
+              "title": "Araştırma Görevlisi",
+              "salary": 400
+            },
+            "set_flags": [
+              "akademisyen"
+            ]
+          },
+          "fail": {
+            "text": "İlan sana göre değil, başkasına 'terzi işi' açılmış. Açıkta kaldın.",
+            "effects": {
+              "saglik": -5
+            }
+          }
+        },
+        "set_life_stage": "kariyer"
+      },
+      {
+        "text": "Akademisyenlik değil, özel sektörde iş ara",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 50,
+          "success": {
+            "text": "Bir şirkette işe başladın.",
+            "set_job": {
+              "title": "Uzman Yardımcısı",
+              "salary": 380
+            }
+          },
+          "fail": {
+            "text": "Aylardır CV gönderiyorsun, dönen yok.",
+            "effects": {
+              "saglik": -3
+            }
+          }
+        },
+        "effects": {
+          "sosyallik": 2
+        },
+        "set_life_stage": "kariyer"
+      }
+    ]
+  },
+  {
+    "id": "academic_shortcut_consequence",
+    "type": "scheduled",
+    "title": "Hükümet Değişti",
+    "description": "Tam 10 yıl önce network'ünü kullanarak torpille girdiğin akademik kadro şimdi sorgulanıyor. Hükümet değişti, senin gibi torpilli atananlar inceleniyor.",
+    "choices": [
+      {
+        "text": "Kabul et: işten çıkarıldın, sicilin daha da kirlendi",
+        "effects": {
+          "sicil": -15,
+          "itibar": -10,
+          "ruh": -10
+        },
+        "quit_job": true
+      },
+      {
+        "text": "Yeni iktidardaki tanıdıklarını arayıp kendini kurtarmaya çalış",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 70,
+          "success": {
+            "text": "Saf değiştirdin, kadron korundu. Ama herkes ne yaptığını biliyor.",
+            "effects": {
+              "itibar": -8,
+              "siyasi_egilim": 30
+            }
+          },
+          "fail": {
+            "text": "Telefonların açılmadı. İhraç edildin.",
+            "effects": {
+              "sicil": -25,
+              "ruh": -12
+            },
+            "quit_job": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "is_gorusmesi",
+    "type": "random",
+    "conditions": {
+      "stages": [
+        "kariyer",
+        "calisma"
+      ],
+      "has_job": true
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 30,
+    "title": "İş Görüşmesi",
+    "description": "Daha iyi maaşlı bir pozisyon için görüşmeye çağrıldın. İK uzmanı 'Kendinizden bahseder misiniz?' diye başladı.",
+    "choices": [
+      {
+        "text": "Yeteneklerini anlat",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 58,
+          "success": {
+            "text": "İşi aldın, maaşın arttı.",
+            "effects": {
+              "itibar": 3
+            },
+            "salary_raise": 30
+          },
+          "fail": {
+            "text": "'Sizi ararız' dediler. Aramadılar.",
+            "effects": {
+              "saglik": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Sempatinle kazan",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 58,
+          "success": {
+            "text": "Müdürle aynı memleketten çıktınız, iş tamam.",
+            "effects": {
+              "sosyallik": 2
+            },
+            "salary_raise": 25
+          },
+          "fail": {
+            "text": "Fazla samimi buldular.",
+            "effects": {
+              "saglik": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Torpil kullan",
+        "requires": {
+          "min": {
+            "sosyallik": 60
+          }
+        },
+        "effects": {
+          "sicil": -4
+        },
+        "salary_raise": 20
+      }
+    ]
+  },
+  {
+    "id": "mobbing",
+    "type": "random",
+    "conditions": {
+      "stage": "kariyer",
+      "has_job": true
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "Mobbing",
+    "description": "Yeni müdür seni hedef aldı. Toplantılarda sözünü kesiyor, mesai sonrası iş yüklüyor.",
+    "choices": [
+      {
+        "text": "Sus, katlan",
+        "effects": {
+          "ruh": -6
+        }
+      },
+      {
+        "text": "İstifa et",
+        "effects": {
+          "saglik": 3
+        },
+        "quit_job": true
+      },
+      {
+        "text": "Hukuki yola git",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 60,
+          "success": {
+            "text": "Davayı kazandın, tazminat aldın.",
+            "effects": {
+              "para": 2000,
+              "itibar": 3
+            }
+          },
+          "fail": {
+            "text": "Dava 3 yıl sürecek. Bu arada işten çıkarıldın.",
+            "effects": {
+              "ruh": -4
+            },
+            "quit_job": true
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "is_arama",
+    "type": "random",
+    "conditions": {
+      "min_age": 18,
+      "stages": [
+        "kariyer",
+        "calisma"
+      ],
+      "has_job": false
+    },
+    "probability": 0.12,
+    "cooldown_weeks": 4,
+    "title": "İş Arıyorsun",
+    "description": "Her sabah ilan sitelerine bakıyorsun. 'Deneyimli, genç, dinamik, asgari ücret' ilanları dizilmiş.",
+    "choices": [
+      {
+        "text": "Asgari ücretli ilk işe gir",
+        "set_job": {
+          "title": "Asgari ücretli çalışan",
+          "salary": 260
+        },
+        "effects": {
+          "ruh": -1
+        }
+      },
+      {
+        "text": "Alanında iyi bir iş için bekle ve başvur",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 58,
+          "success": {
+            "text": "Mülakatı geçtin!",
+            "set_job": {
+              "title": "Uzman",
+              "salary": 420
+            }
+          },
+          "fail": {
+            "text": "Bu ay da olmadı.",
+            "effects": {
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Tanıdık aracılığıyla devlete gir",
+        "requires": {
+          "min": {
+            "sosyallik": 60
+          }
+        },
+        "effects": {
+          "sicil": -6,
+          "siyasi_egilim": 10
+        },
+        "set_job": {
+          "title": "Memur (referanslı)",
+          "salary": 380
+        }
+      },
+      {
+        "text": "Kendi işini kur (kafe)",
+        "cost": 5000,
+        "check": {
+          "stat": "sans",
+          "difficulty": 55,
+          "success": {
+            "text": "Kafe tuttu, müdavimlerin oldu!",
+            "set_job": {
+              "title": "Kafe sahibi",
+              "salary": 550
+            },
+            "effects": {
+              "itibar": 4
+            },
+            "set_flags": [
+              "kafe_sahibi"
+            ]
+          },
+          "fail": {
+            "text": "Kira ve vergiler yüzünden 6 ayda kapandı.",
+            "effects": {
+              "ruh": -6
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "zam_donemi",
+    "type": "random",
+    "conditions": {
+      "has_job": true
+    },
+    "probability": 0.02,
+    "cooldown_weeks": 52,
+    "title": "Zam Dönemi",
+    "description": "Şirkette zam dönemi. Enflasyon maaşını eritmiş, market fişleri bunu her hafta hatırlatıyor.",
+    "choices": [
+      {
+        "text": "Müdürden zam iste",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Enflasyon üstü zam aldın!",
+            "salary_raise": 30
+          },
+          "fail": {
+            "text": "'Şirket zor günlerden geçiyor' dedi.",
+            "salary_raise": 5,
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Sessiz kal",
+        "salary_raise": 10
+      }
+    ]
+  },
+  {
+    "id": "beyin_gocu",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 23,
+      "stage": "kariyer",
+      "min": {
+        "zeka": 72
+      }
+    },
+    "probability": 0.004,
+    "title": "Yurt Dışı Teklifi",
+    "description": "Yabancı bir şirket sana iş teklif etti. Maaş, Zargonya'dakinin beş katı. Annen ağlıyor.",
+    "choices": [
+      {
+        "text": "Git",
+        "effects": {
+          "sosyallik": -10,
+          "saglik": -2,
+          "egitim_kalitesi": -1,
+          "rel:anne": -15,
+          "rel:arkadas": -15,
+          "rel:partner": -20
+        },
+        "set_job": {
+          "title": "Yurt dışında mühendis",
+          "salary": 1500
+        },
+        "set_living": "ev",
+        "set_flags": [
+          "yurt_disi"
+        ]
+      },
+      {
+        "text": "Kal, ülkene katkı yap",
+        "effects": {
+          "itibar": 3,
+          "sosyallik": 2
+        }
+      }
+    ]
+  }
+]

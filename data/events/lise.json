@@ -1,0 +1,433 @@
+[
+  {
+    "id": "lise_study_vs_social",
+    "type": "random",
+    "once": false,
+    "conditions": {
+      "stage": "lise",
+      "min_age": 14,
+      "max_age": 18
+    },
+    "probability": 0.08,
+    "cooldown_weeks": 8,
+    "title": "Ders mi, Arkadaşlar mı?",
+    "description": "Hafta sonu için iki seçenek var: üniversite sınavına hazırlık için ekstra çalışmak ya da arkadaşlarınla vakit geçirip network kurmak.",
+    "choices": [
+      {
+        "text": "Çalış",
+        "effects": {
+          "zeka": 3,
+          "sosyallik": -1,
+          "ruh": -1
+        }
+      },
+      {
+        "text": "Sosyalleş",
+        "effects": {
+          "sosyallik": 3,
+          "zeka": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ilk_ask",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "lise"
+    },
+    "probability": 0.02,
+    "title": "İlk Aşk",
+    "description": "Sınıftan biri teneffüste yanına gelip senden hoşlandığını söyledi. Kalbin sınav kaygısından daha hızlı atıyor.",
+    "choices": [
+      {
+        "text": "Kabul et",
+        "effects": {
+          "sosyallik": 5,
+          "saglik": 3,
+          "zeka": -3
+        },
+        "set_flags": [
+          "ilk_ask"
+        ]
+      },
+      {
+        "text": "Şimdi olmaz, sınav var",
+        "effects": {
+          "zeka": 1,
+          "ruh": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "kopya_istegi",
+    "type": "random",
+    "conditions": {
+      "stage": "lise"
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 40,
+    "title": "Kopya",
+    "description": "Yakın arkadaşın yazılıda kağıdını biraz kaydırmanı istiyor. Öğretmen arka sıralarda geziniyor.",
+    "choices": [
+      {
+        "text": "Kağıdı kaydır",
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "Kimse fark etmedi, arkadaşın sana borçlu.",
+            "effects": {
+              "sosyallik": 4
+            }
+          },
+          "fail": {
+            "text": "Yakalandınız. İkinize de tutanak tutuldu.",
+            "effects": {
+              "sicil": -10,
+              "itibar": -4,
+              "zeka": -2
+            },
+            "set_flags": [
+              "kopya_tutanagi"
+            ]
+          }
+        }
+      },
+      {
+        "text": "Görmezden gel",
+        "effects": {
+          "sosyallik": -3,
+          "sicil": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "lise_kotu_ortam",
+    "type": "random",
+    "conditions": {
+      "stage": "lise",
+      "flags_all": [
+        "lise_kotu"
+      ]
+    },
+    "probability": 0.05,
+    "cooldown_weeks": 26,
+    "title": "Okulun Arka Bahçesi",
+    "description": "Okulun arkasında sigara içen, okulu çoktan bırakmış bir grup seni de çağırıyor. Öğretmenler oraya hiç uğramıyor.",
+    "choices": [
+      {
+        "text": "Kibarca uzak dur",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 45,
+          "success": {
+            "text": "Saygı duydular, seni rahat bıraktılar.",
+            "effects": {
+              "sosyallik": 1
+            }
+          },
+          "fail": {
+            "text": "'Kendini bir şey sanıyor' dediler. Okul yolu artık tedirgin.",
+            "effects": {
+              "ruh": -4
+            }
+          }
+        }
+      },
+      {
+        "text": "Takıl",
+        "effects": {
+          "sosyallik": 4,
+          "sicil": -4,
+          "zeka": -2,
+          "ruh": -4
+        },
+        "set_flags": [
+          "kotu_cevre"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "lise_iyi_proje",
+    "type": "random",
+    "conditions": {
+      "stage": "lise",
+      "flags_all": [
+        "lise_iyi"
+      ]
+    },
+    "probability": 0.04,
+    "cooldown_weeks": 52,
+    "title": "ZÜBİTAK Proje Yarışması",
+    "description": "Okulun seni Zargonya Bilim Kurumu'nun proje yarışmasına aday gösterdi.",
+    "choices": [
+      {
+        "text": "Projeye gece gündüz çalış",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 60,
+          "success": {
+            "text": "Bölge birincisi oldun! Gazetede fotoğrafın çıktı.",
+            "effects": {
+              "itibar": 8,
+              "zeka": 3
+            },
+            "set_flags": [
+              "proje_odulu"
+            ]
+          },
+          "fail": {
+            "text": "Jüri, öğretmeninin tanıdığının projesini seçti.",
+            "effects": {
+              "saglik": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Katılma, derslerine odaklan",
+        "effects": {
+          "zeka": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "yaz_isi",
+    "type": "random",
+    "conditions": {
+      "min_age": 15,
+      "max_age": 21
+    },
+    "probability": 0.04,
+    "cooldown_weeks": 52,
+    "title": "Yaz Tatili",
+    "description": "Amcan yaz boyunca dükkânında çalışmanı teklif ediyor. Arkadaşların ise sahile gidiyor.",
+    "choices": [
+      {
+        "text": "Dükkânda çalış",
+        "effects": {
+          "para": 400,
+          "saglik": -2,
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Arkadaşlarla sahile git",
+        "cost": 250,
+        "effects": {
+          "saglik": 4,
+          "sosyallik": 3,
+          "rel:arkadas": 6
+        }
+      },
+      {
+        "text": "Yaz okuluna / kursa git",
+        "effects": {
+          "zeka": 3,
+          "finans": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "lise_dershane",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "lise",
+      "min_age": 16,
+      "max_age": 17,
+      "flags_none": [
+        "dershane"
+      ]
+    },
+    "probability": 0.05,
+    "title": "Üniversiteye Hazırlık Kursu",
+    "description": "Sınıfın yarısı hazırlık kursuna yazıldı. 'Okulda bir şey öğretmiyorlar zaten' diyorlar.",
+    "choices": [
+      {
+        "text": "Kursa yazıl",
+        "requires": {
+          "min": {
+            "finans": 35
+          }
+        },
+        "effects": {
+          "finans": -10,
+          "sosyallik": -1
+        },
+        "set_flags": [
+          "dershane"
+        ]
+      },
+      {
+        "text": "İnternetten ücretsiz kaynaklarla çalış",
+        "effects": {
+          "zeka": 2,
+          "saglik": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "deneme_kotu",
+    "type": "random",
+    "conditions": {
+      "stage": "lise",
+      "min_age": 17,
+      "max_age": 17
+    },
+    "probability": 0.06,
+    "cooldown_weeks": 16,
+    "title": "Deneme Sınavı Felaketi",
+    "description": "Son deneme sınavında netlerin dibe vurdu. Gece uyuyamıyorsun.",
+    "choices": [
+      {
+        "text": "Daha çok çalış",
+        "effects": {
+          "zeka": 2,
+          "ruh": -4
+        }
+      },
+      {
+        "text": "Psikolojik destek al",
+        "requires": {
+          "min": {
+            "finans": 45
+          }
+        },
+        "effects": {
+          "finans": -4,
+          "saglik": 5
+        }
+      },
+      {
+        "text": "Arkadaşlarınla dertleş",
+        "effects": {
+          "sosyallik": 2,
+          "saglik": 2,
+          "zeka": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "yks_exam",
+    "type": "decision",
+    "trigger_age": 18,
+    "title": "Üniversite Sınavı",
+    "description": "Zargonya genelinde milyonlarca öğrenciyle birlikte üniversite sınavına giriyorsun. Yıllardır biriktirdiğin zeka ve şansın burada konuşacak.",
+    "choices": [
+      {
+        "text": "Sınava gir ve sonucu kabullen",
+        "effects": {
+          "saglik": -3
+        },
+        "exam": "yks"
+      },
+      {
+        "text": "Riskli tercih: sadece yüksek puanlı bölümleri yaz",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 65,
+          "success": {
+            "text": "Kumar tuttu!",
+            "effects": {
+              "itibar": 5,
+              "zeka": 3
+            },
+            "exam": "yks"
+          },
+          "fail": {
+            "text": "Tercihlerin boşa gitti.",
+            "effects": {
+              "zeka": -8,
+              "saglik": -4
+            },
+            "exam": "yks"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "uni_yerlesemedi",
+    "type": "decision",
+    "trigger_age": 18,
+    "conditions": {
+      "flags_all": [
+        "uni_yok"
+      ]
+    },
+    "title": "Hiçbir Yere Yerleşemedin",
+    "description": "Sonuçlar açıklandı. Adının yanında 'yerleşemedi' yazıyor. Akrabalar telefon etmeye başladı bile.",
+    "choices": [
+      {
+        "text": "Bir yıl daha hazırlan",
+        "effects": {
+          "zeka": 4,
+          "finans": -3,
+          "ruh": -4
+        },
+        "clear_flags": [
+          "uni_yok"
+        ],
+        "set_life_stage": "mezun_hazirlik",
+        "schedule": {
+          "weeks": 40,
+          "event_id": "yks_tekrar"
+        }
+      },
+      {
+        "text": "Bir ustanın yanına çırak gir",
+        "effects": {
+          "rel:baba": -3,
+          "ruh": -1
+        },
+        "set_job": {
+          "title": "Çırak",
+          "salary": 180
+        },
+        "set_flags": [
+          "zanaat"
+        ],
+        "set_life_stage": "kariyer"
+      },
+      {
+        "text": "Açıköğretime kaydol, markette çalış",
+        "effects": {
+          "zeka": 1
+        },
+        "set_job": {
+          "title": "Kasiyer",
+          "salary": 260
+        },
+        "set_flags": [
+          "acikogretim"
+        ],
+        "set_life_stage": "kariyer"
+      }
+    ]
+  },
+  {
+    "id": "yks_tekrar",
+    "type": "scheduled",
+    "title": "Üniversite Sınavı (İkinci Şans)",
+    "description": "Bir yıl boyunca evde, kütüphanede, kafede çalıştın. Şimdi tekrar o sıranın başındasın.",
+    "choices": [
+      {
+        "text": "Sınava gir",
+        "effects": {
+          "saglik": -2
+        },
+        "exam": "yks"
+      }
+    ]
+  }
+]

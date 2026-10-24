@@ -1,0 +1,484 @@
+extends Node
+
+## data/events/*.json dosyalarını yükler ve her hafta hangi olayların
+## tetiklenmesi gerektiğine karar verir. GameState'teki kalıcı
+## alanları (triggered_event_ids, scheduled_events) günceller.
+
+const EVENTS_DIR := "res://data/events/"
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler"]
+
+var events: Dictionary = {} # id -> event tanımı
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.randomize()
+	_load_events()
+
+
+func _load_events() -> void:
+	events.clear()
+	for file_name in EVENT_FILES:
+		var path: String = EVENTS_DIR + file_name + ".json"
+		if not FileAccess.file_exists(path):
+			push_warning("Olay dosyası bulunamadı: %s" % path)
+			continue
+		var f := FileAccess.open(path, FileAccess.READ)
+		var parsed = JSON.parse_string(f.get_as_text())
+		f.close()
+		if not parsed is Array:
+			push_error("Olay dosyası okunamadı (JSON hatası?): %s" % path)
+			continue
+		for ev in parsed:
+			if ev is Dictionary and ev.has("id"):
+				if events.has(ev["id"]):
+					push_warning("Tekrarlanan olay id: %s" % ev["id"])
+				events[ev["id"]] = ev
+
+
+## Bu haftaki tüm tetiklenen olayları döndürür (sırayla gösterilmek üzere).
+func check_events() -> Array:
+	var triggered: Array = []
+	var age := GameState.get_age()
+	var week := GameState.current_week
+
+	_apply_weekly_plan(age)
+	Economy.weekly(age)
+	_apply_relationship_drift()
+	var hint: String = Chronicle.weekly_hint()
+	if hint != "":
+		GameState.message("~ " + hint)
+	if week % GameState.WEEKS_PER_YEAR == 0:
+		var inflation: float = Economy.yearly()
+		triggered.append(Politics.build_newspaper(Politics.yearly(inflation)))
+	if Politics.is_election_due():
+		triggered.append(Politics.build_election_event())
+		GameState.next_election_week = week + GameState.WEEKS_PER_YEAR * Politics.ELECTION_INTERVAL_YEARS
+
+	triggered.append_array(_check_scheduled(week))
+	triggered.append_array(_check_milestones_and_decisions(age))
+	triggered.append_array(_check_random(age))
+
+	return triggered
+
+
+## Haftalık plan seçenekleri. Her hafta 2 blok (akşamlar + hafta sonu) seçilir.
+const FOCUS_OPTIONS := {
+	"ders": { "label": "Ders / kendini geliştir", "gain": "zeka", "gain2": "", "cost": "sosyallik" },
+	"sosyal": { "label": "Sosyalleş", "gain": "sosyallik", "gain2": "ruh", "cost": "zeka" },
+	"dinlen": { "label": "Dinlen / spor", "gain": "saglik", "gain2": "ruh", "cost": "" },
+	"is": { "label": "Para kazan / mesai", "gain": "", "gain2": "", "cost": "saglik", "min_age": 15 },
+	"iliski": { "label": "Sevdiklerine vakit ayır", "gain": "ruh", "gain2": "", "cost": "zeka" },
+}
+
+
+## İki blokluk haftalık planı uygular (blok başına yılda ~+4).
+func _apply_weekly_plan(age: int) -> void:
+	var s := GameState
+	for key in s.weekly_plan:
+		var focus: Dictionary = FOCUS_OPTIONS.get(key, FOCUS_OPTIONS["ders"])
+		if age < int(focus.get("min_age", 0)):
+			focus = FOCUS_OPTIONS["ders"]
+		if focus["gain"] != "" and _rng.randf() < 0.08:
+			s.modify_stat(focus["gain"], 1)
+		if focus["gain2"] != "" and _rng.randf() < 0.05:
+			s.modify_stat(focus["gain2"], 1)
+		if focus["cost"] != "" and _rng.randf() < 0.04:
+			s.modify_stat(focus["cost"], -1)
+	if not s.weekly_plan.has("dinlen") and _rng.randf() < 0.06:
+		s.modify_stat("saglik", -1)
+	if not (s.weekly_plan.has("dinlen") or s.weekly_plan.has("iliski") or s.weekly_plan.has("sosyal")) and _rng.randf() < 0.06:
+		s.modify_stat("ruh", -1)
+
+
+## İlişkiler ilgi görmezse zayıflar; plan ve yaşam yeri bağları etkiler.
+func _apply_relationship_drift() -> void:
+	var s := GameState
+	var iliski: int = s.weekly_plan.count("iliski")
+	var sosyal: int = s.weekly_plan.count("sosyal")
+	for id in s.relationships.keys():
+		var t: String = s.relationships[id]["type"]
+		var delta := 0
+		if _rng.randf() < 0.05:
+			delta -= 1
+		if t == "aile" and s.living == "aile" and _rng.randf() < 0.04:
+			delta += 1
+		if t != "arkadas" and _rng.randf() < 0.18 * iliski:
+			delta += 1
+		if (t == "arkadas" or t == "partner") and _rng.randf() < 0.15 * sosyal:
+			delta += 1
+		if delta != 0:
+			s.modify_rel(id, delta)
+	if s.living != "aile" and _rng.randf() < 0.05:
+		s.modify_stat("sosyallik", 1)
+	if s.living != "aile" and s.relationships.size() <= 2 and _rng.randf() < 0.05:
+		s.modify_stat("ruh", -1)
+
+
+func _check_scheduled(week: int) -> Array:
+	var triggered: Array = []
+	var remaining: Array = []
+	for sched in GameState.scheduled_events:
+		if week >= int(sched.get("trigger_week", 0)):
+			var eid = sched.get("event_id", "")
+			if events.has(eid):
+				triggered.append(events[eid])
+		else:
+			remaining.append(sched)
+	GameState.scheduled_events = remaining
+	return triggered
+
+
+func _check_milestones_and_decisions(age: int) -> Array:
+	var triggered: Array = []
+	for id in events.keys():
+		var ev: Dictionary = events[id]
+		var etype: String = ev.get("type", "")
+		if etype != "milestone" and etype != "decision":
+			continue
+		if GameState.triggered_event_ids.has(id):
+			continue
+		if ev.has("trigger_age") and age >= int(ev["trigger_age"]) and _conditions_match(ev.get("conditions", {}), age):
+			triggered.append(ev)
+			GameState.triggered_event_ids.append(id)
+	return triggered
+
+
+## Haftada en fazla bir rastgele olay seçilir; tetiklenen olay cooldown'a girer.
+func _check_random(age: int) -> Array:
+	var candidates: Array = []
+	var week := GameState.current_week
+	for id in events.keys():
+		var ev: Dictionary = events[id]
+		if ev.get("type", "") != "random":
+			continue
+		var once: bool = ev.get("once", false)
+		if once and GameState.triggered_event_ids.has(id):
+			continue
+		if week < int(GameState.event_cooldowns.get(id, 0)):
+			continue
+		if not _conditions_match(ev.get("conditions", {}), age):
+			continue
+		if _rng.randf() < float(ev.get("probability", 0.0)):
+			candidates.append(ev)
+	if candidates.is_empty():
+		return []
+	var picked: Dictionary = candidates[_rng.randi_range(0, candidates.size() - 1)]
+	var pid: String = picked["id"]
+	if picked.get("once", false):
+		GameState.triggered_event_ids.append(pid)
+	GameState.event_cooldowns[pid] = week + int(picked.get("cooldown_weeks", 26))
+	return [picked]
+
+
+func _conditions_match(cond: Dictionary, age: int) -> bool:
+	if cond.has("min_age") and age < int(cond["min_age"]):
+		return false
+	if cond.has("max_age") and age > int(cond["max_age"]):
+		return false
+	if cond.has("stage") and String(cond["stage"]) != GameState.life_stage:
+		return false
+	if cond.has("stages") and not (cond["stages"] as Array).has(GameState.life_stage):
+		return false
+	if cond.has("exam_system") and String(cond["exam_system"]) != GameState.exam_system:
+		return false
+	if cond.has("gender") and String(cond["gender"]) != GameState.gender:
+		return false
+	for key in cond.get("min", {}).keys():
+		if GameState.get_value(key) < int(cond["min"][key]):
+			return false
+	for key in cond.get("max", {}).keys():
+		var v := GameState.get_value(key)
+		if v > int(cond["max"][key]) or (String(key).begins_with("rel:") and v < 0):
+			return false
+	for f in cond.get("flags_all", []):
+		if not GameState.flags.has(f):
+			return false
+	for f in cond.get("flags_none", []):
+		if GameState.flags.has(f):
+			return false
+	if cond.has("flags_any"):
+		var any_found := false
+		for f in cond["flags_any"]:
+			if GameState.flags.has(f):
+				any_found = true
+				break
+		if not any_found:
+			return false
+	if cond.has("has_asset") and not GameState.assets.get(cond["has_asset"], false):
+		return false
+	if cond.has("no_asset") and GameState.assets.get(cond["no_asset"], false):
+		return false
+	if cond.has("living") and String(cond["living"]) != GameState.living:
+		return false
+	if cond.has("livings") and not (cond["livings"] as Array).has(GameState.living):
+		return false
+	if cond.has("not_living") and String(cond["not_living"]) == GameState.living:
+		return false
+	if cond.has("has_job") and bool(cond["has_job"]) != (int(GameState.job.get("salary", 0)) > 0):
+		return false
+	for r in cond.get("has_rel", []):
+		if not GameState.relationships.has(r):
+			return false
+	for r in cond.get("no_rel", []):
+		if GameState.relationships.has(r):
+			return false
+	return true
+
+
+## Herhangi bir koşul sözlüğünü güncel duruma göre değerlendirir.
+func conditions_ok(cond: Dictionary) -> bool:
+	return _conditions_match(cond, GameState.get_age())
+
+
+## Seçeneğin bugünkü fiyatlarla maliyeti (cost veya politika kaynaklı cost_policy). Maliyet yoksa 0.
+func get_cost(choice: Dictionary) -> int:
+	if choice.has("cost_policy"):
+		return GameState.scaled(int(GameState.policy.get(choice["cost_policy"], 0)))
+	if choice.has("cost"):
+		return GameState.scaled(choice["cost"])
+	if choice.has("invest"):
+		var total := 0
+		for k in choice["invest"].keys():
+			total += GameState.scaled(choice["invest"][k])
+		return total
+	return 0
+
+
+## Seçeneğin `requires` şartları ve maliyeti karşılanıyor mu?
+func is_choice_available(choice: Dictionary) -> bool:
+	var cost := get_cost(choice)
+	if cost > 0 and GameState.money < cost:
+		return false
+	if choice.get("sell_all", false) and GameState.portfolio_value() <= 0:
+		return false
+	return _conditions_match(choice.get("requires", {}), GameState.get_age())
+
+
+## {partner}, {kardes}, {arkadas} gibi yer tutucuları isimlerle değiştirir.
+func format_text(text: String) -> String:
+	for id in GameState.relationships.keys():
+		text = text.replace("{" + id + "}", GameState.get_rel_name(id))
+	return text
+
+
+## Disco Elysium tarzı stat-check başarı olasılığı (0-100). Check yoksa -1.
+func get_check_chance(choice: Dictionary) -> int:
+	if not choice.has("check"):
+		return -1
+	var check: Dictionary = choice["check"]
+	var stat_val := GameState.get_value(check.get("stat", "zeka"))
+	var luck := GameState.get_value("sans")
+	var chance := 50 + (stat_val - int(check.get("difficulty", 50))) * 2 + int((luck - 50) / 10.0) + int(GameState.diff()["check"])
+	return clampi(chance, 5, 95)
+
+
+## Oyuncunun bir olay için seçtiği seçeneği uygular: statları değiştirir,
+## yaşam aşamasını/sınav sistemini günceller, gecikmeli olay varsa kuyruğa ekler.
+func apply_choice(event: Dictionary, choice_index: int) -> String:
+	var choices: Array = event.get("choices", [])
+	if choice_index < 0 or choice_index >= choices.size():
+		return ""
+	var choice: Dictionary = choices[choice_index]
+	var result := _apply_outcome(choice)
+
+	if choice.has("check"):
+		var check: Dictionary = choice["check"]
+		var chance := get_check_chance(choice)
+		var success := _rng.randi_range(1, 100) <= chance
+		var outcome: Dictionary = check.get("success" if success else "fail", {})
+		var label := "BAŞARILI" if success else "BAŞARISIZ"
+		result += "[%s %%%d] %s " % [label, chance, outcome.get("text", "")]
+		result += _apply_outcome(outcome)
+	return result.strip_edges()
+
+
+func _apply_outcome(choice: Dictionary) -> String:
+	var s := GameState
+	var result := ""
+
+	if choice.has("cost") or choice.has("cost_policy"):
+		var c := get_cost(choice)
+		s.add_money(-c)
+		result += "(-₺%d) " % c
+
+	if choice.has("invest"):
+		for k in choice["invest"].keys():
+			var amount := s.scaled(choice["invest"][k])
+			if Economy.invest(k, amount):
+				result += "[%s yatırımı: ₺%d] " % [Economy.INVEST_NAMES.get(k, k), amount]
+
+	if choice.get("sell_all", false):
+		result += "[Portföy bozduruldu: +₺%d] " % Economy.sell_all()
+
+	if choice.has("add_loan"):
+		var ln: Dictionary = choice["add_loan"]
+		Economy.add_loan(ln.get("name", "Kredi"), int(ln.get("weekly", 100)), int(ln.get("weeks", 52)))
+		result += "[%s: %d hafta boyunca ₺%d/hafta] " % [ln.get("name", "Kredi"), int(ln.get("weeks", 52)), s.scaled(ln.get("weekly", 100))]
+
+	if choice.has("set_asset"):
+		for k in choice["set_asset"].keys():
+			s.assets[k] = bool(choice["set_asset"][k])
+		if s.assets.get("ev", false) and s.living == "ev":
+			s.set_living("kendi_ev")
+
+	if choice.has("add_rel"):
+		var ar: Dictionary = choice["add_rel"]
+		s.add_rel(ar.get("id", "partner"), ar.get("name", "$random"), ar.get("type", "arkadas"), int(ar.get("bond", 45)))
+		result += "[Yeni ilişki: %s] " % s.get_rel_name(ar.get("id", "partner"))
+
+	if choice.has("set_rel_type"):
+		for rid in choice["set_rel_type"].keys():
+			if s.relationships.has(rid):
+				s.relationships[rid]["type"] = choice["set_rel_type"][rid]
+
+	var effects: Dictionary = choice.get("effects", {})
+	var parts: Array = []
+	for stat_key in effects.keys():
+		var delta := int(effects[stat_key])
+		if stat_key == "para":
+			var amount := s.scaled(delta)
+			s.add_money(amount)
+			parts.append("₺%+d" % amount)
+		elif String(stat_key).begins_with("rel:"):
+			var rid: String = String(stat_key).substr(4)
+			if s.relationships.has(rid):
+				s.modify_rel(rid, delta)
+				parts.append("%s %+d" % [s.get_rel_name(rid), delta])
+		elif s.stats.has(stat_key):
+			s.modify_stat(stat_key, delta)
+			parts.append("%s %+d" % [stat_key, delta])
+		elif s.hidden_stats.has(stat_key):
+			s.modify_stat(stat_key, delta)
+		elif s.zargonya.has(stat_key):
+			s.modify_zargonya(stat_key, delta)
+			parts.append("%s %+d" % [stat_key, delta])
+	if not parts.is_empty():
+		result += "(" + ", ".join(parts) + ") "
+
+	if choice.has("remove_rel"):
+		var rr := String(choice["remove_rel"])
+		if s.relationships.has(rr):
+			result += "[%s hayatından çıktı] " % s.get_rel_name(rr)
+			s.remove_rel(rr)
+
+	if choice.has("set_living"):
+		s.set_living(String(choice["set_living"]))
+		result += "[Yeni yaşam: %s] " % s.LIVING_COSTS[s.living]["label"]
+
+	if choice.has("set_job"):
+		var sj: Dictionary = choice["set_job"]
+		s.job = { "title": sj.get("title", "Çalışan"), "salary": s.scaled(sj.get("salary", 300)) }
+		result += "[İş: %s, ₺%d/hafta] " % [s.job["title"], s.job["salary"]]
+
+	if choice.get("quit_job", false):
+		s.job = { "title": "", "salary": 0 }
+		result += "[İşsiz kaldın] "
+
+	if choice.has("salary_raise") and int(s.job.get("salary", 0)) > 0:
+		s.job["salary"] = int(int(s.job["salary"]) * (1.0 + int(choice["salary_raise"]) / 100.0))
+		result += "[Maaş: ₺%d/hafta] " % s.job["salary"]
+
+	if choice.has("rent_increase"):
+		s.rent_extra += s.scaled(choice["rent_increase"])
+
+	if choice.has("set_life_stage"):
+		GameState.life_stage = String(choice["set_life_stage"])
+
+	if choice.has("set_exam_system"):
+		GameState.exam_system = String(choice["set_exam_system"])
+
+	if choice.has("schedule"):
+		var sched: Dictionary = choice["schedule"]
+		GameState.scheduled_events.append({
+			"trigger_week": GameState.current_week + int(sched.get("weeks", 0)),
+			"event_id": sched.get("event_id", ""),
+		})
+
+	for f in choice.get("set_flags", []):
+		GameState.add_flag(f)
+	for f in choice.get("clear_flags", []):
+		GameState.flags.erase(f)
+
+	if choice.has("exam"):
+		result += _run_exam(String(choice["exam"])) + " "
+
+	if choice.has("vote"):
+		result += Politics.run_election(String(choice["vote"])) + " "
+	return result
+
+
+## Sınav puanı: zeka + şans + geçmiş kararların izleri (flag'ler) + rastgelelik.
+func _run_exam(exam: String) -> String:
+	var s := GameState
+	var score := s.get_value("zeka") * 0.8 + s.get_value("sans") * 0.2 + _rng.randf_range(-8.0, 8.0)
+	if s.flags.has("sinav_soku"):
+		score -= 10
+	if s.flags.has("dershane"):
+		score += 6
+	if s.flags.has("ozel_ders"):
+		score += 4
+	if s.get_value("saglik") < 30:
+		score -= 6
+	if s.get_value("ruh") < 30:
+		score -= 6
+	if exam != "kpss":
+		if s.exam_system == "yeni":
+			score -= maxf(0.0, s.get_value("sosyallik") - 50) * 0.3
+		elif s.exam_system == "karma":
+			score = score * 0.85 + s.get_value("sosyallik") * 0.15
+	s.flags.erase("sinav_soku")
+
+	if exam == "kpss":
+		return _resolve_kpss(score)
+
+	var tier := ""
+	if exam == "lgs":
+		tier = "iyi" if score >= 60 else ("orta" if score >= 44 else "kotu")
+		s.add_flag("lise_" + tier)
+		s.life_stage = "lise"
+	elif exam == "yks":
+		if s.flags.has("lise_iyi"):
+			score += 6
+		elif s.flags.has("lise_kotu"):
+			score -= 6
+		if score >= 64:
+			tier = "iyi"
+		elif score >= 48:
+			tier = "orta"
+		elif score >= 36:
+			tier = "kotu"
+		else:
+			tier = "yok"
+		s.add_flag("uni_" + tier)
+		s.life_stage = "calisma" if tier == "yok" else "universite"
+	var names := { "iyi": "İyi", "orta": "Orta", "kotu": "Kötü", "yok": "Yerleşemedin" }
+	return "Puanın: %d → %s" % [int(score), names.get(tier, tier)]
+
+
+## KPSS: puan + mülakat (siyasi yakınlık / network) + güvenlik soruşturması (sicil).
+func _resolve_kpss(score: float) -> String:
+	var s := GameState
+	if s.flags.has("kpss_kurs"):
+		score += 5
+	var text := "KPSS puanın: %d. " % int(score)
+	var mulakat_destek := s.get_value("siyasi_egilim") >= 25 or s.get_value("sosyallik") >= 70
+	var hired := false
+	if score < 50:
+		text += "Puanın atanmaya yetmedi."
+	elif score < 62 and not mulakat_destek:
+		text += "Puanın yetiyordu ama sözlü mülakatta 'yeterli görülmedin'."
+	elif s.get_value("sicil") < 40:
+		text += "Atanacaktın ama güvenlik soruşturmasından geçemedin."
+	else:
+		hired = true
+		text += "ATANDIN!" if score >= 62 else "Mülakatı 'bir şekilde' geçtin. ATANDIN!"
+	if hired:
+		var ogretmen := s.flags.has("bolum_ogretmenlik")
+		s.job = { "title": "Öğretmen" if ogretmen else "Devlet memuru", "salary": s.scaled(380 if ogretmen else 360) }
+		s.add_flag("memur")
+		s.life_stage = "kariyer"
+		text += " [İş: %s, ₺%d/hafta]" % [s.job["title"], s.job["salary"]]
+	else:
+		s.add_flag("kpss_kaybetti")
+	return text

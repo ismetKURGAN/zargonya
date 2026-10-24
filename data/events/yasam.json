@@ -1,0 +1,111 @@
+[
+  {
+    "id": "ev_firsati",
+    "type": "random",
+    "conditions": { "min_age": 23, "has_job": true, "no_asset": "ev" },
+    "probability": 0.02,
+    "cooldown_weeks": 78,
+    "title": "Satılık Daire",
+    "description": "Emlakçı arıyor: 'Bu fiyata bir daha bulamazsınız, yarın %20 zam gelecek.' Kredi faizleri enflasyonun altında; taksitler sabit kalırken maaşın artar... teoride.",
+    "choices": [
+      { "text": "Peşin al", "cost": 60000, "set_asset": { "ev": true }, "set_living": "ev", "effects": { "ruh": 6, "itibar": 4, "rel:anne": 5 } },
+      { "text": "Konut kredisiyle al (peşinat + 10 yıl taksit)", "cost": 12000, "add_loan": { "name": "Konut kredisi", "weekly": 220, "weeks": 520 }, "set_asset": { "ev": true }, "set_living": "ev", "effects": { "ruh": 3, "itibar": 3 } },
+      { "text": "Ailen peşinata yardım etsin, kalanı kredi", "requires": { "min": { "finans": 55, "rel:baba": 50 } }, "add_loan": { "name": "Konut kredisi", "weekly": 160, "weeks": 520 }, "set_asset": { "ev": true }, "set_living": "ev", "effects": { "finans": -15, "rel:baba": 4 } },
+      { "text": "Kirada devam", "effects": {} }
+    ]
+  },
+  {
+    "id": "araba_firsati",
+    "type": "random",
+    "conditions": { "min_age": 19, "has_job": true, "no_asset": "araba" },
+    "probability": 0.02,
+    "cooldown_weeks": 78,
+    "title": "Araba Meselesi",
+    "description": "İşe gidip gelmek 3 saat sürüyor. Galerici 'Abla/abi bu fiyata kaçmaz' diyor. Araba hem statü hem dert: yakıt, sigorta, otopark.",
+    "choices": [
+      { "text": "İkinci el araba al", "cost": 8000, "set_asset": { "araba": true }, "effects": { "sosyallik": 3, "itibar": 2, "ruh": 2 } },
+      { "text": "Taşıt kredisiyle sıfır araba", "cost": 2000, "add_loan": { "name": "Taşıt kredisi", "weekly": 90, "weeks": 156 }, "set_asset": { "araba": true }, "effects": { "itibar": 4, "sosyallik": 3 } },
+      { "text": "Toplu taşıma yeter", "effects": { "saglik": 1 } }
+    ]
+  },
+  {
+    "id": "araba_kaza",
+    "type": "random",
+    "conditions": { "has_asset": "araba" },
+    "probability": 0.008,
+    "cooldown_weeks": 52,
+    "title": "Kaza",
+    "description": "Kırmızıda duramayan bir kamyonet arabanın arkasına girdi. Kimse yaralanmadı ama araba hurdaya döndü.",
+    "choices": [
+      { "text": "Sigortayla uğraş", "check": { "stat": "sans", "difficulty": 50, "success": { "text": "Kasko masrafları karşıladı.", "effects": { "ruh": -2 } }, "fail": { "text": "Sigorta 'kusur oranı' dedi, yarısını sen ödedin.", "effects": { "para": -2500, "ruh": -4 } } } },
+      { "text": "Arabayı hurdaya sat", "set_asset": { "araba": false }, "effects": { "para": 2500, "ruh": -3 } }
+    ]
+  },
+  {
+    "id": "yatirim_menusu",
+    "type": "manual",
+    "title": "Yatırım Masası",
+    "description": "Paranı enflasyona karşı korumanın yolları. Altın ve döviz enflasyonu takip eder; borsa dalgalıdır; kripto ise kumardır.",
+    "choices": [
+      { "text": "Altına ₺1000 yatır", "invest": { "altin": 1000 } },
+      { "text": "Dövize ₺1000 yatır", "invest": { "doviz": 1000 } },
+      { "text": "Borsaya ₺1000 yatır", "invest": { "borsa": 1000 } },
+      { "text": "Kriptoya ₺1000 yatır", "invest": { "kripto": 1000 } },
+      { "text": "Altına ₺5000 yatır", "invest": { "altin": 5000 } },
+      { "text": "Tüm yatırımları bozdur", "sell_all": true },
+      { "text": "Masadan kalk" }
+    ]
+  },
+  {
+    "id": "kuzen_coin",
+    "type": "random",
+    "conditions": { "min_age": 18 },
+    "probability": 0.012,
+    "cooldown_weeks": 104,
+    "title": "Kuzenin Coin'i",
+    "description": "Kuzenin aile yemeğinde telefonunu uzatıyor: 'ZargCoin, ayda 10x yapıyor. Elon bile tweet attı (sanırım).'",
+    "choices": [
+      { "text": "₺2000 yatır", "invest": { "kripto": 2000 }, "effects": { "rel:kardes": 1 } },
+      { "text": "Kibarca reddet", "effects": {} },
+      { "text": "Kuzeni masada rezil et", "check": { "stat": "zeka", "difficulty": 50, "success": { "text": "Herkes güldü, kuzen sustu.", "effects": { "itibar": 2 } }, "fail": { "text": "Kimse anlamadı, sen ukala göründün.", "effects": { "sosyallik": -2 } } } }
+    ]
+  },
+  {
+    "id": "cocuk_karari",
+    "type": "random",
+    "conditions": { "min_age": 23, "flags_all": ["evli"], "flags_none": ["cocuk", "cocuk_bekleniyor", "cocuk_istemiyor"] },
+    "probability": 0.04,
+    "cooldown_weeks": 52,
+    "title": "Çocuk?",
+    "description": "{partner} bir akşam sordu: 'Sence hazır mıyız?' Kayınvaliden zaten bebek kıyafeti örmeye başlamış.",
+    "choices": [
+      { "text": "Evet, çocuk yapalım", "set_flags": ["cocuk_bekleniyor"], "schedule": { "weeks": 40, "event_id": "cocuk_dogum" }, "effects": { "rel:partner": 6, "rel:anne": 6 } },
+      { "text": "Önce ekonomik durumumuz düzelsin", "effects": { "rel:partner": -3, "rel:anne": -4 } },
+      { "text": "Ben hiç istemiyorum", "set_flags": ["cocuk_istemiyor"], "effects": { "rel:partner": -8, "rel:anne": -8, "ruh": 1 } }
+    ]
+  },
+  {
+    "id": "cocuk_dogum",
+    "type": "scheduled",
+    "title": "Bebek Geldi!",
+    "description": "{partner} ile bebeğiniz dünyaya geldi. Uykusuz geceler, bez fiyatları ve tarifsiz bir sevgi başlıyor.",
+    "choices": [
+      { "text": "Adını babanın adı koy", "add_rel": { "id": "cocuk", "type": "cocuk", "bond": 85 }, "set_flags": ["cocuk"], "clear_flags": ["cocuk_bekleniyor"], "effects": { "rel:baba": 10, "ruh": 6, "rel:partner": 4 } },
+      { "text": "Kendi seçtiğiniz modern bir isim koy", "add_rel": { "id": "cocuk", "type": "cocuk", "bond": 85 }, "set_flags": ["cocuk"], "clear_flags": ["cocuk_bekleniyor"], "effects": { "rel:anne": -3, "ruh": 6, "rel:partner": 8 } }
+    ]
+  },
+  {
+    "id": "kres",
+    "type": "random",
+    "conditions": { "has_rel": ["cocuk"] },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "Kreş Meselesi",
+    "description": "{cocuk} büyüyor. Özel kreş fiyatları maaşın yarısı; devlet kreşinde yer yok.",
+    "choices": [
+      { "text": "Özel kreşe ver", "cost": 2000, "effects": { "rel:cocuk": 4, "ruh": 1 } },
+      { "text": "Annen baksın", "requires": { "min": { "rel:anne": 50 } }, "effects": { "rel:anne": 3, "ruh": -1 } },
+      { "text": "Biriniz işi bıraksın", "quit_job": true, "effects": { "rel:cocuk": 10, "rel:partner": 4, "ruh": -2 } }
+    ]
+  }
+]

@@ -1,0 +1,522 @@
+[
+  {
+    "id": "university_overcrowded_department",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "universite",
+      "min_age": 18,
+      "max_age": 22
+    },
+    "probability": 0.005,
+    "title": "Bölümde Yığılma",
+    "description": "Kazandığın bölüm o yıl o kadar popülerdi ki mezunlar arasında ciddi bir yığılma oluştu. Mezun olduğunda iş bulman bekletilenden daha zor olacak.",
+    "choices": [
+      {
+        "text": "Yine de devam et",
+        "effects": {
+          "finans": -5
+        },
+        "schedule": {
+          "weeks": 208,
+          "event_id": "post_graduation_unemployment"
+        }
+      }
+    ]
+  },
+  {
+    "id": "post_graduation_unemployment",
+    "type": "scheduled",
+    "title": "Mezuniyet Sonrası İşsizlik",
+    "description": "Bölümündeki yığılma nedeniyle mezun olduktan sonra bir süre iş bulamadın.",
+    "choices": [
+      {
+        "text": "Sabırla iş aramaya devam et",
+        "effects": {
+          "ruh": -5
+        },
+        "quit_job": true
+      },
+      {
+        "text": "Ailenin yanına dön, masrafları kıs",
+        "effects": {
+          "sosyallik": -2,
+          "rel:baba": -4,
+          "ruh": -3
+        },
+        "quit_job": true,
+        "set_living": "aile"
+      }
+    ]
+  },
+  {
+    "id": "uni_yurt",
+    "type": "decision",
+    "trigger_age": 18,
+    "conditions": {
+      "stage": "universite"
+    },
+    "title": "Nerede Kalacaksın?",
+    "description": "Üniversite başka bir şehirde. Devlet yurdunda yer çıkmadı, kiralar uçmuş. Bir 'abi' sana ücretsiz bir yurttan bahsediyor.",
+    "choices": [
+      {
+        "text": "Yedek listeden devlet yurdunu bekle",
+        "effects": {
+          "saglik": -3,
+          "sosyallik": 2
+        },
+        "set_living": "yurt",
+        "add_rel": {
+          "id": "oda_arkadasi",
+          "type": "arkadas",
+          "bond": 40
+        }
+      },
+      {
+        "text": "Abinin önerdiği cemaat yurduna git (ücretsiz)",
+        "effects": {
+          "para": 300,
+          "siyasi_egilim": 15,
+          "sosyallik": 3,
+          "sicil": -3
+        },
+        "set_living": "yurt",
+        "set_flags": [
+          "cemaat_baglantisi"
+        ],
+        "schedule": {
+          "weeks": 312,
+          "event_id": "cemaat_sorusturma"
+        }
+      },
+      {
+        "text": "Arkadaşlarla ev tut (depozito)",
+        "cost": 500,
+        "effects": {
+          "sosyallik": 4,
+          "saglik": 2,
+          "rel:anne": -3
+        },
+        "set_living": "ortak_ev",
+        "add_rel": {
+          "id": "ev_arkadasi",
+          "type": "arkadas",
+          "bond": 50
+        }
+      },
+      {
+        "text": "Ailenin yanında kal, her gün 2 saat yol git",
+        "effects": {
+          "saglik": -3,
+          "zeka": -1,
+          "rel:anne": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "cemaat_sorusturma",
+    "type": "scheduled",
+    "title": "Soruşturma",
+    "description": "Yıllar önce kaldığın yurdun bağlı olduğu yapı hakkında soruşturma açıldı. Adın bir listede geçiyor.",
+    "choices": [
+      {
+        "text": "Avukat tut ve ifade ver",
+        "cost": 2500,
+        "check": {
+          "stat": "sicil",
+          "difficulty": 50,
+          "success": {
+            "text": "Sadece barındığın anlaşıldı, dosya kapandı.",
+            "effects": {
+              "finans": -10,
+              "ruh": -4
+            }
+          },
+          "fail": {
+            "text": "Dosya kapanmadı. İşinden uzaklaştırıldın, pasaportuna şerh düşüldü.",
+            "effects": {
+              "sicil": -20,
+              "itibar": -10,
+              "ruh": -10
+            },
+            "quit_job": true,
+            "set_flags": [
+              "sicil_lekeli"
+            ]
+          }
+        }
+      },
+      {
+        "text": "Kendini savun",
+        "check": {
+          "stat": "sicil",
+          "difficulty": 65,
+          "success": {
+            "text": "Masum olduğun anlaşıldı.",
+            "effects": {
+              "ruh": -5
+            }
+          },
+          "fail": {
+            "text": "Gözaltına alındın. Çıktığında hiçbir şey eskisi gibi değildi.",
+            "effects": {
+              "sicil": -25,
+              "sosyallik": -10,
+              "rel:anne": 5,
+              "ruh": -15
+            },
+            "quit_job": true,
+            "set_flags": [
+              "sicil_lekeli"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ogrenci_kulubu",
+    "type": "random",
+    "conditions": {
+      "stage": "universite"
+    },
+    "probability": 0.05,
+    "cooldown_weeks": 26,
+    "title": "Kulüp Haftası",
+    "description": "Kampüste kulüp standları kurulmuş. Girişimcilik kulübü, tiyatro, dağcılık...",
+    "choices": [
+      {
+        "text": "Girişimcilik kulübüne katıl",
+        "effects": {
+          "sosyallik": 4,
+          "zeka": -1
+        },
+        "set_flags": [
+          "network_kulup"
+        ]
+      },
+      {
+        "text": "Tiyatroya katıl",
+        "effects": {
+          "sosyallik": 3,
+          "saglik": 3
+        }
+      },
+      {
+        "text": "Kütüphaneye dön",
+        "effects": {
+          "zeka": 3,
+          "sosyallik": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "staj",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "universite",
+      "min_age": 20,
+      "max_age": 22
+    },
+    "probability": 0.04,
+    "title": "Staj Dönemi",
+    "description": "Zorunlu staj zamanı. Büyük şirketlere başvuru yaptın ama 'tanıdığın var mı?' sorusu her yerde.",
+    "choices": [
+      {
+        "text": "Kendi CV'nle başvur",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 60,
+          "success": {
+            "text": "Büyük bir şirkete kabul edildin!",
+            "effects": {
+              "itibar": 5,
+              "finans": 2
+            },
+            "set_flags": [
+              "staj_yapti"
+            ]
+          },
+          "fail": {
+            "text": "Hiçbir yerden dönüş olmadı, staj defterini bir tanıdığın imzaladı.",
+            "effects": {
+              "saglik": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Kulüpten tanıdıklarına yazıl",
+        "requires": {
+          "flags_all": [
+            "network_kulup"
+          ]
+        },
+        "effects": {
+          "itibar": 3,
+          "sosyallik": 2
+        },
+        "set_flags": [
+          "staj_yapti"
+        ]
+      },
+      {
+        "text": "Babanın tanıdığının yanında 'staj' yap",
+        "requires": {
+          "min": {
+            "finans": 60
+          }
+        },
+        "effects": {
+          "sicil": -2,
+          "finans": 2
+        },
+        "set_flags": [
+          "staj_yapti"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kyk_kredi",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "universite",
+      "max": {
+        "finans": 45
+      }
+    },
+    "probability": 0.05,
+    "title": "Para Bitti",
+    "description": "Ayın 15'i ve cüzdanında bozuk para var. Ailen daha fazla gönderemiyor.",
+    "choices": [
+      {
+        "text": "Devletten öğrenim kredisi çek",
+        "effects": {
+          "para": 2000
+        },
+        "set_flags": [
+          "kyk_borcu"
+        ],
+        "schedule": {
+          "weeks": 260,
+          "event_id": "kyk_borc"
+        }
+      },
+      {
+        "text": "Kafede yarı zamanlı çalış",
+        "effects": {
+          "para": 600,
+          "zeka": -3,
+          "saglik": -2,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "Ailenden iste",
+        "requires": {
+          "min": {
+            "rel:baba": 40
+          }
+        },
+        "effects": {
+          "para": 800,
+          "finans": -4,
+          "rel:baba": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "kyk_borc",
+    "type": "scheduled",
+    "title": "Kredi Borcu Kapıda",
+    "description": "Öğrencilikte çektiğin kredinin geri ödemesi başladı. Enflasyonla birlikte borç neredeyse ikiye katlanmış.",
+    "choices": [
+      {
+        "text": "Tek seferde öde",
+        "effects": {
+          "saglik": 2
+        },
+        "cost_policy": "kyk_borc"
+      },
+      {
+        "text": "Ödeyemiyorum",
+        "effects": {
+          "sicil": -8,
+          "ruh": -5
+        },
+        "set_flags": [
+          "icralik"
+        ]
+      },
+      {
+        "text": "Af çıkmasını bekle",
+        "check": {
+          "stat": "sans",
+          "difficulty": 60,
+          "success": {
+            "text": "Seçim öncesi borçlar silindi!",
+            "effects": {
+              "saglik": 3
+            }
+          },
+          "fail": {
+            "text": "Af çıkmadı, faiz bindi. Maaşına haciz geldi.",
+            "effects": {
+              "para": -4000,
+              "sicil": -4
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "ogrenci_eylemi",
+    "type": "random",
+    "conditions": {
+      "stage": "universite"
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "Kampüste Eylem",
+    "description": "Rektör ataması protesto ediliyor. Kampüs kapısında polis var, arkadaşların seni de çağırıyor.",
+    "choices": [
+      {
+        "text": "Eyleme katıl",
+        "effects": {
+          "sosyallik": 3,
+          "siyasi_egilim": -15
+        },
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "Eylem olaysız dağıldı.",
+            "effects": {
+              "itibar": 2
+            }
+          },
+          "fail": {
+            "text": "Gözaltına alındın. Bir gece nezarette kaldın.",
+            "effects": {
+              "sicil": -12,
+              "saglik": -4
+            },
+            "set_flags": [
+              "gozalti"
+            ]
+          }
+        }
+      },
+      {
+        "text": "Uzak dur, derse gir",
+        "effects": {
+          "zeka": 1,
+          "sosyallik": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "askerlik",
+    "type": "decision",
+    "trigger_age": 20,
+    "conditions": {
+      "gender": "male"
+    },
+    "title": "Askerlik Şubesi",
+    "description": "Askerlik şubesinden yazı geldi.",
+    "choices": [
+      {
+        "text": "Öğrenciysen tecil ettir",
+        "requires": {
+          "stages": [
+            "universite",
+            "mezun_hazirlik"
+          ]
+        },
+        "set_flags": [
+          "askerlik_tecil"
+        ],
+        "schedule": {
+          "weeks": 156,
+          "event_id": "askerlik_tecil_bitti"
+        }
+      },
+      {
+        "text": "Hemen git, bitsin",
+        "effects": {
+          "saglik": 2,
+          "sosyallik": 2,
+          "zeka": -2,
+          "rel:anne": 3
+        },
+        "quit_job": true,
+        "set_flags": [
+          "askerlik_bitti"
+        ]
+      },
+      {
+        "text": "Bedelli öde",
+        "effects": {
+          "itibar": -1
+        },
+        "set_flags": [
+          "askerlik_bitti",
+          "bedelli_odedi"
+        ],
+        "cost_policy": "bedelli"
+      },
+      {
+        "text": "Bedelliyi babandan iste",
+        "requires": {
+          "min": {
+            "rel:baba": 55,
+            "finans": 55
+          }
+        },
+        "effects": {
+          "finans": -12,
+          "rel:baba": -5
+        },
+        "set_flags": [
+          "askerlik_bitti"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "askerlik_tecil_bitti",
+    "type": "scheduled",
+    "title": "Tecil Bitti",
+    "description": "Tecil süren doldu. İş görüşmelerinde 'askerlik durumunuz?' sorusu da can sıkmaya başladı.",
+    "choices": [
+      {
+        "text": "Git",
+        "effects": {
+          "saglik": 1,
+          "sosyallik": 2,
+          "rel:partner": -8
+        },
+        "quit_job": true,
+        "set_flags": [
+          "askerlik_bitti"
+        ]
+      },
+      {
+        "text": "Bedelli öde",
+        "set_flags": [
+          "askerlik_bitti",
+          "bedelli_odedi"
+        ],
+        "cost_policy": "bedelli"
+      }
+    ]
+  }
+]
