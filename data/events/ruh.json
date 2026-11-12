@@ -62,7 +62,7 @@
   {
     "id": "yalnizlik",
     "type": "random",
-    "conditions": { "min_age": 18, "not_living": "aile", "max": { "sosyallik": 45 } },
+    "conditions": { "min_age": 18, "not_living": "aile", "no_rel": ["partner"], "max": { "sosyallik": 60 } },
     "probability": 0.03,
     "cooldown_weeks": 26,
     "title": "Yalnızlık",

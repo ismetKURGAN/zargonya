@@ -4,6 +4,7 @@ extends Node
 ## ve yılbaşında çıkan Zargonya Gazetesi.
 
 const ELECTION_INTERVAL_YEARS := 5
+const POLITICAL_SIDE_THRESHOLD := 20 # Bu eğilimin ötesindeki memurlar iktidar değişiminde hedef olur.
 const EXAM_SYSTEMS := ["eski", "yeni", "karma"]
 const EXAM_SYSTEM_NAMES := { "eski": "klasik test", "yeni": "sosyal puanlı", "karma": "karma (test + proje)" }
 
@@ -114,9 +115,9 @@ func run_election(vote: String) -> String:
 
 	if s.flags.has("torpilli_akademisyen"):
 		_reschedule("academic_shortcut_consequence", 12)
-	if s.flags.has("memur") and s.get_value("siyasi_egilim") >= 30:
+	if s.flags.has("memur") and s.get_value("siyasi_egilim") >= POLITICAL_SIDE_THRESHOLD:
 		s.scheduled_events.append({ "trigger_week": s.current_week + 10, "event_id": "surgun" })
-	if s.flags.has("memur") and s.get_value("siyasi_egilim") <= -30:
+	if s.flags.has("memur") and s.get_value("siyasi_egilim") <= -POLITICAL_SIDE_THRESHOLD:
 		s.scheduled_events.append({ "trigger_week": s.current_week + 20, "event_id": "terfi_yeni_iktidar" })
 	return text
 
