@@ -28,155 +28,324 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="Root" type="HBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 20
 
-[node name="TitleLabel" type="Label" parent="Margin/VBox"]
+[node name="Sidebar" type="PanelContainer" parent="Margin/Root"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Root/Sidebar"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/Sidebar/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
-theme_override_font_sizes/font_size = 26
-text = "ZARGONYA — Kağıttan Bir Hayat"
+theme_override_font_sizes/font_size = 22
+text = "ZARGONYA"
 
-[node name="HeaderLabel" type="Label" parent="Margin/VBox"]
+[node name="NameLabel" type="Label" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 20
 text = "-"
 
-[node name="StatsLabel" type="Label" parent="Margin/VBox"]
+[node name="StageLabel" type="Label" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
-text = "-"
-
-[node name="MoneyLabel" type="Label" parent="Margin/VBox"]
-layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
+theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 text = "-"
 
-[node name="RelLabel" type="Label" parent="Margin/VBox"]
-layout_mode = 2
-autowrap_mode = 3
-text = "-"
-
-[node name="ZargonyaLabel" type="Label" parent="Margin/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.38, 0.22, 1)
-text = "-"
-
-[node name="ButtonsRow" type="HBoxContainer" parent="Margin/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="GenderOption" type="OptionButton" parent="Margin/VBox/ButtonsRow"]
+[node name="Sep1" type="HSeparator" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
 
-[node name="DifficultyOption" type="OptionButton" parent="Margin/VBox/ButtonsRow"]
+[node name="StatsGrid" type="GridContainer" parent="Margin/Root/Sidebar/Scroll/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="Sep2" type="HSeparator" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
 
-[node name="NewGameButton" type="Button" parent="Margin/VBox/ButtonsRow"]
+[node name="MoneyLabel" type="RichTextLabel" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
-text = "Yeni Hayat"
-
-[node name="SaveButton" type="Button" parent="Margin/VBox/ButtonsRow"]
-layout_mode = 2
-text = "Kaydet"
-
-[node name="LoadButton" type="Button" parent="Margin/VBox/ButtonsRow"]
-layout_mode = 2
-text = "Yükle"
-
-[node name="AchievementsButton" type="Button" parent="Margin/VBox/ButtonsRow"]
-layout_mode = 2
-text = "Başarımlar"
-
-[node name="LifeRow" type="HBoxContainer" parent="Margin/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="LeaveHomeButton" type="Button" parent="Margin/VBox/LifeRow"]
-layout_mode = 2
-text = "Evden Ayrıl"
-
-[node name="InvestButton" type="Button" parent="Margin/VBox/LifeRow"]
-layout_mode = 2
-text = "Yatırım Masası"
-
-[node name="EventPanel" type="PanelContainer" parent="Margin/VBox"]
-visible = false
-layout_mode = 2
-
-[node name="VBox" type="VBoxContainer" parent="Margin/VBox/EventPanel"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="EventTitleLabel" type="Label" parent="Margin/VBox/EventPanel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.16, 0.08, 1)
-theme_override_font_sizes/font_size = 21
-autowrap_mode = 3
-text = "Olay"
-
-[node name="EventDescLabel" type="RichTextLabel" parent="Margin/VBox/EventPanel/VBox"]
-layout_mode = 2
+bbcode_enabled = true
 fit_content = true
 autowrap_mode = 3
 text = "-"
 
-[node name="VoiceLabel" type="RichTextLabel" parent="Margin/VBox/EventPanel/VBox"]
+[node name="Sep3" type="HSeparator" parent="Margin/Root/Sidebar/Scroll/VBox"]
+layout_mode = 2
+
+[node name="RelTitle" type="Label" parent="Margin/Root/Sidebar/Scroll/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
+text = "İlişkiler"
+
+[node name="RelGrid" type="GridContainer" parent="Margin/Root/Sidebar/Scroll/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Sep4" type="HSeparator" parent="Margin/Root/Sidebar/Scroll/VBox"]
+layout_mode = 2
+
+[node name="ZargonyaLabel" type="Label" parent="Margin/Root/Sidebar/Scroll/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.38, 0.22, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = "-"
+
+[node name="MainCol" type="VBoxContainer" parent="Margin/Root"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/Root/MainCol"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LeaveHomeButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+layout_mode = 2
+text = "Evden Ayrıl"
+
+[node name="InvestButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+layout_mode = 2
+text = "Yatırım Masası"
+
+[node name="Spacer" type="Control" parent="Margin/Root/MainCol/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AchievementsButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+layout_mode = 2
+text = "Başarımlar"
+
+[node name="SaveButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+layout_mode = 2
+text = "Kaydet"
+
+[node name="MenuButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+layout_mode = 2
+text = "Menü"
+
+[node name="EventPanel" type="PanelContainer" parent="Margin/Root/MainCol"]
+visible = false
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainCol/EventPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EventTitleLabel" type="Label" parent="Margin/Root/MainCol/EventPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.16, 0.08, 1)
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+text = "Olay"
+
+[node name="EventDescLabel" type="RichTextLabel" parent="Margin/Root/MainCol/EventPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 18
+fit_content = true
+autowrap_mode = 3
+text = "-"
+
+[node name="VoiceLabel" type="RichTextLabel" parent="Margin/Root/MainCol/EventPanel/VBox"]
 layout_mode = 2
 theme_override_colors/default_color = Color(0.42, 0.3, 0.5, 1)
+theme_override_font_sizes/normal_font_size = 16
 fit_content = true
 autowrap_mode = 3
 text = ""
 
-[node name="ChoicesContainer" type="VBoxContainer" parent="Margin/VBox/EventPanel/VBox"]
+[node name="ChoicesContainer" type="VBoxContainer" parent="Margin/Root/MainCol/EventPanel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="PlanRow" type="HBoxContainer" parent="Margin/VBox"]
+[node name="WeekPanel" type="PanelContainer" parent="Margin/Root/MainCol"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainCol/WeekPanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PlanTitle" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Bu haftanın planı"
+
+[node name="PlanRow" type="HBoxContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="EveningLabel" type="Label" parent="Margin/VBox/PlanRow"]
+[node name="EveningLabel" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
 text = "Akşamlar:"
 
-[node name="EveningOption" type="OptionButton" parent="Margin/VBox/PlanRow"]
+[node name="EveningOption" type="OptionButton" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="WeekendLabel" type="Label" parent="Margin/VBox/PlanRow"]
+[node name="WeekendLabel" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
 text = "Hafta sonu:"
 
-[node name="WeekendOption" type="OptionButton" parent="Margin/VBox/PlanRow"]
+[node name="WeekendOption" type="OptionButton" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
+size_flags_horizontal = 3
 
-[node name="AdvanceRow" type="HBoxContainer" parent="Margin/VBox"]
+[node name="PlanHint" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = "-"
+
+[node name="AdvanceRow" type="HBoxContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="AdvanceButton" type="Button" parent="Margin/VBox/AdvanceRow"]
+[node name="AdvanceButton" type="Button" parent="Margin/Root/MainCol/WeekPanel/VBox/AdvanceRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Kısayol: Boşluk"
 text = "Haftayı Geçir"
 
-[node name="SkipButton" type="Button" parent="Margin/VBox/AdvanceRow"]
+[node name="SkipButton" type="Button" parent="Margin/Root/MainCol/WeekPanel/VBox/AdvanceRow"]
 layout_mode = 2
 size_flags_horizontal = 3
+tooltip_text = "Kısayol: Enter"
 text = "Bir şey olana kadar ilerle"
 
-[node name="LogScroll" type="ScrollContainer" parent="Margin/VBox"]
-custom_minimum_size = Vector2(0, 160)
+[node name="LogTitle" type="Label" parent="Margin/Root/MainCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
+text = "Hayat Defteri"
+
+[node name="LogScroll" type="ScrollContainer" parent="Margin/Root/MainCol"]
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="LogLabel" type="RichTextLabel" parent="Margin/VBox/LogScroll"]
+[node name="LogLabel" type="RichTextLabel" parent="Margin/Root/MainCol/LogScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
 fit_content = true
 scroll_following = true
+
+[node name="MenuOverlay" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="MenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.2, 0.14, 0.08, 0.55)
+
+[node name="Center" type="CenterContainer" parent="MenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="MenuOverlay/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="MenuTitle" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
+theme_override_font_sizes/font_size = 40
+text = "ZARGONYA"
+horizontal_alignment = 1
+
+[node name="MenuSubtitle" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
+theme_override_font_sizes/font_size = 18
+text = "Kağıttan Bir Hayat"
+horizontal_alignment = 1
+
+[node name="ContinueButton" type="Button" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Devam Et"
+
+[node name="ContinueInfo" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
+theme_override_font_sizes/font_size = 14
+text = "-"
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="NewLifeTitle" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Yeni bir hayat"
+
+[node name="GenderOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="DifficultyOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="DifficultyInfo" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+text = "-"
+
+[node name="NewGameButton" type="Button" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "7 yaşından başla"
+
+[node name="Sep2" type="HSeparator" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="BottomRow" type="HBoxContainer" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MenuAchievementsButton" type="Button" parent="MenuOverlay/Center/Panel/VBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Başarımlar"
+
+[node name="QuitButton" type="Button" parent="MenuOverlay/Center/Panel/VBox/BottomRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Çıkış"
