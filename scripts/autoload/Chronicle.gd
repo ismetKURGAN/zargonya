@@ -108,6 +108,10 @@ func life_title() -> String:
 		return "Torpil Kralı"
 	if f.has("sicil_lekeli"):
 		return "Listede Adı Geçen"
+	if s.get_value("yozlasma") >= 60:
+		return "Zarf Ustası"
+	if f.has("torpil_kullandi") and s.get_value("yozlasma") <= s.YOZLASMA_ESIGI:
+		return "Vicdanı Sızlayan Torpilli"
 	if s.money < 0 or f.has("icralik"):
 		return "İcralık Hayalperest"
 	if s.assets.get("ev", false) and f.has("evli") and f.has("cocuk"):

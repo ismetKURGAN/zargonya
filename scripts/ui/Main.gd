@@ -4,6 +4,7 @@ const SIDE := "Margin/Root/Sidebar/Scroll/VBox/"
 const MAIN := "Margin/Root/MainCol/"
 const MENU := "MenuOverlay/Center/Panel/VBox/"
 
+@onready var portrait: TextureRect = get_node(SIDE + "Portrait")
 @onready var name_label: Label = get_node(SIDE + "NameLabel")
 @onready var stage_label: Label = get_node(SIDE + "StageLabel")
 @onready var stats_grid: GridContainer = get_node(SIDE + "StatsGrid")
@@ -14,6 +15,7 @@ const MENU := "MenuOverlay/Center/Panel/VBox/"
 @onready var invest_button: Button = get_node(MAIN + "TopBar/InvestButton")
 @onready var achievements_button: Button = get_node(MAIN + "TopBar/AchievementsButton")
 @onready var save_button: Button = get_node(MAIN + "TopBar/SaveButton")
+@onready var torpil_button: Button = get_node(MAIN + "TopBar/TorpilButton")
 @onready var menu_button: Button = get_node(MAIN + "TopBar/MenuButton")
 @onready var event_panel: PanelContainer = get_node(MAIN + "EventPanel")
 @onready var event_title_label: Label = get_node(MAIN + "EventPanel/VBox/EventTitleLabel")
@@ -30,7 +32,9 @@ const MENU := "MenuOverlay/Center/Panel/VBox/"
 @onready var menu_overlay: Control = $MenuOverlay
 @onready var continue_button: Button = get_node(MENU + "ContinueButton")
 @onready var continue_info: Label = get_node(MENU + "ContinueInfo")
+@onready var name_edit: LineEdit = get_node(MENU + "NameEdit")
 @onready var gender_option: OptionButton = get_node(MENU + "GenderOption")
+@onready var character_option: OptionButton = get_node(MENU + "CharacterOption")
 @onready var difficulty_option: OptionButton = get_node(MENU + "DifficultyOption")
 @onready var difficulty_info: Label = get_node(MENU + "DifficultyInfo")
 @onready var new_game_button: Button = get_node(MENU + "NewGameButton")
@@ -50,8 +54,14 @@ const STAGE_NAMES := {
 	"mezun_hazirlik": "Mezuniyet sonrası hazırlık", "calisma": "Çalışma hayatı", "kariyer": "Kariyer",
 }
 const GENDERS := ["male", "female"]
-const GENDER_LABELS := ["Mehmet (erkek)", "Ayşe (kadın)"]
+const GENDER_LABELS := ["Erkek", "Kadın"]
 const DIFF_KEYS := ["rahat", "normal", "gercekler"]
+const CHARACTER_NAMES := {
+	"ayse": "Ayşe · Kitap Kurdu", "nehir": "Nehir · Mahallenin Sesi", "duru": "Duru · Koşucu",
+	"leyla": "Leyla · Hayalperest", "asya": "Asya · Küçük Tüccar", "mehmet": "Mehmet · Meraklı Mucit",
+	"kaan": "Kaan · Sahne Tozu", "efe": "Efe · Sahaların Çocuğu", "yusuf": "Yusuf · Sessiz Şair", "tolga": "Tolga · Pazarcı",
+}
+const PORTRAIT_PATH := "res://assets/characters/%s_%s.svg"
 const POSITIVE := Color(0.2, 0.5, 0.2)
 const NEGATIVE := Color(0.7, 0.22, 0.15)
 
@@ -85,6 +95,7 @@ func _ready() -> void:
 	menu_button.pressed.connect(_open_menu)
 	leave_button.pressed.connect(_on_leave_pressed)
 	invest_button.pressed.connect(_on_invest_pressed)
+	torpil_button.pressed.connect(_on_torpil_pressed)
 	evening_option.item_selected.connect(_on_plan_changed)
 	weekend_option.item_selected.connect(_on_plan_changed)
 	continue_button.pressed.connect(_close_menu)
@@ -95,6 +106,8 @@ func _ready() -> void:
 		_show_achievements())
 	quit_button.pressed.connect(func(): get_tree().quit())
 	difficulty_option.item_selected.connect(func(_i): _update_difficulty_info())
+	gender_option.item_selected.connect(func(_i): _fill_character_option())
+	_fill_character_option()
 	GameState.stats_changed.connect(_update_ui)
 	Achievements.unlocked.connect(func(n): _log("[color=#8a5a10]★ Başarım açıldı: %s[/color]" % n))
 
@@ -172,6 +185,7 @@ func _sync_selectors() -> void:
 	evening_option.select(maxi(0, focus_keys.find(plan[0] if plan.size() > 0 else "ders")))
 	weekend_option.select(maxi(0, focus_keys.find(plan[1] if plan.size() > 1 else "dinlen")))
 	gender_option.select(maxi(0, GENDERS.find(GameState.gender)))
+	_fill_character_option()
 	difficulty_option.select(maxi(0, DIFF_KEYS.find(GameState.difficulty)))
 	_update_plan_hint()
 
@@ -205,6 +219,7 @@ func _set_controls_enabled(on: bool) -> void:
 	skip_button.disabled = not playable
 	leave_button.disabled = not playable
 	invest_button.disabled = not playable
+	torpil_button.disabled = not playable or not GameState.can_request_torpil()
 	save_button.disabled = not playable
 	evening_option.disabled = not playable
 	weekend_option.disabled = not playable
@@ -406,8 +421,31 @@ func _on_invest_pressed() -> void:
 		_process_next_event()
 
 
+func _on_torpil_pressed() -> void:
+	if not GameState.can_request_torpil() or not EventEngine.events.has("torpil_talebi"):
+		return
+	GameState.torpil_patron = GameState.best_patron()
+	event_queue.append(EventEngine.events["torpil_talebi"])
+	_process_next_event()
+
+
+func _fill_character_option() -> void:
+	character_option.clear()
+	character_option.add_item("Karakter: rastgele")
+	for id in GameState.ROSTER[GENDERS[gender_option.selected]]:
+		character_option.add_item(CHARACTER_NAMES.get(id, id))
+	character_option.select(0)
+
+
+func _selected_character() -> String:
+	var roster: Array = GameState.ROSTER[GENDERS[gender_option.selected]]
+	var i := character_option.selected - 1
+	return roster[i] if i >= 0 and i < roster.size() else ""
+
+
 func _on_new_game_pressed() -> void:
-	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected])
+	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text, _selected_character())
+	name_edit.text = ""
 	event_queue.clear()
 	log_label.clear()
 	_reset_baseline()
@@ -477,6 +515,10 @@ func _update_ui() -> void:
 	var s := GameState
 	var age := s.get_age()
 	name_label.text = "%s, %d yaşında" % [s.character_name, age]
+	var portrait_path := PORTRAIT_PATH % [s.character_id, s.age_look()]
+	if ResourceLoader.exists(portrait_path) and portrait.get_meta("path", "") != portrait_path:
+		portrait.texture = load(portrait_path)
+		portrait.set_meta("path", portrait_path)
 	stage_label.text = "%s · %d. hafta · Sınav sistemi: %s · %s" % [
 		_stage_name(), s.current_week % s.WEEKS_PER_YEAR + 1,
 		Politics.EXAM_SYSTEM_NAMES.get(s.exam_system, s.exam_system), s.diff()["label"]
@@ -510,6 +552,9 @@ func _update_ui() -> void:
 		lines.append("Kredi: ₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()])
 	if not owned.is_empty():
 		lines.append("Mülk: " + ", ".join(owned))
+	var yoz := s.get_value("yozlasma")
+	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else Color(0.35, 0.3, 0.25)
+	lines.append("Bağlantılar: %d · [color=#%s]Yozlaşmışlık: %d[/color]" % [s.get_value("baglanti"), yoz_color.to_html(false), yoz])
 	lines.append("Fiyatlar x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)])
 	money_label.text = "\n".join(lines)
 
@@ -540,6 +585,17 @@ func _update_ui() -> void:
 	leave_button.visible = age >= 17
 	leave_button.text = "Evden Ayrıl" if s.living == "aile" else "Ailenin Yanına Dön"
 	invest_button.visible = age >= 16
+	torpil_button.visible = age >= 12
+	if s.can_request_torpil():
+		torpil_button.tooltip_text = "%s senin için araya girebilir." % s.get_rel_name(s.best_patron())
+	elif s.current_week < s.torpil_ready_week:
+		torpil_button.tooltip_text = "Son torpilin üstünden az zaman geçti (%d hafta kaldı)." % (s.torpil_ready_week - s.current_week)
+	elif s.get_value("baglanti") < s.TORPIL_MIN_BAGLANTI:
+		torpil_button.tooltip_text = "Bağlantıların yetersiz (en az %d gerekir). Sosyalleşerek ve çalışarak artar." % s.TORPIL_MIN_BAGLANTI
+	else:
+		torpil_button.tooltip_text = "Senin için araya girecek kadar yakın biri yok (bağ en az %d olmalı)." % s.TORPIL_MIN_BAG
+	if event_queue.is_empty() and not event_panel.visible:
+		torpil_button.disabled = GameState.game_over or not s.can_request_torpil()
 
 
 # --- Yardımcılar -------------------------------------------------------------
