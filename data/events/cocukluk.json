@@ -168,14 +168,14 @@
       "max_age": 13
     },
     "probability": 0.05,
-    "cooldown_weeks": 10,
+    "cooldown_weeks": 20,
     "title": "Mahallede Maç Var",
     "description": "Sokaktan top sesleri geliyor, arkadaşların camın altında seni çağırıyor. Ama yarına ödevin var.",
     "choices": [
       {
         "text": "Maça koş",
         "effects": {
-          "sosyallik": 3,
+          "sosyallik": 2,
           "saglik": 2,
           "zeka": -1
         }
@@ -209,7 +209,7 @@
           "success": {
             "text": "Bir daha kimse sana bulaşmadı.",
             "effects": {
-              "sosyallik": 4,
+              "sosyallik": 3,
               "itibar": 2
             }
           },
@@ -237,7 +237,7 @@
           "success": {
             "text": "Herkes bu sefer seninle güldü.",
             "effects": {
-              "sosyallik": 5
+              "sosyallik": 3
             }
           },
           "fail": {
@@ -315,7 +315,7 @@
       {
         "text": "Ne olacak ki, devam",
         "effects": {
-          "sosyallik": 2,
+          "sosyallik": -1,
           "zeka": -3,
           "saglik": -2
         }
@@ -432,7 +432,7 @@
         "effects": {
           "para": 30,
           "saglik": 2,
-          "sosyallik": 2,
+          "sosyallik": 1,
           "rel:kardes": 3
         }
       }

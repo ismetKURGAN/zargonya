@@ -89,6 +89,9 @@ func _apply_weekly_plan(age: int) -> void:
 		s.modify_stat("saglik", -1)
 	if not (s.weekly_plan.has("dinlen") or s.weekly_plan.has("iliski") or s.weekly_plan.has("sosyal")) and _rng.randf() < 0.06:
 		s.modify_stat("ruh", -1)
+	# Yetişkinlikte arkadaşlıklar emek ister: sosyalleşmeyen biri yavaş yavaş çevresini kaybeder.
+	if age >= 18 and not (s.weekly_plan.has("sosyal") or s.weekly_plan.has("iliski")) and _rng.randf() < 0.06:
+		s.modify_stat("sosyallik", -1)
 
 
 ## İlişkiler ilgi görmezse zayıflar; plan ve yaşam yeri bağları etkiler.

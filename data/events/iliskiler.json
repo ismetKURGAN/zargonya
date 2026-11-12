@@ -696,7 +696,7 @@
       ]
     },
     "probability": 0.04,
-    "cooldown_weeks": 8,
+    "cooldown_weeks": 14,
     "title": "{partner} ile Hafta Sonu",
     "description": "{partner} 'Bu hafta sonu ne yapıyoruz?' diye sordu.",
     "choices": [
@@ -857,7 +857,8 @@
         "remove_rel": "partner",
         "clear_flags": [
           "aile_onayi",
-          "partnerle_yasiyor"
+          "partnerle_yasiyor",
+          "evli"
         ]
       },
       {
@@ -880,9 +881,82 @@
             "remove_rel": "partner",
             "clear_flags": [
               "aile_onayi",
+              "partnerle_yasiyor",
+              "evli"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "partner_soguma",
+    "type": "random",
+    "conditions": {
+      "has_rel": [
+        "partner"
+      ],
+      "flags_none": [
+        "evli"
+      ],
+      "max": {
+        "rel:partner": 50
+      }
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 26,
+    "title": "Soğukluk",
+    "description": "{partner} ile son haftalarda mesajlar kısaldı, buluşmalar ertelendi. İkiniz de fark ediyorsunuz ama kimse bir şey söylemiyor.",
+    "choices": [
+      {
+        "text": "Oturup açık açık konuş",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Uzun bir gece oldu ama ilk defa gerçekten dinlediniz birbirinizi.",
+            "effects": {
+              "rel:partner": 15,
+              "ruh": 3
+            }
+          },
+          "fail": {
+            "text": "Konuşma kavgaya döndü. Ertesi sabah eşyalarını topladı.",
+            "effects": {
+              "ruh": -6,
+              "sosyallik": -1
+            },
+            "remove_rel": "partner",
+            "clear_flags": [
+              "aile_onayi",
               "partnerle_yasiyor"
             ]
           }
+        }
+      },
+      {
+        "text": "Bir hafta sonu kaçamağı planla",
+        "cost": 600,
+        "effects": {
+          "rel:partner": 10,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Kendiliğinden düzelir, bekle",
+        "effects": {
+          "rel:partner": -6
+        }
+      },
+      {
+        "text": "Bitir bu işi",
+        "remove_rel": "partner",
+        "clear_flags": [
+          "aile_onayi",
+          "partnerle_yasiyor"
+        ],
+        "effects": {
+          "ruh": -4
         }
       }
     ]
