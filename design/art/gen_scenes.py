@@ -340,38 +340,129 @@ def arch(cx, base, w, h, sc, amp=2.6):
 
 
 def altin():
-    sc = Scene("altin2")
-    sc.add('<rect width="%d" height="%d" fill="#161C2A"/>' % (W, H))
-    outer = "M-20,-20 H%d V%d H-20 Z " % (W + 20, H + 20)
-    P = lambda pts: "M" + " L".join("%.1f,%.1f" % p for p in pts) + " Z"
-    sc.add('<rect width="%d" height="%d" fill="#F2D88E"/>' % (W, H))
-    for r, col in ((90, "#F7E6B0"), (56, "#FFF4D0")):
-        sc.circle(240, 140, r, col, 0)
-    sc.poly([(222, 120), (258, 120), (258, 214), (222, 214)], "#FFFBEA", 0.15)
-    sc.add('<path d="M240,214 L240,150 M234,160 L246,160" stroke="#26314A" stroke-width="0"/>')
-    sc.person(240, 168, 1.0, "#26314A", skin="#26314A", shadow=0)
-    cols = ["#3B4A68", "#33415E", "#2E3B55", "#26314A", "#1E2638", "#161C2A"]
-    for i, col in enumerate(cols):
-        w = 74 + i * 52
-        h = 128 + i * 30
-        hole = arch(240, 232 + i * 14, w, h, sc)
-        core = [(240 + (x - 240) * 0.975, y + 1.5) for x, y in hole]
-        d_core = outer + P(core)
-        d_main = outer + P(hole)
-        sc.soft_shadow(d_core, 0, 6, 0.34, 4)
-        sc.add('<path d="%s" fill="%s" fill-rule="evenodd"/>' % (d_core, CORE))
-        sc.add('<path d="%s" fill="%s" fill-rule="evenodd"/>' % (d_main, col))
-        sc.add('<path d="%s" fill="none" stroke="#C9A24A" stroke-width="%.1f" stroke-opacity="0.85"/>' % (P([(x + sc.rng.uniform(-.4, .4), y) for x, y in hole]), 1.8 - i * 0.2))
-    # Basamaklar: sikkeler aşağı dökülüyor
-    for i in range(4):
-        y = 236 + i * 16
-        w = 90 + i * 60
-        st = [(240 - w / 2, y)] + sc.tear_line((240 - w / 2, y), (240 + w / 2, y), 10, 1.5)[1:] + [(240 + w / 2 + 6, y + 16), (240 - w / 2 - 6, y + 16)]
-        sc.poly(st, shade("#2E3B55", 0.08 - i * 0.04), 0.3, 0, 4)
-        sc.add('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="#C9A24A" stroke-width="1.2"/>' % (240 - w / 2, y, 240 + w / 2, y))
-    for x, y, r in ((214, 232, 6), (262, 246, 7), (196, 262, 9), (290, 270, 10), (160, 286, 12), (330, 292, 13), (240, 280, 9)):
-        sc.add('<ellipse cx="%d" cy="%d" rx="%d" ry="%.1f" fill="#000" fill-opacity="0.3" transform="translate(2,3)"/>' % (x, y, r, r * 0.55))
-        sc.add('<ellipse cx="%d" cy="%d" rx="%d" ry="%.1f" fill="#C9A24A"/><ellipse cx="%d" cy="%d" rx="%.1f" ry="%.1f" fill="none" stroke="#9A7A30"/>' % (x, y, r, r * 0.55, x, y, r * 0.65, r * 0.35))
+    sc = Scene("altin3")
+    G, GD, NAVY = "#C9A24A", "#9A7A30", "#1E2638"
+    sc.add('<rect width="%d" height="%d" fill="%s"/>' % (W, H, NAVY))
+    for _ in range(18):
+        sc.add('<circle cx="%.1f" cy="%.1f" r="0.8" fill="#F4EAD3" fill-opacity="0.6"/>' % (sc.rng.uniform(0, 150), sc.rng.uniform(0, 300)))
+    # Arka panel: ortada yırtık kenarlı daha açık lacivert kağıt
+    panel = [(150, -10)] + sc.tear_line((150, -10), (140, 310), 20, 3)[1:-1] + [(140, 310), (400, 310)] + sc.tear_line((400, 310), (395, -10), 20, 3)[1:-1] + [(395, -10)]
+    sc.poly(panel, "#2B3650", 0.35, -4, 0)
+    # Dallar
+    for y0 in (40, 130, 230):
+        sc.add('<path d="M-5,%d Q40,%d 90,%d M30,%d L52,%d" stroke="#4A5574" stroke-width="1.2" fill="none"/>' % (y0, y0 - 18, y0 + 6, y0 - 6, y0 - 26))
+    # Altın çemberler
+    for cx, cy, r in ((40, 80, 54), (66, 150, 50), (36, 232, 56), (110, 200, 40)):
+        sc.add('<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#000" stroke-opacity="0.35" stroke-width="5" transform="translate(3,4)"/>' % (cx, cy, r))
+        sc.add('<circle cx="%d" cy="%d" r="%d" fill="none" stroke="%s" stroke-width="4.5"/>' % (cx, cy, r, G))
+        sc.add('<circle cx="%d" cy="%d" r="%d" fill="none" stroke="#E6C878" stroke-width="1" stroke-dasharray="20 40"/>' % (cx, cy, r - 1))
+    for x, y in ((74, 54), (104, 124), (40, 156), (84, 244), (22, 104)):
+        sc.circle(x, y, 10, G, 0.35)
+        sc.add('<circle cx="%d" cy="%d" r="7" fill="none" stroke="%s" stroke-width="1.2"/>' % (x, y, GD))
+        sc.add('<text x="%d" y="%d" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="%s" text-anchor="middle">Z</text>' % (x, y + 4, GD))
+    # Kağıt yarasalar
+    def bat(x, y, s_):
+        P = lambda pts: [(x + px * s_, y + py * s_) for px, py in pts]
+        sc.poly(P([(0, 0), (-10, -8), (-22, -6), (-30, -14), (-28, 0), (-20, 2), (-14, 8)]), "#3E4766", 0.3, 3, 4)
+        sc.poly(P([(0, 0), (10, -8), (22, -6), (30, -14), (28, 0), (20, 2), (14, 8)]), "#2E3550", 0)
+        sc.poly(P([(-4, -6), (-3, -10), (0, -6), (3, -10), (4, -6), (3, 6), (-3, 6)]), "#262C42", 0)
+    for x, y, s_ in ((60, 24, 1.3), (118, 70, 1.0), (24, 190, 1.2), (120, 262, 1.1), (100, 168, 0.8)):
+        bat(x, y, s_)
+    def drop(x, y, k=1.0, col=G):
+        sc.add('<path d="M%.1f,%.1f q%.1f,%.1f 0,%.1f q%.1f,%.1f 0,%.1f z" fill="#000" fill-opacity="0.3" transform="translate(1.5,2)"/>' % (x, y, 4 * k, 7 * k, 9 * k, -4 * k, 0, -9 * k))
+        sc.add('<path d="M%.1f,%.1f q%.1f,%.1f 0,%.1f q%.1f,%.1f 0,%.1f z" fill="%s"/>' % (x, y, 4 * k, 7 * k, 9 * k, -4 * k, 0, -9 * k, col))
+    for x, y in ((50, 100), (92, 40), (130, 110), (60, 280), (140, 232), (14, 140)):
+        drop(x, y, 0.9, "#D9902E")
+    # Takım elbiseli adam (arkada, sağ)
+    sc.poly([(290, 120), (320, 104), (360, 104), (392, 124), (400, 230), (284, 230)], "#2E3B5E", 0.35, 4, 5)
+    sc.poly([(340, 104), (360, 104), (392, 124), (400, 230), (340, 230)], "#26314E", 0)
+    sc.poly([(326, 104), (354, 104), (340, 150)], "#D9D5CC", 0)
+    sc.poly([(336, 108), (344, 108), (346, 140), (340, 150), (334, 140)], "#1A2238", 0)
+    sc.poly([(320, 104), (338, 112), (328, 150)], "#3B4A70", 0)
+    sc.poly([(360, 104), (342, 112), (352, 150)], "#222B46", 0)
+    sc.poly([(324, 56), (346, 50), (358, 62), (356, 90), (342, 102), (328, 96), (320, 76)], "#3B4766", 0.3)
+    sc.poly([(346, 50), (358, 62), (356, 90), (342, 102), (340, 70)], "#2E3858", 0)
+    # Labirent kule
+    tower = [(178, 270), (178, 178), (196, 178), (196, 112), (214, 112), (214, 64), (228, 64), (228, 30), (262, 30), (262, 64), (276, 64), (276, 112), (294, 112), (294, 178), (312, 178), (312, 270)]
+    sc.poly(tower, "#000", 0.0); sc.parts.pop()
+    sc.add('<polygon points="%s" fill="#000" fill-opacity="0.35" transform="translate(5,6)"/>' % fmt(tower))
+    sc.add('<polygon points="%s" fill="#D9CBAE"/>' % fmt(tower))
+    for i, (x0, y0, x1, y1) in enumerate(((184, 184, 306, 266), (202, 118, 288, 176), (220, 70, 270, 110), (232, 36, 258, 62))):
+        rr = sc.rng
+        for k in range(0, 6):
+            ins = 4 + k * 6
+            if x1 - x0 - 2 * ins < 6 or y1 - y0 - 2 * ins < 6:
+                break
+            gx = rr.uniform(x0 + ins, x1 - ins - 6)
+            col = G if (k + i) % 3 == 0 else "#B8A886"
+            sc.add('<path d="M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f L%.1f,%.1f L%.1f,%.1f" stroke="#000" stroke-opacity="0.25" stroke-width="2.4" fill="none" transform="translate(1,1.5)"/>' % (gx, y0 + ins, x0 + ins, y0 + ins, x0 + ins, y1 - ins, x1 - ins, y1 - ins, x1 - ins, y0 + ins))
+            sc.add('<path d="M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f L%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="2.4" fill="none"/>' % (gx, y0 + ins, x0 + ins, y0 + ins, x0 + ins, y1 - ins, x1 - ins, y1 - ins, x1 - ins, y0 + ins + 6, col))
+    sc.poly([(170, 270), (320, 270), (326, 282), (164, 282)], "#C9BB9C", 0.3)
+    # Terazi
+    sc.poly([(242, 104), (248, 104), (252, 262), (238, 262)], "#E9DDC4", 0.3)
+    sc.poly([(245, 104), (248, 104), (252, 262), (245, 262)], "#CFC2A6", 0)
+    sc.poly([(220, 262), (270, 262), (282, 276), (208, 276)], "#E9DDC4", 0.3)
+    sc.poly([(240, 90), (245, 72), (250, 90), (245, 118)], G, 0.3)
+    beam_l, beam_r = (150, 92), (344, 142)
+    sc.poly([(beam_l[0], beam_l[1] - 2), (beam_r[0], beam_r[1] - 2), (beam_r[0], beam_r[1] + 3), (beam_l[0], beam_l[1] + 3)], "#E2D3B4", 0.35)
+    sc.add('<path d="M%d,%d L%d,%d" stroke="%s" stroke-width="1.6"/>' % (beam_l[0], beam_l[1] - 2, beam_r[0], beam_r[1] - 2, G))
+    sc.circle(245, 117, 5, G, 0.3)
+    sc.circle(beam_l[0], beam_l[1], 4, "#E2D3B4", 0.3)
+    # Sol kefe: kırık kağıt kayık + düğümlü siyah şerit
+    for dx in (-30, 0, 26):
+        sc.add('<path d="M%d,%d L%d,%d" stroke="#D9CBAE" stroke-width="0.9"/>' % (beam_l[0], beam_l[1], beam_l[0] + dx, 168))
+    sc.poly([(116, 166), (184, 166), (174, 186), (126, 186)], "#EFE6D2", 0.35)
+    sc.poly([(150, 166), (184, 166), (174, 186), (156, 186), (162, 176)], "#D9CBAE", 0)
+    sc.poly([(132, 166), (146, 150), (152, 166)], "#E9DDC4", 0.2)
+    sc.poly([(166, 186), (172, 178), (176, 190)], NAVY, 0)
+    for k in range(9):
+        cx_, cy_ = 128 + sc.rng.uniform(-10, 12), 150 + sc.rng.uniform(-12, 10)
+        sc.add('<path d="M%.1f,%.1f q%.1f,%.1f %.1f,%.1f t%.1f,%.1f" stroke="#141826" stroke-width="3.4" fill="none" stroke-linecap="round"/>' % (cx_ - 14, cy_, sc.rng.uniform(-14, 14), sc.rng.uniform(-14, 14), 18, sc.rng.uniform(-6, 6), 12, sc.rng.uniform(-8, 8)))
+    # Sağ kefe: altın kase, sikke, zincir, minik bina, taç
+    for dx in (-26, 0, 24):
+        sc.add('<path d="M%d,%d L%d,%d" stroke="%s" stroke-width="0.9"/>' % (beam_r[0], beam_r[1], beam_r[0] + dx, 214, G))
+    sc.tower(330, 182, 14, 30, "#E9DDC4", "#9A8E74")
+    sc.tower(346, 192, 12, 22, "#D9CBAE", "#9A8E74")
+    sc.poly([(306, 200), (312, 190), (318, 198), (324, 188), (330, 198), (336, 190), (338, 204), (306, 204)], "#E6C25A", 0.3)
+    for x, y in ((314, 208), (326, 206), (352, 208), (364, 210), (340, 210)):
+        sc.add('<ellipse cx="%d" cy="%d" rx="7" ry="4" fill="%s" stroke="%s"/>' % (x, y, G, GD))
+    sc.poly([(304, 212), (378, 212), (370, 232), (312, 232)], G, 0.35)
+    sc.poly([(341, 212), (378, 212), (370, 232), (341, 232)], GD, 0)
+    for k in range(6):
+        sc.add('<ellipse cx="%d" cy="%d" rx="3" ry="4.5" fill="none" stroke="%s" stroke-width="1.6"/>' % (316 + (k % 2) * 2, 236 + k * 7, "#B8923A"))
+    sc.circle(318, 282, 6, G, 0.3)
+    # Altın el kirişin ucuna bastırıyor
+    hand = [(340, 132), (372, 120), (392, 126), (394, 140), (370, 146)]
+    sc.poly([(372, 116), (404, 120), (400, 136), (372, 134)], "#2E3B5E", 0.3)
+    sc.poly(hand, G, 0.35)
+    for k in range(4):
+        x0 = 344 + k * 9
+        sc.poly([(x0, 134), (x0 + 6, 134), (x0 + 4, 152), (x0 - 1, 150)], GD if k % 2 else G, 0.25)
+    for x, y in ((344, 156), (360, 162), (372, 152)):
+        drop(x, y, 1.0, "#D9902E")
+    # Uzanan iki figür
+    sc.add('<g transform="translate(150,236)">')
+    sc.person(0, 0, 0.95, "#E9DDC4", skin="#E9DDC4")
+    sc.add('<path d="M-4,10 L-12,-6 M4,10 L10,-8" stroke="#D9CBAE" stroke-width="3.4" stroke-linecap="round"/></g>')
+    sc.add('<g transform="translate(176,242)">')
+    sc.person(0, 0, 0.9, "#D9CBAE", skin="#D9CBAE")
+    sc.add('<path d="M-4,10 L-8,-8 M4,10 L12,-4" stroke="#CFC2A6" stroke-width="3.2" stroke-linecap="round"/></g>')
+    # Sağ: kırık cam parçaları, kırmızı ok, kaçan figürler
+    for _ in range(26):
+        x, y = sc.rng.uniform(404, 490), sc.rng.uniform(-10, 310)
+        r = sc.rng.uniform(12, 30)
+        base = sc.rng.uniform(0, 6.28)
+        pts = [(x + r * math.cos(base + t) * sc.rng.uniform(0.55, 1), y + r * math.sin(base + t) * sc.rng.uniform(0.55, 1.3)) for t in (0, 1.7, 3.3, 4.6)]
+        sc.add('<polygon points="%s" fill="#000" fill-opacity="0.25" transform="translate(3,4)"/>' % fmt(pts))
+        sc.add('<polygon points="%s" fill="%s" fill-opacity="0.55" stroke="#DDEBF2" stroke-width="0.8" stroke-opacity="0.8"/>' % (fmt(pts), sc.rng.choice(["#5E7E98", "#7FA0B8", "#3F5D78", "#A9C3D2"])))
+    sc.poly([(420, 150), (452, 136), (446, 146), (470, 168), (440, 158), (434, 168)], "#B83A34", 0.35)
+    for k in range(6):
+        x, y = sc.rng.uniform(410, 470), sc.rng.uniform(120, 190)
+        sc.poly([(x, y), (x + 5, y - 3), (x + 3, y + 3)], "#B83A34", 0.2)
+    for x, y, rot in ((446, 128, 20), (440, 228, -15)):
+        sc.add('<g transform="rotate(%d %d %d)">' % (rot, x, y))
+        sc.person(x, y, 0.8, "#E9DDC4", skin="#E9DDC4")
+        sc.add('<path d="M%d,%d l-10,6 M%d,%d l10,-6 M%d,%d l-8,10 M%d,%d l8,8" stroke="#D9CBAE" stroke-width="2.8" stroke-linecap="round"/></g>' % (x - 4, y + 12, x + 4, y + 12, x - 3, y + 26, x + 3, y + 26))
     return sc.svg("Lacivert ve Altın")
 
 

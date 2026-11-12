@@ -24,7 +24,7 @@ MOODS = [
     ("Gri Yırtık Harita", "Ekonomi ≤ 40 veya kriz", kriz,
      "Renk çekilir. Harita boydan boya yırtılmış; üst parçanın kenarı kat kat aşağı iniyor. Mavi oyuncu uçurumun kenarında, kule yarığa düşüyor."),
     ("Lacivert ve Altın", "Para / yolsuzluk olayları", altin,
-     "İç içe geçmiş kemerler, kenarları altın varaklı. Kasa koridorunun dibinde ışıklı bir kapı ve bir siluet var; sikkeler basamaklardan izleyiciye doğru yuvarlanıyor."),
+     "Labirent bir kulenin önünde eğik terazi. Altın elli adam kefeyi sikke ve zincirle dolu tarafa bastırıyor; öbür kefe kırık bir kağıt kayık. Solda altın çemberler ve yarasalar, sağda kırık camdan kaçan figürler."),
     ("Kalabalık Origami", "Siyasi iklim ≤ 35", kalabalik,
      "Oval tünel bilinçli olarak sadece burada var: bordo ve kömür katmanlar daralıyor, dipte koyu figürler mavi oyuncuyu çevreliyor."),
     ("Sınav Günü", "Olay kartı örneği", sinav,
