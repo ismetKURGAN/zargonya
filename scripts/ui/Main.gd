@@ -1,37 +1,68 @@
 extends Control
 
-@onready var header_label: Label = $Margin/VBox/HeaderLabel
-@onready var stats_label: Label = $Margin/VBox/StatsLabel
-@onready var money_label: Label = $Margin/VBox/MoneyLabel
-@onready var rel_label: Label = $Margin/VBox/RelLabel
-@onready var zargonya_label: Label = $Margin/VBox/ZargonyaLabel
-@onready var gender_option: OptionButton = $Margin/VBox/ButtonsRow/GenderOption
-@onready var difficulty_option: OptionButton = $Margin/VBox/ButtonsRow/DifficultyOption
-@onready var new_game_button: Button = $Margin/VBox/ButtonsRow/NewGameButton
-@onready var save_button: Button = $Margin/VBox/ButtonsRow/SaveButton
-@onready var load_button: Button = $Margin/VBox/ButtonsRow/LoadButton
-@onready var achievements_button: Button = $Margin/VBox/ButtonsRow/AchievementsButton
-@onready var leave_button: Button = $Margin/VBox/LifeRow/LeaveHomeButton
-@onready var invest_button: Button = $Margin/VBox/LifeRow/InvestButton
-@onready var event_panel: PanelContainer = $Margin/VBox/EventPanel
-@onready var event_title_label: Label = $Margin/VBox/EventPanel/VBox/EventTitleLabel
-@onready var event_desc_label: RichTextLabel = $Margin/VBox/EventPanel/VBox/EventDescLabel
-@onready var voice_label: RichTextLabel = $Margin/VBox/EventPanel/VBox/VoiceLabel
-@onready var choices_container: VBoxContainer = $Margin/VBox/EventPanel/VBox/ChoicesContainer
-@onready var evening_option: OptionButton = $Margin/VBox/PlanRow/EveningOption
-@onready var weekend_option: OptionButton = $Margin/VBox/PlanRow/WeekendOption
-@onready var advance_button: Button = $Margin/VBox/AdvanceRow/AdvanceButton
-@onready var skip_button: Button = $Margin/VBox/AdvanceRow/SkipButton
-@onready var log_label: RichTextLabel = $Margin/VBox/LogScroll/LogLabel
+const SIDE := "Margin/Root/Sidebar/Scroll/VBox/"
+const MAIN := "Margin/Root/MainCol/"
+const MENU := "MenuOverlay/Center/Panel/VBox/"
+
+@onready var name_label: Label = get_node(SIDE + "NameLabel")
+@onready var stage_label: Label = get_node(SIDE + "StageLabel")
+@onready var stats_grid: GridContainer = get_node(SIDE + "StatsGrid")
+@onready var money_label: RichTextLabel = get_node(SIDE + "MoneyLabel")
+@onready var rel_grid: GridContainer = get_node(SIDE + "RelGrid")
+@onready var zargonya_label: Label = get_node(SIDE + "ZargonyaLabel")
+@onready var leave_button: Button = get_node(MAIN + "TopBar/LeaveHomeButton")
+@onready var invest_button: Button = get_node(MAIN + "TopBar/InvestButton")
+@onready var achievements_button: Button = get_node(MAIN + "TopBar/AchievementsButton")
+@onready var save_button: Button = get_node(MAIN + "TopBar/SaveButton")
+@onready var menu_button: Button = get_node(MAIN + "TopBar/MenuButton")
+@onready var event_panel: PanelContainer = get_node(MAIN + "EventPanel")
+@onready var event_title_label: Label = get_node(MAIN + "EventPanel/VBox/EventTitleLabel")
+@onready var event_desc_label: RichTextLabel = get_node(MAIN + "EventPanel/VBox/EventDescLabel")
+@onready var voice_label: RichTextLabel = get_node(MAIN + "EventPanel/VBox/VoiceLabel")
+@onready var choices_container: VBoxContainer = get_node(MAIN + "EventPanel/VBox/ChoicesContainer")
+@onready var week_panel: PanelContainer = get_node(MAIN + "WeekPanel")
+@onready var evening_option: OptionButton = get_node(MAIN + "WeekPanel/VBox/PlanRow/EveningOption")
+@onready var weekend_option: OptionButton = get_node(MAIN + "WeekPanel/VBox/PlanRow/WeekendOption")
+@onready var plan_hint: Label = get_node(MAIN + "WeekPanel/VBox/PlanHint")
+@onready var advance_button: Button = get_node(MAIN + "WeekPanel/VBox/AdvanceRow/AdvanceButton")
+@onready var skip_button: Button = get_node(MAIN + "WeekPanel/VBox/AdvanceRow/SkipButton")
+@onready var log_label: RichTextLabel = get_node(MAIN + "LogScroll/LogLabel")
+@onready var menu_overlay: Control = $MenuOverlay
+@onready var continue_button: Button = get_node(MENU + "ContinueButton")
+@onready var continue_info: Label = get_node(MENU + "ContinueInfo")
+@onready var gender_option: OptionButton = get_node(MENU + "GenderOption")
+@onready var difficulty_option: OptionButton = get_node(MENU + "DifficultyOption")
+@onready var difficulty_info: Label = get_node(MENU + "DifficultyInfo")
+@onready var new_game_button: Button = get_node(MENU + "NewGameButton")
+@onready var menu_achievements_button: Button = get_node(MENU + "BottomRow/MenuAchievementsButton")
+@onready var quit_button: Button = get_node(MENU + "BottomRow/QuitButton")
 
 const STAT_NAMES := { "zeka": "Zeka", "sosyallik": "Sosyallik", "saglik": "Sağlık", "ruh": "Ruh", "finans": "Aile Serveti", "para": "Para" }
+const STAT_ORDER := ["zeka", "sosyallik", "saglik", "ruh", "finans"]
+const STAT_COLORS := {
+	"zeka": Color(0.25, 0.4, 0.62), "sosyallik": Color(0.75, 0.48, 0.15), "saglik": Color(0.33, 0.55, 0.3),
+	"ruh": Color(0.52, 0.34, 0.6), "finans": Color(0.6, 0.5, 0.2),
+}
+const REL_COLOR := Color(0.68, 0.3, 0.3)
 const REL_TYPE_NAMES := { "aile": "Aile", "arkadas": "Arkadaş", "partner": "Sevgili", "es": "Eş", "cocuk": "Çocuk" }
+const STAGE_NAMES := {
+	"dogum": "Çocukluk", "ilkokul": "İlkokul", "ortaokul": "Ortaokul", "lise": "Lise", "universite": "Üniversite",
+	"mezun_hazirlik": "Mezuniyet sonrası hazırlık", "calisma": "Çalışma hayatı", "kariyer": "Kariyer",
+}
 const GENDERS := ["male", "female"]
 const GENDER_LABELS := ["Mehmet (erkek)", "Ayşe (kadın)"]
 const DIFF_KEYS := ["rahat", "normal", "gercekler"]
+const POSITIVE := Color(0.2, 0.5, 0.2)
+const NEGATIVE := Color(0.7, 0.22, 0.15)
 
 var focus_keys: Array = []
 var event_queue: Array = []
+var stat_bars := {}
+var stat_values := {}
+var stat_deltas := {}
+## Son oyuncu eylemi öncesi stat değerleri; kenar çubuğunda "+2 / -1" farkı buna göre gösterilir.
+var baseline := {}
+var return_to_menu := false
 
 
 func _ready() -> void:
@@ -43,30 +74,97 @@ func _ready() -> void:
 		gender_option.add_item(label)
 	for key in DIFF_KEYS:
 		difficulty_option.add_item(GameState.DIFFICULTIES[key]["label"])
+	_build_stat_rows()
 
+	for b in [advance_button, skip_button]:
+		b.focus_mode = Control.FOCUS_NONE
 	advance_button.pressed.connect(_on_advance_pressed)
 	skip_button.pressed.connect(_on_skip_pressed)
-	new_game_button.pressed.connect(_on_new_game_pressed)
 	save_button.pressed.connect(_on_save_pressed)
-	load_button.pressed.connect(_on_load_pressed)
 	achievements_button.pressed.connect(_show_achievements)
+	menu_button.pressed.connect(_open_menu)
 	leave_button.pressed.connect(_on_leave_pressed)
 	invest_button.pressed.connect(_on_invest_pressed)
 	evening_option.item_selected.connect(_on_plan_changed)
 	weekend_option.item_selected.connect(_on_plan_changed)
+	continue_button.pressed.connect(_close_menu)
+	new_game_button.pressed.connect(_on_new_game_pressed)
+	menu_achievements_button.pressed.connect(func():
+		return_to_menu = true
+		menu_overlay.visible = false
+		_show_achievements())
+	quit_button.pressed.connect(func(): get_tree().quit())
+	difficulty_option.item_selected.connect(func(_i): _update_difficulty_info())
 	GameState.stats_changed.connect(_update_ui)
-	Achievements.unlocked.connect(func(n): _log("★ Başarım açıldı: " + n))
+	Achievements.unlocked.connect(func(n): _log("[color=#8a5a10]★ Başarım açıldı: %s[/color]" % n))
 
-	if not GameState.load_game():
+	var has_save := GameState.load_game()
+	if not has_save:
 		GameState.reset_new_game("male", "normal")
 	else:
 		for line in GameState.event_log:
 			log_label.append_text(String(line) + "\n")
+	_reset_baseline()
 	_sync_selectors()
 	_set_controls_enabled(true)
 	_update_ui()
 	if GameState.game_over:
 		_show_ending()
+	_open_menu(has_save)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key: int = event.keycode
+	if menu_overlay.visible:
+		if key == KEY_ESCAPE and continue_button.visible:
+			_close_menu()
+			get_viewport().set_input_as_handled()
+		return
+	if key == KEY_ESCAPE:
+		_open_menu()
+	elif key == KEY_SPACE and not advance_button.disabled:
+		_on_advance_pressed()
+	elif (key == KEY_ENTER or key == KEY_KP_ENTER) and not skip_button.disabled:
+		_on_skip_pressed()
+	elif key >= KEY_1 and key <= KEY_9 and event_panel.visible:
+		var buttons := choices_container.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
+		var idx: int = key - KEY_1
+		if idx < buttons.size() and not buttons[idx].disabled:
+			buttons[idx].pressed.emit()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+# --- Ana menü ----------------------------------------------------------------
+
+func _open_menu(can_continue: bool = true) -> void:
+	_sync_selectors()
+	_update_difficulty_info()
+	continue_button.visible = can_continue
+	continue_info.visible = can_continue
+	if can_continue:
+		continue_button.text = "Son hayatı gör" if GameState.game_over else "Devam Et"
+		continue_info.text = "%s, %d yaşında · %s · %s" % [
+			GameState.character_name, GameState.get_age(), _stage_name(), GameState.diff()["label"]
+		]
+	menu_overlay.visible = true
+	menu_overlay.modulate.a = 0.0
+	create_tween().tween_property(menu_overlay, "modulate:a", 1.0, 0.2)
+
+
+func _close_menu() -> void:
+	menu_overlay.visible = false
+
+
+func _update_difficulty_info() -> void:
+	var d: Dictionary = GameState.DIFFICULTIES[DIFF_KEYS[difficulty_option.selected]]
+	var check := int(d["check"])
+	difficulty_info.text = "Enflasyon x%.1f · Zar şansı %s · Başlangıç parası ₺%d · Aile serveti %d · Giderler x%.2f" % [
+		float(d["inflation"]), ("%+d" % check) if check != 0 else "normal", int(d["money"]), int(d["finans"]), float(d["expense"])
+	]
 
 
 func _sync_selectors() -> void:
@@ -75,10 +173,30 @@ func _sync_selectors() -> void:
 	weekend_option.select(maxi(0, focus_keys.find(plan[1] if plan.size() > 1 else "dinlen")))
 	gender_option.select(maxi(0, GENDERS.find(GameState.gender)))
 	difficulty_option.select(maxi(0, DIFF_KEYS.find(GameState.difficulty)))
+	_update_plan_hint()
 
 
 func _on_plan_changed(_index: int) -> void:
 	GameState.weekly_plan = [focus_keys[evening_option.selected], focus_keys[weekend_option.selected]]
+	_update_plan_hint()
+
+
+func _update_plan_hint() -> void:
+	var parts: Array = []
+	for pair in [["Akşamlar", evening_option.selected], ["Hafta sonu", weekend_option.selected]]:
+		var focus: Dictionary = EventEngine.FOCUS_OPTIONS[focus_keys[pair[1]]]
+		var fx: Array = []
+		for k in ["gain", "gain2"]:
+			if focus[k] != "":
+				fx.append(STAT_NAMES.get(focus[k], focus[k]) + " ↑")
+		if focus["cost"] != "":
+			fx.append(STAT_NAMES.get(focus["cost"], focus["cost"]) + " ↓")
+		if focus_keys[pair[1]] == "is":
+			fx.append("Para ↑")
+		if GameState.get_age() < int(focus.get("min_age", 0)):
+			fx = ["%d yaşından önce ders sayılır" % int(focus["min_age"])]
+		parts.append("%s: %s" % [pair[0], ", ".join(fx) if not fx.is_empty() else "-"])
+	plan_hint.text = "   ·   ".join(parts)
 
 
 func _set_controls_enabled(on: bool) -> void:
@@ -88,6 +206,9 @@ func _set_controls_enabled(on: bool) -> void:
 	leave_button.disabled = not playable
 	invest_button.disabled = not playable
 	save_button.disabled = not playable
+	evening_option.disabled = not playable
+	weekend_option.disabled = not playable
+	week_panel.modulate.a = 1.0 if playable else 0.55
 
 
 # --- Zaman akışı -------------------------------------------------------------
@@ -102,6 +223,7 @@ func _advance_one_week() -> Array:
 func _on_advance_pressed() -> void:
 	if GameState.game_over:
 		return
+	_reset_baseline()
 	event_queue.append_array(_advance_one_week())
 	_update_ui()
 	_process_next_event()
@@ -111,6 +233,7 @@ func _on_advance_pressed() -> void:
 func _on_skip_pressed() -> void:
 	if GameState.game_over:
 		return
+	_reset_baseline()
 	for i in range(GameState.WEEKS_PER_YEAR):
 		var triggered := _advance_one_week()
 		if not triggered.is_empty():
@@ -125,11 +248,15 @@ func _on_skip_pressed() -> void:
 func _process_next_event() -> void:
 	if event_queue.is_empty():
 		event_panel.visible = false
+		if return_to_menu:
+			return_to_menu = false
+			_open_menu(FileAccess.file_exists(GameState.SAVE_PATH))
 		if Chronicle.check_ending() != "":
 			_show_ending()
 			return
 		_set_controls_enabled(true)
 		_update_ui()
+		GameState.save_game()
 		return
 	_set_controls_enabled(false)
 	_show_event(event_queue.pop_front())
@@ -164,16 +291,24 @@ func _show_event(ev: Dictionary) -> void:
 		var cost := EventEngine.get_cost(choice)
 		if cost > 0:
 			prefix = "(₺%d) " % cost + prefix
-		var btn := Button.new()
-		btn.text = prefix + EventEngine.format_text(choice.get("text", "Devam et"))
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var text := prefix + EventEngine.format_text(choice.get("text", "Devam et"))
 		if not EventEngine.is_choice_available(choice):
-			btn.disabled = true
-			btn.text = "[KİLİTLİ] " + btn.text
+			text = "[KİLİTLİ] " + text
+		var btn := _choice_button(text, i)
+		btn.disabled = not EventEngine.is_choice_available(choice)
 		btn.pressed.connect(_on_choice_selected.bind(ev, i))
 		choices_container.add_child(btn)
 	_animate_unfold()
+
+
+func _choice_button(text: String, index: int) -> Button:
+	var btn := Button.new()
+	btn.text = ("%d. " % (index + 1) if index < 9 else "") + text
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.add_theme_font_size_override("font_size", 17)
+	return btn
 
 
 func _clear_choices() -> void:
@@ -192,12 +327,16 @@ func _animate_unfold() -> void:
 
 
 func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
+	if ev.get("no_log", false) and choice_index == ev["choices"].size() - 1:
+		_process_next_event()
+		return
+	_reset_baseline()
 	var choice: Dictionary = ev["choices"][choice_index]
 	var choice_text: String = EventEngine.format_text(choice.get("text", ""))
 	var title: String = EventEngine.format_text(ev.get("title", ""))
 	var result := EventEngine.apply_choice(ev, choice_index)
 	if not ev.get("no_log", false):
-		_log("Yaş %d — %s → %s %s" % [GameState.get_age(), title, choice_text, result])
+		_log("[b]Yaş %d — %s[/b] → %s %s" % [GameState.get_age(), title, choice_text, result])
 	_drain_messages()
 	Achievements.check()
 	_update_ui()
@@ -205,15 +344,15 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	_clear_choices()
 	voice_label.visible = false
 	event_desc_label.text = "» " + choice_text + "\n\n" + (result if result != "" else "Hayat devam ediyor.")
+	var idx := 0
 	if ev.get("id", "") == "yatirim_menusu" and choice_index < ev["choices"].size() - 1:
-		var back := Button.new()
-		back.text = "Masaya dön"
+		var back := _choice_button("Masaya dön", idx)
+		idx += 1
 		back.pressed.connect(func():
 			event_queue.push_front(ev)
 			_process_next_event())
 		choices_container.add_child(back)
-	var cont := Button.new()
-	cont.text = "Devam"
+	var cont := _choice_button("Devam", idx)
 	cont.pressed.connect(_process_next_event)
 	choices_container.add_child(cont)
 
@@ -224,18 +363,17 @@ func _show_ending() -> void:
 	Achievements.check(true)
 	_drain_messages()
 	_set_controls_enabled(false)
+	GameState.save_game()
 	var summary: Dictionary = Chronicle.build_summary()
 	event_panel.visible = true
 	event_title_label.text = summary["title"]
 	event_desc_label.text = summary["description"] + "\n\nBaşarımlar: %d / %d" % [Achievements.unlocked_count(), Achievements.total_count()]
 	voice_label.visible = false
 	_clear_choices()
-	var again := Button.new()
-	again.text = "Yeni bir hayata başla"
-	again.pressed.connect(_on_new_game_pressed)
+	var again := _choice_button("Yeni bir hayata başla", 0)
+	again.pressed.connect(func(): _open_menu(false))
 	choices_container.add_child(again)
-	var ach := Button.new()
-	ach.text = "Başarımları gör"
+	var ach := _choice_button("Başarımları gör", 1)
 	ach.pressed.connect(_show_achievements)
 	choices_container.add_child(ach)
 	_animate_unfold()
@@ -272,11 +410,14 @@ func _on_new_game_pressed() -> void:
 	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected])
 	event_queue.clear()
 	log_label.clear()
+	_reset_baseline()
 	_sync_selectors()
 	event_panel.visible = false
+	_close_menu()
 	_set_controls_enabled(true)
-	_log("Yeni hayat: %s — zorluk: %s" % [GameState.character_name, GameState.diff()["label"]])
+	_log("[b]Yeni hayat: %s — zorluk: %s[/b]" % [GameState.character_name, GameState.diff()["label"]])
 	_update_ui()
+	GameState.save_game()
 
 
 func _on_save_pressed() -> void:
@@ -284,21 +425,121 @@ func _on_save_pressed() -> void:
 	_log("[Oyun kaydedildi]")
 
 
-func _on_load_pressed() -> void:
-	if not GameState.load_game():
-		_log("[Kayıt bulunamadı ya da yüklenemedi]")
-		return
-	event_queue.clear()
-	log_label.clear()
-	for line in GameState.event_log:
-		log_label.append_text(String(line) + "\n")
-	_sync_selectors()
-	event_panel.visible = false
-	_set_controls_enabled(true)
-	_log("[Kayıt yüklendi]")
-	_update_ui()
-	if GameState.game_over:
-		_show_ending()
+# --- Kenar çubuğu ------------------------------------------------------------
+
+func _build_stat_rows() -> void:
+	for key in STAT_ORDER:
+		var name_lbl := Label.new()
+		name_lbl.text = STAT_NAMES[key]
+		name_lbl.custom_minimum_size.x = 100
+		stats_grid.add_child(name_lbl)
+		var bar := _make_bar(STAT_COLORS[key])
+		stats_grid.add_child(bar)
+		stat_bars[key] = bar
+		var val := RichTextLabel.new()
+		val.bbcode_enabled = true
+		val.fit_content = true
+		val.scroll_active = false
+		val.autowrap_mode = TextServer.AUTOWRAP_OFF
+		val.custom_minimum_size.x = 70
+		stats_grid.add_child(val)
+		stat_values[key] = val
+
+
+func _make_bar(color: Color) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.max_value = 100
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 14)
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.86, 0.81, 0.7)
+	bg.border_color = Color(0.45, 0.36, 0.24)
+	bg.set_border_width_all(1)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	bar.add_theme_stylebox_override("background", bg)
+	bar.add_theme_stylebox_override("fill", fill)
+	return bar
+
+
+func _reset_baseline() -> void:
+	for key in STAT_ORDER:
+		baseline[key] = GameState.get_value(key)
+
+
+func _stage_name() -> String:
+	return STAGE_NAMES.get(GameState.life_stage, GameState.life_stage.capitalize())
+
+
+func _update_ui() -> void:
+	var s := GameState
+	var age := s.get_age()
+	name_label.text = "%s, %d yaşında" % [s.character_name, age]
+	stage_label.text = "%s · %d. hafta · Sınav sistemi: %s · %s" % [
+		_stage_name(), s.current_week % s.WEEKS_PER_YEAR + 1,
+		Politics.EXAM_SYSTEM_NAMES.get(s.exam_system, s.exam_system), s.diff()["label"]
+	]
+
+	for key in STAT_ORDER:
+		var v := s.get_value(key)
+		stat_bars[key].value = v
+		var delta: int = v - int(baseline.get(key, v))
+		var txt := "%d" % v
+		if delta != 0:
+			txt += " [color=#%s]%+d[/color]" % [(POSITIVE if delta > 0 else NEGATIVE).to_html(false), delta]
+		stat_values[key].text = txt
+
+	var job_text := "İşsiz" if not s.has_job() else "%s (₺%d/hf)" % [s.job["title"], int(s.job["salary"])]
+	var owned: Array = []
+	if s.assets.get("ev", false):
+		owned.append("ev")
+	if s.assets.get("araba", false):
+		owned.append("araba")
+	var money_color := NEGATIVE if s.money < 0 else Color(0.22, 0.16, 0.1)
+	var lines: Array = [
+		"[font_size=20][color=#%s]₺%d[/color][/font_size]  nakit" % [money_color.to_html(false), s.money],
+		"Geçen hafta: [color=#%s]+₺%d[/color] / [color=#%s]-₺%d[/color]" % [POSITIVE.to_html(false), s.last_income, NEGATIVE.to_html(false), s.last_expense],
+		"İş: " + job_text,
+		"Yaşam: " + String(s.LIVING_COSTS[s.living]["label"]),
+	]
+	if s.portfolio_value() > 0:
+		lines.append("Yatırım: ₺%d" % s.portfolio_value())
+	if not s.loans.is_empty():
+		lines.append("Kredi: ₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()])
+	if not owned.is_empty():
+		lines.append("Mülk: " + ", ".join(owned))
+	lines.append("Fiyatlar x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)])
+	money_label.text = "\n".join(lines)
+
+	for child in rel_grid.get_children():
+		child.queue_free()
+	for id in s.relationships.keys():
+		var r: Dictionary = s.relationships[id]
+		var who := Label.new()
+		who.text = r["name"] if id == "anne" or id == "baba" else "%s %s" % [REL_TYPE_NAMES.get(r["type"], ""), r["name"]]
+		who.custom_minimum_size.x = 100
+		who.add_theme_font_size_override("font_size", 14)
+		rel_grid.add_child(who)
+		var bar := _make_bar(REL_COLOR)
+		bar.custom_minimum_size.y = 10
+		bar.value = int(r["bond"])
+		rel_grid.add_child(bar)
+		var val := Label.new()
+		val.text = str(int(r["bond"]))
+		val.add_theme_font_size_override("font_size", 14)
+		rel_grid.add_child(val)
+
+	var z := s.zargonya
+	zargonya_label.text = "Zargonya: Ekonomi %d · Eğitim %d · Siyasi iklim %d · İşsizlik %d\nİktidar %d yıldır görevde · Sonraki seçim: %d yaşında" % [
+		int(z["ekonomi"]), int(z["egitim_kalitesi"]), int(z["siyasi_iklim"]), int(z["issizlik"]),
+		s.ruling_party_years, int(s.next_election_week / float(s.WEEKS_PER_YEAR))
+	]
+
+	leave_button.visible = age >= 17
+	leave_button.text = "Evden Ayrıl" if s.living == "aile" else "Ailenin Yanına Dön"
+	invest_button.visible = age >= 16
 
 
 # --- Yardımcılar -------------------------------------------------------------
@@ -312,44 +553,3 @@ func _drain_messages() -> void:
 func _log(msg: String) -> void:
 	GameState.add_log(msg)
 	log_label.append_text(msg + "\n")
-
-
-func _update_ui() -> void:
-	var s := GameState
-	var age := s.get_age()
-	header_label.text = "%s  |  Yaş %d  |  Hafta %d  |  %s  |  Sınav sistemi: %s  |  Zorluk: %s" % [
-		s.character_name, age, s.current_week, s.life_stage, s.exam_system, s.diff()["label"]
-	]
-	stats_label.text = "Zeka %d   ·   Sosyallik %d   ·   Sağlık %d   ·   Ruh %d   ·   Aile Serveti %d" % [
-		s.get_value("zeka"), s.get_value("sosyallik"), s.get_value("saglik"), s.get_value("ruh"), s.get_value("finans")
-	]
-
-	var job_text := "İşsiz" if not s.has_job() else "%s (₺%d/hf)" % [s.job["title"], int(s.job["salary"])]
-	var owned: Array = []
-	if s.assets.get("ev", false):
-		owned.append("ev")
-	if s.assets.get("araba", false):
-		owned.append("araba")
-	money_label.text = "Para ₺%d  |  Yatırım ₺%d  |  Kredi ₺%d/hf (%d)  |  %s  |  İş: %s  |  Geçen hafta +₺%d / -₺%d  |  Fiyat x%.2f (enflasyon %%%d)%s" % [
-		s.money, s.portfolio_value(), s.loan_total_weekly(), s.loans.size(), s.LIVING_COSTS[s.living]["label"], job_text,
-		s.last_income, s.last_expense, s.price_index, int(s.inflation_rate * 100),
-		("  |  Mülk: " + ", ".join(owned)) if not owned.is_empty() else ""
-	]
-	money_label.modulate = Color(1.0, 0.55, 0.5) if s.money < 0 else Color(1, 1, 1)
-
-	var rel_parts: Array = []
-	for id in s.relationships.keys():
-		var r: Dictionary = s.relationships[id]
-		var who: String = r["name"] if id == "anne" or id == "baba" else "%s %s" % [REL_TYPE_NAMES.get(r["type"], ""), r["name"]]
-		rel_parts.append("%s (%d)" % [who, int(r["bond"])])
-	rel_label.text = "İlişkiler: " + "  ·  ".join(rel_parts)
-
-	var z := s.zargonya
-	zargonya_label.text = "Zargonya — Ekonomi %d · Eğitim %d · Siyasi iklim %d · İşsizlik %d · İktidar %d yıldır görevde · Sonraki seçim: %d yaşında" % [
-		int(z["ekonomi"]), int(z["egitim_kalitesi"]), int(z["siyasi_iklim"]), int(z["issizlik"]),
-		s.ruling_party_years, int(s.next_election_week / float(s.WEEKS_PER_YEAR))
-	]
-
-	leave_button.visible = age >= 17
-	leave_button.text = "Evden Ayrıl" if s.living == "aile" else "Ailenin Yanına Dön"
-	invest_button.visible = age >= 16
