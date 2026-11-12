@@ -14,6 +14,7 @@ const MENU := "MenuOverlay/Center/Panel/VBox/"
 @onready var invest_button: Button = get_node(MAIN + "TopBar/InvestButton")
 @onready var achievements_button: Button = get_node(MAIN + "TopBar/AchievementsButton")
 @onready var save_button: Button = get_node(MAIN + "TopBar/SaveButton")
+@onready var torpil_button: Button = get_node(MAIN + "TopBar/TorpilButton")
 @onready var menu_button: Button = get_node(MAIN + "TopBar/MenuButton")
 @onready var event_panel: PanelContainer = get_node(MAIN + "EventPanel")
 @onready var event_title_label: Label = get_node(MAIN + "EventPanel/VBox/EventTitleLabel")
@@ -30,6 +31,7 @@ const MENU := "MenuOverlay/Center/Panel/VBox/"
 @onready var menu_overlay: Control = $MenuOverlay
 @onready var continue_button: Button = get_node(MENU + "ContinueButton")
 @onready var continue_info: Label = get_node(MENU + "ContinueInfo")
+@onready var name_edit: LineEdit = get_node(MENU + "NameEdit")
 @onready var gender_option: OptionButton = get_node(MENU + "GenderOption")
 @onready var difficulty_option: OptionButton = get_node(MENU + "DifficultyOption")
 @onready var difficulty_info: Label = get_node(MENU + "DifficultyInfo")
@@ -50,7 +52,7 @@ const STAGE_NAMES := {
 	"mezun_hazirlik": "Mezuniyet sonrası hazırlık", "calisma": "Çalışma hayatı", "kariyer": "Kariyer",
 }
 const GENDERS := ["male", "female"]
-const GENDER_LABELS := ["Mehmet (erkek)", "Ayşe (kadın)"]
+const GENDER_LABELS := ["Erkek", "Kadın"]
 const DIFF_KEYS := ["rahat", "normal", "gercekler"]
 const POSITIVE := Color(0.2, 0.5, 0.2)
 const NEGATIVE := Color(0.7, 0.22, 0.15)
@@ -85,6 +87,7 @@ func _ready() -> void:
 	menu_button.pressed.connect(_open_menu)
 	leave_button.pressed.connect(_on_leave_pressed)
 	invest_button.pressed.connect(_on_invest_pressed)
+	torpil_button.pressed.connect(_on_torpil_pressed)
 	evening_option.item_selected.connect(_on_plan_changed)
 	weekend_option.item_selected.connect(_on_plan_changed)
 	continue_button.pressed.connect(_close_menu)
@@ -205,6 +208,7 @@ func _set_controls_enabled(on: bool) -> void:
 	skip_button.disabled = not playable
 	leave_button.disabled = not playable
 	invest_button.disabled = not playable
+	torpil_button.disabled = not playable or not GameState.can_request_torpil()
 	save_button.disabled = not playable
 	evening_option.disabled = not playable
 	weekend_option.disabled = not playable
@@ -406,8 +410,17 @@ func _on_invest_pressed() -> void:
 		_process_next_event()
 
 
+func _on_torpil_pressed() -> void:
+	if not GameState.can_request_torpil() or not EventEngine.events.has("torpil_talebi"):
+		return
+	GameState.torpil_patron = GameState.best_patron()
+	event_queue.append(EventEngine.events["torpil_talebi"])
+	_process_next_event()
+
+
 func _on_new_game_pressed() -> void:
-	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected])
+	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text)
+	name_edit.text = ""
 	event_queue.clear()
 	log_label.clear()
 	_reset_baseline()
@@ -510,6 +523,9 @@ func _update_ui() -> void:
 		lines.append("Kredi: ₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()])
 	if not owned.is_empty():
 		lines.append("Mülk: " + ", ".join(owned))
+	var yoz := s.get_value("yozlasma")
+	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else Color(0.35, 0.3, 0.25)
+	lines.append("Bağlantılar: %d · [color=#%s]Yozlaşmışlık: %d[/color]" % [s.get_value("baglanti"), yoz_color.to_html(false), yoz])
 	lines.append("Fiyatlar x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)])
 	money_label.text = "\n".join(lines)
 
@@ -540,6 +556,17 @@ func _update_ui() -> void:
 	leave_button.visible = age >= 17
 	leave_button.text = "Evden Ayrıl" if s.living == "aile" else "Ailenin Yanına Dön"
 	invest_button.visible = age >= 16
+	torpil_button.visible = age >= 12
+	if s.can_request_torpil():
+		torpil_button.tooltip_text = "%s senin için araya girebilir." % s.get_rel_name(s.best_patron())
+	elif s.current_week < s.torpil_ready_week:
+		torpil_button.tooltip_text = "Son torpilin üstünden az zaman geçti (%d hafta kaldı)." % (s.torpil_ready_week - s.current_week)
+	elif s.get_value("baglanti") < s.TORPIL_MIN_BAGLANTI:
+		torpil_button.tooltip_text = "Bağlantıların yetersiz (en az %d gerekir). Sosyalleşerek ve çalışarak artar." % s.TORPIL_MIN_BAGLANTI
+	else:
+		torpil_button.tooltip_text = "Senin için araya girecek kadar yakın biri yok (bağ en az %d olmalı)." % s.TORPIL_MIN_BAG
+	if event_queue.is_empty() and not event_panel.visible:
+		torpil_button.disabled = GameState.game_over or not s.can_request_torpil()
 
 
 # --- Yardımcılar -------------------------------------------------------------

@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -85,6 +85,8 @@ func _apply_weekly_plan(age: int) -> void:
 			s.modify_stat(focus["gain2"], 1)
 		if focus["cost"] != "" and _rng.randf() < 0.04:
 			s.modify_stat(focus["cost"], -1)
+		if (key == "sosyal" or key == "is") and age >= 14 and _rng.randf() < 0.03:
+			s.modify_stat("baglanti", 1)
 	if not s.weekly_plan.has("dinlen") and _rng.randf() < 0.06:
 		s.modify_stat("saglik", -1)
 	if not (s.weekly_plan.has("dinlen") or s.weekly_plan.has("iliski") or s.weekly_plan.has("sosyal")) and _rng.randf() < 0.06:
@@ -187,6 +189,8 @@ func _conditions_match(cond: Dictionary, age: int) -> bool:
 		return false
 	if cond.has("gender") and String(cond["gender"]) != GameState.gender:
 		return false
+	if cond.has("can_torpil") and bool(cond["can_torpil"]) != GameState.can_request_torpil():
+		return false
 	for key in cond.get("min", {}).keys():
 		if GameState.get_value(key) < int(cond["min"][key]):
 			return false
@@ -262,6 +266,9 @@ func is_choice_available(choice: Dictionary) -> bool:
 func format_text(text: String) -> String:
 	for id in GameState.relationships.keys():
 		text = text.replace("{" + id + "}", GameState.get_rel_name(id))
+	if text.contains("{patron}"):
+		var p := GameState.torpil_patron if GameState.relationships.has(GameState.torpil_patron) else GameState.best_patron()
+		text = text.replace("{patron}", GameState.get_rel_name(p) if p != "" else "bir tanıdığın")
 	return text
 
 
@@ -334,6 +341,14 @@ func _apply_outcome(choice: Dictionary) -> String:
 		for rid in choice["set_rel_type"].keys():
 			if s.relationships.has(rid):
 				s.relationships[rid]["type"] = choice["set_rel_type"][rid]
+
+	if choice.has("torpil"):
+		result += s.use_torpil(int(choice["torpil"]))
+	if choice.has("rusvet"):
+		result += "[Rüşvet verdin] " + s.corrupt(int(choice["rusvet"]))
+	if choice.has("baglanti"):
+		s.modify_stat("baglanti", int(choice["baglanti"]))
+		result += "(Bağlantılar %+d) " % int(choice["baglanti"])
 
 	var effects: Dictionary = choice.get("effects", {})
 	var parts: Array = []
@@ -430,7 +445,10 @@ func _run_exam(exam: String) -> String:
 			score -= maxf(0.0, s.get_value("sosyallik") - 50) * 0.3
 		elif s.exam_system == "karma":
 			score = score * 0.85 + s.get_value("sosyallik") * 0.15
+	if s.flags.has("sizdirilmis_soru"):
+		score += 8
 	s.flags.erase("sinav_soku")
+	s.flags.erase("sizdirilmis_soru")
 
 	if exam == "kpss":
 		return _resolve_kpss(score)

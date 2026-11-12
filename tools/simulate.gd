@@ -38,8 +38,9 @@ func _run() -> void:
 	var flag_counts := {}
 	var stage_counts := {}
 	var sums := { "zeka": 0.0, "sosyallik": 0.0, "saglik": 0.0, "ruh": 0.0, "real_money": 0.0, "events": 0.0, "score": 0.0 }
-	var counters := { "debt": 0, "job": 0, "married": 0, "child": 0, "house": 0, "partner": 0, "memur": 0, "gov_change": 0, "emigrated": 0, "low_ruh": 0 }
+	var counters := { "debt": 0, "job": 0, "married": 0, "child": 0, "house": 0, "partner": 0, "memur": 0, "gov_change": 0, "emigrated": 0, "low_ruh": 0, "torpil": 0, "yozlasmis": 0 }
 	var start_time := Time.get_ticks_msec()
+	var yoz_sum := 0.0
 
 	for life in range(lives):
 		gs.reset_new_game("male" if rng.randf() < 0.5 else "female", difficulty)
@@ -51,6 +52,10 @@ func _run() -> void:
 				gs.weekly_plan = [focus_keys[rng.randi_range(0, focus_keys.size() - 1)], focus_keys[rng.randi_range(0, focus_keys.size() - 1)]]
 			if gs.get_age() >= 19 and gs.living == "aile" and rng.randf() < 0.01:
 				events_this_life += _resolve(engine, engine.events["evden_ayrilma"], rng, event_counts)
+			if gs.can_request_torpil() and rng.randf() < 0.003:
+				gs.torpil_patron = gs.best_patron()
+				counters["torpil"] += 1
+				events_this_life += _resolve(engine, engine.events["torpil_talebi"], rng, event_counts)
 			gs.advance_week()
 			for ev in engine.check_events():
 				events_this_life += _resolve(engine, ev, rng, event_counts)
@@ -76,11 +81,14 @@ func _run() -> void:
 		counters["gov_change"] += 1 if gs.government_changes > 0 else 0
 		counters["emigrated"] += 1 if gs.flags.has("yurt_disi") else 0
 		counters["low_ruh"] += 1 if gs.get_value("ruh") < 25 else 0
+		counters["yozlasmis"] += 1 if gs.get_value("yozlasma") > gs.YOZLASMA_ESIGI else 0
+		yoz_sum += gs.get_value("yozlasma")
 
 	var n := float(lives)
 	print("\n===== ZARGONYA DENGE RAPORU (%d hayat, zorluk: %s, %d ms) =====" % [lives, difficulty, Time.get_ticks_msec() - start_time])
 	print("Ortalama statlar: zeka %.1f | sosyallik %.1f | sağlık %.1f | ruh %.1f" % [sums["zeka"] / n, sums["sosyallik"] / n, sums["saglik"] / n, sums["ruh"] / n])
 	print("Ortalama reel servet (7 yaş fiyatlarıyla): ₺%.0f | hayat başına olay: %.1f | hayat puanı: %.1f" % [sums["real_money"] / n, sums["events"] / n, sums["score"] / n])
+	print("Ortalama yozlaşmışlık: %.1f (torpil sayısı hayat başına x100)" % [yoz_sum / n])
 	for k in counters.keys():
 		print("  %-11s %%%5.1f" % [k, counters[k] * 100.0 / n])
 	print("\nUnvan dağılımı:")

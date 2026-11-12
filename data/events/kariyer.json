@@ -129,17 +129,14 @@
         }
       },
       {
-        "text": "Network kullanarak araya birini sok, çalışmadan akademisyen ol",
+        "text": "Bağlantılarını kullan, torpille akademisyen ol",
         "requires": {
-          "min": {
-            "sosyallik": 55
-          }
+          "can_torpil": true
         },
         "set_flags": [
           "torpilli_akademisyen"
         ],
         "effects": {
-          "sosyallik": 5,
           "sicil": -15,
           "itibar": 8
         },
@@ -151,7 +148,8 @@
         "schedule": {
           "weeks": 520,
           "event_id": "academic_shortcut_consequence"
-        }
+        },
+        "torpil": 8
       },
       {
         "text": "Normal yoldan, emek vererek akademisyenliğe çalış",

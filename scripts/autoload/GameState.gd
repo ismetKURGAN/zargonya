@@ -32,11 +32,23 @@ var hidden_stats := {
 	"sans": 50,
 	"siyasi_egilim": 0,
 	"itibar": 40,
+	"baglanti": 20,
+	"yozlasma": 0,
 }
+
+## Yozlaşmışlık bu eşiği aşana kadar torpil/rüşvet vicdanı (ruh) yorar; aştıktan sonra etkilemez.
+const YOZLASMA_ESIGI := 40
+const TORPIL_MIN_BAGLANTI := 25
+const TORPIL_MIN_BAG := 55
+const TORPIL_COOLDOWN := 26
+const TORPIL_REL_TYPES := ["aile", "arkadas", "partner", "es"]
 
 # Karakter meta bilgisi
 var character_name := "Karakter"
 var gender := "male" # "male" | "female"
+var character_id := "" # kağıt karakter (ayse, mehmet, ...)
+var torpil_patron := "" # son torpil istenen yakının ilişki id'si
+var torpil_ready_week := 0
 
 # Zaman
 var current_week := 0
@@ -104,16 +116,85 @@ const LIVING_COSTS := {
 }
 
 const SAVE_FIELDS := [
-	"stats", "hidden_stats", "character_name", "gender", "current_week", "life_stage", "exam_system",
+	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "current_week", "life_stage", "exam_system",
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
 	"government_changes", "ruling_party_years", "game_over", "ending_reason",
 ]
-const INT_FIELDS := ["current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years"]
+const INT_FIELDS := ["torpil_ready_week", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years"]
 const FLOAT_FIELDS := ["price_index", "inflation_rate"]
 
+const FEMALE_NAMES := ["Ayşe", "Nehir", "Duru", "Leyla", "Asya", "Zeynep", "Elif", "Defne", "Selin", "Ceren", "İrem", "Melis", "Ayça", "Ece", "Derya", "Sude", "Ela", "Yasemin", "Gül", "Nil"]
+const MALE_NAMES := ["Mehmet", "Kaan", "Efe", "Yusuf", "Tolga", "Emre", "Mert", "Burak", "Kerem", "Arda", "Onur", "Barış", "Can", "Deniz", "Umut", "Serkan", "Oğuz", "Alp", "Doruk", "Eren"]
+const ROSTER := {
+	"female": ["ayse", "nehir", "duru", "leyla", "asya"],
+	"male": ["mehmet", "kaan", "efe", "yusuf", "tolga"],
+}
+## Karakter çizimlerinin yaş halleri: [en küçük yaş, anahtar]
+const AGE_LOOKS := [[56, "yasli"], [39, "orta"], [18, "yetiskin"], [0, "genc"]]
+
 const NAMES := ["Deniz", "Ece", "Can", "Elif", "Emre", "Zeynep", "Mert", "Selin", "Burak", "Ceren", "Kerem", "Defne", "Arda", "İrem", "Onur", "Melis", "Barış", "Ayça"]
+
+
+func random_player_name(for_gender: String) -> String:
+	var pool: Array = FEMALE_NAMES if for_gender == "female" else MALE_NAMES
+	return pool[randi() % pool.size()]
+
+
+## Karakter çiziminin yaşa göre hali: genc (7-17), yetiskin (18-38), orta (39-55), yasli (56+).
+func age_look() -> String:
+	var age := get_age()
+	for pair in AGE_LOOKS:
+		if age >= int(pair[0]):
+			return String(pair[1])
+	return "genc"
+
+
+## Torpil/rüşvet sonrası yozlaşmışlığı artırır. Yozlaşmışlık 40'ı aşmadıysa ruh sağlığı düşer.
+func corrupt(amount: int) -> String:
+	var before := int(hidden_stats.get("yozlasma", 0))
+	hidden_stats["yozlasma"] = clampi(before + amount, 0, 100)
+	var after := int(hidden_stats["yozlasma"])
+	var text := "(Yozlaşmışlık %+d → %d) " % [amount, after]
+	if before <= YOZLASMA_ESIGI:
+		var loss := 1 + int(ceil(amount / 3.0))
+		modify_stat("ruh", -loss)
+		text += "(Vicdanın sızlıyor: ruh -%d) " % loss
+	else:
+		text += "(Vicdanın artık sızlamıyor) "
+	if before <= YOZLASMA_ESIGI and after > YOZLASMA_ESIGI:
+		message("[color=#8e3b3b]Bir şeyler değişti: artık bu işler sana normal geliyor.[/color]")
+	stats_changed.emit()
+	return text
+
+
+## Torpil isteyebileceğin en yakın kişi (bağ >= TORPIL_MIN_BAG). Yoksa "".
+func best_patron() -> String:
+	var best := ""
+	var best_bond := TORPIL_MIN_BAG - 1
+	for id in relationships.keys():
+		var r: Dictionary = relationships[id]
+		if TORPIL_REL_TYPES.has(r["type"]) and int(r["bond"]) > best_bond:
+			best = id
+			best_bond = int(r["bond"])
+	return best
+
+
+func can_request_torpil() -> bool:
+	return get_age() >= 12 and current_week >= torpil_ready_week \
+		and int(hidden_stats.get("baglanti", 0)) >= TORPIL_MIN_BAGLANTI and best_patron() != ""
+
+
+## Torpil hakkını kullanır: yakının araya girer, bağınız biraz yıpranır, hak bir süre kapanır.
+func use_torpil(amount: int) -> String:
+	var patron := torpil_patron if relationships.has(torpil_patron) else best_patron()
+	var text := ""
+	if patron != "":
+		modify_rel(patron, -4)
+		text += "[%s araya girdi] " % get_rel_name(patron)
+	torpil_ready_week = current_week + TORPIL_COOLDOWN
+	return text + corrupt(amount)
 
 
 func scaled(amount) -> int:
@@ -308,6 +389,11 @@ func from_dict(data: Dictionary) -> void:
 			set(key, float(data[key]))
 		else:
 			set(key, data[key])
+	for k in ["baglanti", "yozlasma"]:
+		if not hidden_stats.has(k):
+			hidden_stats[k] = 20 if k == "baglanti" else 0
+	if character_id == "":
+		character_id = ROSTER[gender][0]
 	if relationships.is_empty():
 		_default_relationships()
 	stats_changed.emit()
@@ -337,12 +423,17 @@ func load_game() -> bool:
 	return false
 
 
-func reset_new_game(selected_gender: String = "male", selected_difficulty: String = "normal") -> void:
-	gender = selected_gender
+func reset_new_game(selected_gender: String = "male", selected_difficulty: String = "normal", player_name: String = "", selected_character: String = "") -> void:
+	gender = selected_gender if ROSTER.has(selected_gender) else "male"
 	difficulty = selected_difficulty if DIFFICULTIES.has(selected_difficulty) else "normal"
-	character_name = "Ayşe" if selected_gender == "female" else "Mehmet"
+	player_name = player_name.strip_edges()
+	character_name = player_name if player_name != "" else random_player_name(gender)
+	var roster: Array = ROSTER[gender]
+	character_id = selected_character if roster.has(selected_character) else roster[randi() % roster.size()]
+	torpil_patron = ""
+	torpil_ready_week = 0
 	stats = { "zeka": 50, "sosyallik": 50, "saglik": 60, "ruh": 65, "finans": int(diff()["finans"]) }
-	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40 }
+	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40, "baglanti": 20, "yozlasma": 0 }
 	current_week = WEEKS_PER_YEAR * 7 # oyun 7 yaşında başlıyor
 	life_stage = "dogum"
 	exam_system = "eski"

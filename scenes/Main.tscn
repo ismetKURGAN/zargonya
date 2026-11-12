@@ -136,6 +136,11 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "Başarımlar"
 
+[node name="TorpilButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+layout_mode = 2
+tooltip_text = "Bağlantıların ve yakınlarınla bağın yeterliyse torpil isteyebilirsin."
+text = "Torpil İste"
+
 [node name="SaveButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
 layout_mode = 2
 text = "Kaydet"
@@ -313,6 +318,11 @@ layout_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Yeni bir hayat"
+
+[node name="NameEdit" type="LineEdit" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+placeholder_text = "İsim (boş bırakırsan rastgele seçilir)"
+max_length = 20
 
 [node name="GenderOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
