@@ -56,6 +56,12 @@ theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
 theme_override_font_sizes/font_size = 22
 text = "ZARGONYA"
 
+[node name="Portrait" type="TextureRect" parent="Margin/Root/Sidebar/Scroll/VBox"]
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="NameLabel" type="Label" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
@@ -325,6 +331,9 @@ placeholder_text = "İsim (boş bırakırsan rastgele seçilir)"
 max_length = 20
 
 [node name="GenderOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="CharacterOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
 layout_mode = 2
 
 [node name="DifficultyOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]

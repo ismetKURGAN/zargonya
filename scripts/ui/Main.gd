@@ -4,6 +4,7 @@ const SIDE := "Margin/Root/Sidebar/Scroll/VBox/"
 const MAIN := "Margin/Root/MainCol/"
 const MENU := "MenuOverlay/Center/Panel/VBox/"
 
+@onready var portrait: TextureRect = get_node(SIDE + "Portrait")
 @onready var name_label: Label = get_node(SIDE + "NameLabel")
 @onready var stage_label: Label = get_node(SIDE + "StageLabel")
 @onready var stats_grid: GridContainer = get_node(SIDE + "StatsGrid")
@@ -33,6 +34,7 @@ const MENU := "MenuOverlay/Center/Panel/VBox/"
 @onready var continue_info: Label = get_node(MENU + "ContinueInfo")
 @onready var name_edit: LineEdit = get_node(MENU + "NameEdit")
 @onready var gender_option: OptionButton = get_node(MENU + "GenderOption")
+@onready var character_option: OptionButton = get_node(MENU + "CharacterOption")
 @onready var difficulty_option: OptionButton = get_node(MENU + "DifficultyOption")
 @onready var difficulty_info: Label = get_node(MENU + "DifficultyInfo")
 @onready var new_game_button: Button = get_node(MENU + "NewGameButton")
@@ -54,6 +56,12 @@ const STAGE_NAMES := {
 const GENDERS := ["male", "female"]
 const GENDER_LABELS := ["Erkek", "Kadın"]
 const DIFF_KEYS := ["rahat", "normal", "gercekler"]
+const CHARACTER_NAMES := {
+	"ayse": "Ayşe · Kitap Kurdu", "nehir": "Nehir · Mahallenin Sesi", "duru": "Duru · Koşucu",
+	"leyla": "Leyla · Hayalperest", "asya": "Asya · Küçük Tüccar", "mehmet": "Mehmet · Meraklı Mucit",
+	"kaan": "Kaan · Sahne Tozu", "efe": "Efe · Sahaların Çocuğu", "yusuf": "Yusuf · Sessiz Şair", "tolga": "Tolga · Pazarcı",
+}
+const PORTRAIT_PATH := "res://assets/characters/%s_%s.svg"
 const POSITIVE := Color(0.2, 0.5, 0.2)
 const NEGATIVE := Color(0.7, 0.22, 0.15)
 
@@ -98,6 +106,8 @@ func _ready() -> void:
 		_show_achievements())
 	quit_button.pressed.connect(func(): get_tree().quit())
 	difficulty_option.item_selected.connect(func(_i): _update_difficulty_info())
+	gender_option.item_selected.connect(func(_i): _fill_character_option())
+	_fill_character_option()
 	GameState.stats_changed.connect(_update_ui)
 	Achievements.unlocked.connect(func(n): _log("[color=#8a5a10]★ Başarım açıldı: %s[/color]" % n))
 
@@ -175,6 +185,7 @@ func _sync_selectors() -> void:
 	evening_option.select(maxi(0, focus_keys.find(plan[0] if plan.size() > 0 else "ders")))
 	weekend_option.select(maxi(0, focus_keys.find(plan[1] if plan.size() > 1 else "dinlen")))
 	gender_option.select(maxi(0, GENDERS.find(GameState.gender)))
+	_fill_character_option()
 	difficulty_option.select(maxi(0, DIFF_KEYS.find(GameState.difficulty)))
 	_update_plan_hint()
 
@@ -418,8 +429,22 @@ func _on_torpil_pressed() -> void:
 	_process_next_event()
 
 
+func _fill_character_option() -> void:
+	character_option.clear()
+	character_option.add_item("Karakter: rastgele")
+	for id in GameState.ROSTER[GENDERS[gender_option.selected]]:
+		character_option.add_item(CHARACTER_NAMES.get(id, id))
+	character_option.select(0)
+
+
+func _selected_character() -> String:
+	var roster: Array = GameState.ROSTER[GENDERS[gender_option.selected]]
+	var i := character_option.selected - 1
+	return roster[i] if i >= 0 and i < roster.size() else ""
+
+
 func _on_new_game_pressed() -> void:
-	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text)
+	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text, _selected_character())
 	name_edit.text = ""
 	event_queue.clear()
 	log_label.clear()
@@ -490,6 +515,10 @@ func _update_ui() -> void:
 	var s := GameState
 	var age := s.get_age()
 	name_label.text = "%s, %d yaşında" % [s.character_name, age]
+	var portrait_path := PORTRAIT_PATH % [s.character_id, s.age_look()]
+	if ResourceLoader.exists(portrait_path) and portrait.get_meta("path", "") != portrait_path:
+		portrait.texture = load(portrait_path)
+		portrait.set_meta("path", portrait_path)
 	stage_label.text = "%s · %d. hafta · Sınav sistemi: %s · %s" % [
 		_stage_name(), s.current_week % s.WEEKS_PER_YEAR + 1,
 		Politics.EXAM_SYSTEM_NAMES.get(s.exam_system, s.exam_system), s.diff()["label"]
