@@ -17,23 +17,22 @@ PALETTE = [
     ("Varak Altın", "#C9A24A", "Başarım, servet, yolsuzluk"),
 ]
 
+from gen_scenes import pastel, kriz, altin, kalabalik, sinav, goc
 MOODS = [
-    ("Pastel Diorama", "Ekonomi ≥ 60", "linear-gradient(#BFD6DE 0 45%, #9DBF8A 45% 70%, #E7D7B4 70%)",
-     "Gökyüzü açık, vinçler çalışıyor, origami turnalar uçuyor. Mutlu dönemler, çocukluk, iyi giden ekonomi."),
-    ("Gri Yırtık Harita", "Ekonomi ≤ 40 veya kriz", "linear-gradient(135deg, #C9C6BF, #8C8984)",
-     "Renk çekilir, kağıt buruşur, harita ortadan yırtılır. Krizler, seçimler, beyin göçü."),
-    ("Lacivert ve Altın", "Para / yolsuzluk olayları", "radial-gradient(circle at 70% 40%, #3B4766, #1E2638)",
-     "Katmanlı rölyef çerçeveler, altın çemberler. Yatırım masası, torpil, borç, tefeci."),
-    ("Kalabalık Origami", "Siyasi iklim ≤ 35", "radial-gradient(circle, #CDB892 0 30%, #5C4A3E 75%)",
-     "Koyu ve bordo origami figürler ortadaki mavi kareyi (oyuncuyu) çevreler. Baskı, gözaltı, mobbing."),
+    ("Pastel Diorama", "Ekonomi ≥ 60", pastel,
+     "Tünelin dibinde açık gökyüzü, vinçler, evler. Turnalar katmanların arasından çerçevenin dışına uçuyor."),
+    ("Gri Yırtık Harita", "Ekonomi ≤ 40 veya kriz", kriz,
+     "Renk çekilir. Ortadaki harita ikiye yırtılmış, mavi oyuncu yarığın kenarında duruyor."),
+    ("Lacivert ve Altın", "Para / yolsuzluk olayları", altin,
+     "Lacivert katmanların kenarı altın varaklı. Dipte ışıklı bir kapı ve sikke yığınları; sikkeler dışarı taşıyor."),
+    ("Kalabalık Origami", "Siyasi iklim ≤ 35", kalabalik,
+     "Bordo ve kömür katmanlar daralıyor. Dipte koyu figürler mavi oyuncuyu çevreliyor."),
+    ("Sınav Günü", "Olay kartı örneği", sinav,
+     "Olaylar da aynı tünelle açılır. Dipte sınav kağıdı ve saat; uçuşan notlar çerçeveden taşar."),
+    ("Yurt Dışı Teklifi", "Olay kartı örneği", goc,
+     "Dipte parlak bir ufuk. Kağıt uçak tünelden çıkıp öne doğru büyüyor."),
 ]
 
-SCENES = {
-"Pastel Diorama": '''<svg viewBox="0 0 240 130" width="100%" height="130"><rect width="240" height="130" fill="#BFD6DE"/><ellipse cx="60" cy="24" rx="22" ry="7" fill="#fff"/><ellipse cx="180" cy="18" rx="26" ry="7" fill="#fff"/><path d="M0,80 L40,50 L80,74 L130,40 L180,70 L240,48 L240,130 L0,130Z" fill="#C7B08A"/><path d="M0,92 Q60,70 120,90 T240,86 L240,130 L0,130Z" fill="#9DBF8A"/><rect x="34" y="62" width="26" height="36" fill="#EFE3C6"/><rect x="66" y="52" width="20" height="46" fill="#F4EAD3"/><rect x="150" y="66" width="34" height="30" fill="#EFE3C6"/><path d="M146,66 L167,54 L188,66Z" fill="#8E5B3E"/><path d="M96,98 L96,40 M96,40 L128,40 M122,40 L122,52" stroke="#D2A03A" stroke-width="2.5" fill="none"/><path d="M200,36 l10,6 l-4,1 l10,-3 l-6,7 l-2,-3z" fill="#fff"/><rect y="104" width="240" height="26" fill="#E7D7B4"/></svg>''',
-"Gri Yırtık Harita": '''<svg viewBox="0 0 240 130" width="100%" height="130"><rect width="240" height="130" fill="#8C8984"/><path d="M0,0 L118,0 L126,30 L110,58 L128,84 L112,130 L0,130Z" fill="#D9D5CC"/><path d="M140,0 L240,0 L240,130 L134,130 L150,86 L132,60 L146,30Z" fill="#CFCAC0"/><path d="M14,30 Q40,20 60,40 T104,50 M20,90 Q50,70 90,96" stroke="#9C978E" fill="none"/><rect x="40" y="20" width="16" height="56" fill="#55524D"/><path d="M40,20 L48,6 L56,20Z" fill="#55524D"/><ellipse cx="48" cy="82" rx="16" ry="6" fill="#A9A59D"/><rect x="170" y="56" width="30" height="22" fill="#6B6862"/><path d="M166,56 L185,44 L204,56Z" fill="#55524D"/><rect x="190" y="92" width="24" height="18" fill="#6B6862"/></svg>''',
-"Lacivert ve Altın": '''<svg viewBox="0 0 240 130" width="100%" height="130"><rect width="240" height="130" fill="#1E2638"/><circle cx="50" cy="60" r="34" fill="none" stroke="#C9A24A" stroke-width="3"/><circle cx="72" cy="78" r="30" fill="none" stroke="#C9A24A" stroke-width="3"/><rect x="120" y="22" width="96" height="88" fill="#EAD9B5"/><rect x="132" y="34" width="72" height="64" fill="#D8C49C"/><rect x="144" y="46" width="48" height="40" fill="#3B3428"/><circle cx="160" cy="66" r="7" fill="#C9A24A"/><circle cx="178" cy="66" r="7" fill="#C9A24A"/><path d="M28,24 l10,6 l-10,2z M90,30 l12,4 l-10,4z" fill="#4B4D70"/></svg>''',
-"Kalabalık Origami": '''<svg viewBox="0 0 240 130" width="100%" height="130"><rect width="240" height="130" fill="#B49E7C"/><ellipse cx="120" cy="70" rx="60" ry="30" fill="#CDB892"/><g fill="#3A3633"><path d="M10,40 l20,-24 l8,20 l14,-8 l-6,30z"/><path d="M190,30 l18,-20 l6,22 l16,-6 l-10,28z"/><path d="M20,110 l16,-30 l12,18 l14,-10 l-4,30z"/><path d="M180,118 l14,-32 l14,16 l12,-6 l-2,26z"/></g><g fill="#8E3B3B"><path d="M60,20 l14,-16 l6,18 l12,-4 l-8,22z"/><path d="M150,104 l12,-26 l10,14 l12,-4 l-4,22z"/><path d="M84,120 l10,-24 l10,14 l10,-6 l-2,20z"/></g><path d="M110,64 L130,62 L132,78 L112,80Z" fill="#3E8FD1"/></svg>''',
-}
 
 
 def char_card(c):
@@ -50,8 +49,16 @@ def palette_html():
     return "".join(f'<div class="sw"><div class="chip" style="background:{h}"></div><b>{n}</b><code>{h}</code><span>{d}</span></div>' for n, h, d in PALETTE)
 
 
+W100 = 'width="100%"'
+SLICE = 'preserveAspectRatio="xMidYMid slice"'
+
+
+def scene(fn, attr):
+    return fn().replace('width="480" height="300"', attr, 1)
+
+
 def moods_html():
-    return "".join(f'<div class="card mood"><div class="mood-img">{SCENES[n]}</div><b>{n}</b><em>{t}</em><p>{d}</p></div>' for n, t, bg, d in MOODS)
+    return "".join(f'<div class="card mood"><div class="mood-img">{scene(fn, W100)}</div><b>{n}</b><em>{t}</em><p>{d}</p></div>' for n, t, fn, d in MOODS)
 
 
 def phone_mock():
@@ -61,7 +68,7 @@ def phone_mock():
     bars = "".join(f'<div class="strip"><span>{n}</span><div class="track"><div class="fill" style="width:{v}%;background:{c}"></div></div><b>{v}</b></div>' for n, v, c in stats)
     return f'''<div class="phone">
   <div class="phone-top">
-    <div class="roads"></div>
+    <div class="phone-scene">{pastel().replace('width="480" height="300"', 'preserveAspectRatio="xMidYMid slice"')}</div>
     {svg}
     <div class="bubble">Günaydın! Bu hafta karne günü.<br>Annen şimdiden heyecanlı.</div>
     <div class="who">Nehir · 12 yaşında · Ortaokul</div>
@@ -109,13 +116,14 @@ h2:before{content:"";width:22px;height:22px;background:var(--mustard);clip-path:
 .cname{font-weight:800;font-size:19px;margin-top:10px}.crole{color:#7A3B2A;font-size:14px}
 .cbias{display:inline-block;margin-top:6px;font-size:12px;background:#2E3B55;color:var(--cream);padding:2px 8px}
 .rowlabel{color:var(--cream);font-weight:700;margin:16px 0 8px;letter-spacing:2px;font-size:13px;opacity:.8}
-.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.moods{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .mood{padding:10px 12px 14px;font-size:14px}.mood b{display:block;font-size:16px;margin-top:10px}
 .mood em{color:#7A3B2A;font-size:12.5px;font-style:normal}.mood p{margin:6px 0 0;line-height:1.45}
-.mood-img{height:130px;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 88%,92% 100%,60% 94%,30% 100%,0 92%)}
+.mood-img{line-height:0}.mood-img svg{display:block;width:100%;height:auto}
 .ui-grid{display:grid;grid-template-columns:400px 1fr;gap:34px;align-items:start}
 .phone{width:390px;height:780px;border-radius:38px;background:#1a1f2b;padding:12px;box-shadow:0 20px 50px #0007;display:flex;flex-direction:column;overflow:hidden}
 .phone>div{background:var(--card)}
+.phone-scene{position:absolute;inset:0}.phone-scene svg{width:100%;height:100%}
 .phone-top{position:relative;height:300px;border-radius:28px 28px 0 0;background:var(--navy)!important;overflow:hidden}
 .roads{position:absolute;left:-20%;right:-20%;bottom:-30px;height:120px;background:var(--cream);transform:skewY(-6deg);box-shadow:0 -6px 0 #D6D2C8}
 .phone-char{position:absolute;left:28px;bottom:18px;height:230px}
@@ -171,7 +179,7 @@ DOC = f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name=
 <div class="chars">{"".join(char_card(c) for c in CHARACTERS if c["gender"]=="male")}</div>
 
 <h2>Dünya Halleri (Dinamik Arka Plan)</h2>
-<p class="lead">Ana ekranın üst kısmı bir kağıt dioramadır. Dört hal, referans görsellerden türetildi. Geçişler yumuşak: renkler yavaşça solar, kağıt yavaşça buruşur.</p>
+<p class="lead">Ana ekranın üst kısmı ve olay kartları kat kat yırtık kağıttan bir tüneldir. Her katman arkasına gölge düşürür, yırtık kenarda kağıdın beyaz özü görünür. Bazı figürler çerçeveden taşarak sahte derinlik yanılsaması yaratır. Oyunda katmanlar ayrı düğümler olacak; telefon eğildikçe ya da kart açılırken hafifçe kayarak derinlik verecek (parallax).</p>
 <div class="moods">{moods_html()}</div>
 
 <h2>Ana Ekran — Mobil (Dikey)</h2>
