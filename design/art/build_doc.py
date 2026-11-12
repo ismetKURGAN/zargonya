@@ -104,8 +104,8 @@ h2:before{content:"";width:22px;height:22px;background:var(--mustard);clip-path:
 .sw code{color:#7A5636}.sw span{color:#5a5248;line-height:1.35}
 .chars{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
 .char-card{padding:12px 10px 14px;text-align:center}
-.stage{background:linear-gradient(#3B4A68,#2E3B55 72%,#E3CFA6 72%);border-radius:2px;height:250px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
-.char{height:244px;width:auto;margin-bottom:4px}
+.stage{background:linear-gradient(#3B4A68,#2E3B55 86%,#E3CFA6 86%);border-radius:2px;height:300px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.char{height:292px;width:auto;max-width:100%;margin-bottom:4px}
 .cname{font-weight:800;font-size:19px;margin-top:10px}.crole{color:#7A3B2A;font-size:14px}
 .cbias{display:inline-block;margin-top:6px;font-size:12px;background:#2E3B55;color:var(--cream);padding:2px 8px}
 .rowlabel{color:var(--cream);font-weight:700;margin:16px 0 8px;letter-spacing:2px;font-size:13px;opacity:.8}
@@ -145,14 +145,14 @@ th{color:#7A3B2A}
 
 DOC = f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zargonya — Sanat Tasarımı</title><style>{CSS}</style></head><body><div class="wrap">
-<h1>ZARGONYA — Sanat Tasarımı v0.1</h1>
-<div class="sub">Kağıttan Bir Hayat · Kağıt kesik + origami diorama tarzı · Mobil (Android/iOS) ve Web</div>
+<h1>ZARGONYA — Sanat Tasarımı v0.2</h1>
+<div class="sub">v0.2 · Kağıttan Bir Hayat · Kağıt kesik + origami diorama tarzı · Mobil (Android/iOS) ve Web</div>
 
 <h2>Görsel İlkeler</h2>
 <p class="lead">Referans görsellerin ortak dili: gerçek kağıt dokusu, fiziksel ışık ve gölge, katmanlı derinlik ve sınırları çizen yırtık kenarlar. Konular hicivli ve sembolik: iki tarafa bölünmüş haritalar, kalabalığın ortasındaki tek mavi kağıt, altın çemberler. Zargonya'nın satirik hayat simülasyonu bu dille anlatılacak.</p>
 <div class="pillars">
  <div class="card"><b>1 · Her şey kağıt</b><p>Düz renk yok. Her yüzeyde lif dokusu, her parçada 3–5 px yumuşak gölge, köşelerde açık–koyu kırım yüzü. Butona basınca gölge küçülür, kağıt bastırılmış gibi görünür.</p></div>
- <div class="card"><b>2 · Geometrik figürler</b><p>Karakterler daire, yarım daire, çeyrek daire ve yamuk parçalardan kesilir (1. referans). Yüz minimal: iki nokta göz ve bir ağız çizgisi. İfade duruşla ve ağızla verilir.</p></div>
+ <div class="card"><b>2 · Geometrik figürler</b><p>Karakterler origami gibi katlanmış kağıttan: her parçanın ışık alan ve gölgede kalan yüzü var, kafa altıgen, burun tek bir kat çizgisi. Oranlar ince ve yetişkin; yuvarlak, şirin hatlar yok.</p></div>
  <div class="card"><b>3 · Yırtık = karar</b><p>Kartlar, seçimler ve bölümler yırtık kenarla ayrılır. Önemli kararlarda ekran ortadan yırtılıp iki seçeneğin dünyası yan yana gösterilir (2. ve 3. referans).</p></div>
  <div class="card"><b>4 · Dünya ülkeyle değişir</b><p>Arka plan diorama, Zargonya değişkenlerine göre renk değiştirir. Ekonomi iyiyken pastel ve canlı, krizde gri ve buruşuk. Oyuncu ülkenin halini sayıya bakmadan hisseder.</p></div>
  <div class="card"><b>5 · Oyuncu mavi kağıttır</b><p>Kâğıt Mavisi yalnızca oyuncuya ait vurgu rengidir: seçili seçenek, oyuncunun izi, haritadaki konumu (5. referans).</p></div>
@@ -164,7 +164,7 @@ DOC = f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name=
 <div class="palette">{palette_html()}</div>
 
 <h2>Karakterler · 5 Kadın, 5 Erkek</h2>
-<p class="lead">Oyunun başında 10 karakterden biri seçilir. Her birinin küçük bir başlangıç eğilimi ve kendine ait renk takımı var. Parçalar SVG olarak üretiliyor (<code>design/art/characters/</code>). Godot'da doğrudan kullanılabilir; ifade (mutlu/üzgün/yorgun) ve yaşa göre boy değişimi kodla verilecek.</p>
+<p class="lead">Oyunun başında 10 karakterden biri seçilir. Her birinin küçük bir başlangıç eğilimi ve kendine ait renk takımı var. Kıyafet kenarları yırtık kağıt; yırtığın altından kağıdın beyaz özü görünür. Parçalar SVG olarak üretiliyor (<code>design/art/characters/</code>). Godot'da doğrudan kullanılabilir; ifade (mutlu/üzgün/yorgun) ve yaşa göre boy değişimi kodla verilecek.</p>
 <div class="rowlabel">KADIN</div>
 <div class="chars">{"".join(char_card(c) for c in CHARACTERS if c["gender"]=="female")}</div>
 <div class="rowlabel">ERKEK</div>
