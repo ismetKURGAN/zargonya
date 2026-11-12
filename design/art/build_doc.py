@@ -22,7 +22,7 @@ MOODS = [
     ("Pastel Diorama", "Ekonomi ≥ 60", pastel,
      "Sağda kare, yırtık kenarlı kağıt katları; dibinde katlanmış kağıttan 3 boyutlu bir ev. Soldaki kağıt kuşlar evi iplerle çekip uçurmaya çalışıyor."),
     ("Gri Yırtık Harita", "Ekonomi ≤ 40 veya kriz", kriz,
-     "Renk çekilir. Harita boydan boya yırtılmış; üst parçanın kenarı kat kat aşağı iniyor. Mavi oyuncu uçurumun kenarında, kule yarığa düşüyor."),
+     "Renk çekilir. Ülke ortadan derin bir yarıkla ikiye ayrılmış; solda okul, fabrika, banka ve el ele göç eden aileler, sağda yıkık evler ve kuru ağaçlar. Yarığa düşen grafik kağıtları krizi anlatıyor."),
     ("Lacivert ve Altın", "Para / yolsuzluk olayları", altin,
      "Labirent bir kulenin önünde eğik terazi. Altın elli adam kefeyi sikke ve zincirle dolu tarafa bastırıyor; öbür kefe kırık bir kağıt kayık. Solda altın çemberler ve yarasalar, sağda kırık camdan kaçan figürler."),
     ("Kalabalık Origami", "Siyasi iklim ≤ 35", kalabalik,

@@ -279,47 +279,134 @@ def pastel():
 
 
 def kriz():
-    sc = Scene("kriz2")
-    sc.add('<rect width="%d" height="%d" fill="#1E1A19"/>' % (W, H))
-    sc.add('<ellipse cx="250" cy="170" rx="230" ry="40" fill="#4A1E1E" fill-opacity="0.9"/>')
-    sc.add('<ellipse cx="250" cy="170" rx="140" ry="18" fill="#6E2A26"/>')
-    for i in range(14):
-        x = sc.rng.uniform(40, 440)
-        y = 150 + sc.rng.uniform(0, 40)
-        k = sc.rng.uniform(0.4, 1.4)
-        sc.poly([(x, y), (x + 8 * k, y - 3 * k), (x + 6 * k, y + 5 * k)], shade("#B8B3AA", -0.3 + 0.2 * k), 0.25)
-    # Alt parça
-    bot = [(-20, 320), (-20, 196)] + [(x, 190 + 10 * math.sin(x / 37) + sc.rng.uniform(-5, 5)) for x in range(0, 500, 14)] + [(500, 320)]
-    for k in range(4, -1, -1):
-        sh = [(x, y - k * 2.5) for x, y in bot]
-        sc.add('<polygon points="%s" fill="%s"/>' % (fmt(sh), shade("#CFCAC0", -0.12 * k - 0.05)))
-    sc.add('<polygon points="%s" fill="%s" transform="translate(0,-1.2)"/>' % (fmt(bot), CORE))
-    sc.add('<polygon points="%s" fill="#CFCAC0"/>' % fmt(bot))
-    for pts in ([(30, 240), (90, 228), (150, 252), (220, 236)], [(260, 260), (330, 238), (420, 252)]):
-        sc.add('<path d="M%s" stroke="#9C978E" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>' % " L".join("%d,%d" % p for p in pts))
-    sc.house(340, 214, 26, 22, "#8C8984", "#55524D")
-    sc.house(380, 222, 20, 18, "#9C978E", "#6B6862")
-    sc.add('<g transform="rotate(14 120 220)">')
-    sc.tower(112, 176, 18, 48, "#6B6862", "#9C978E")
-    sc.add('</g>')
-    # Üst parça: kenarından aşağı doğru kat kat kağıt duvar
-    top = [(-20, -20), (500, -20), (500, 128)] + [(x, 132 + 14 * math.sin(x / 45 + 1) + sc.rng.uniform(-6, 6)) for x in range(486, -14, -12)] + [(-20, 140)]
-    for k in range(7, 0, -1):
-        sh = [(x, y + k * 4.5) for x, y in top]
-        col = shade("#B8B3AA", -0.1 * k)
-        sc.add('<polygon points="%s" fill="#000" fill-opacity="0.25" transform="translate(0,3)"/>' % fmt(sh))
-        sc.add('<polygon points="%s" fill="%s" transform="translate(0,1)"/>' % (fmt(sh), CORE))
-        sc.add('<polygon points="%s" fill="%s"/>' % (fmt(sh), col))
-    sc.add('<polygon points="%s" fill="%s" transform="translate(0,1.4)"/>' % (fmt(top), CORE))
-    sc.add('<polygon points="%s" fill="#D9D5CC"/>' % fmt(top))
-    for pts in ([(20, 40), (80, 30), (140, 60), (220, 44)], [(260, 30), (320, 70), (400, 52), (470, 70)], [(40, 100), (120, 86), (190, 108)]):
-        sc.add('<path d="M%s" stroke="#A9A49B" stroke-width="1.4" fill="none"/>' % " L".join("%d,%d" % p for p in pts))
-    sc.add('<path d="M330,20 L330,110" stroke="#A9A49B" stroke-width="1.2" stroke-dasharray="3 4"/>')
-    sc.house(60, 60, 24, 20, "#B8B3AA", "#77736E")
-    sc.house(410, 84, 22, 18, "#B8B3AA", "#77736E")
-    sc.tower(180, 54, 16, 40, "#8C8984", "#CFCAC0")
-    sc.person(246, 104, 0.95, "#3E8FD1", shadow=0.35)
-    sc.poly([(268, 128), (276, 124), (274, 134)], "#3E8FD1", 0.3)
+    sc = Scene("kriz3")
+    sc.add('<rect width="%d" height="%d" fill="#8E8E90"/>' % (W, H))
+    sc.add('<path d="M240,0 L240,120" stroke="#7E7E80" stroke-width="1"/>')
+    def cloud(cx, cy, w, col="#B4B4B6"):
+        pts = sc.blob(cx, cy, w, 9, n=36, wob=0.25, jag=0.03)
+        pts = [(x, min(y, cy + 4)) for x, y in pts]
+        sc.poly(pts, col, 0.25, 2, 3)
+    for cx, cy, w in ((70, 14, 40), (200, 26, 30), (380, 12, 46), (440, 40, 26)):
+        cloud(cx, cy, w)
+    for y0, col, amp in ((70, "#A2A2A4", 16), (92, "#B0B0B2", 12)):
+        pts = [(-20, 320)] + [(x, y0 + amp * math.sin(x / 38 + y0) + sc.rng.uniform(-2, 2)) for x in range(-20, 510, 10)] + [(500, 320)]
+        sc.add('<polygon points="%s" fill="#000" fill-opacity="0.2" transform="translate(0,-3)"/><polygon points="%s" fill="%s"/>' % (fmt(pts), fmt(pts), col))
+    def tree(x, y, s_, bare=False, col="#6E6E70"):
+        sc.add('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="%.1f"/>' % (x, y, x, y - 14 * s_, col, 1.6 * s_))
+        if bare:
+            for dx, dy in ((-6, -20), (6, -22), (-3, -26), (4, -16)):
+                sc.add('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="%.1f"/>' % (x, y - 10 * s_, x + dx * s_, y + dy * s_, col, 0.9 * s_))
+        else:
+            sc.poly(sc.blob(x, y - 20 * s_, 7 * s_, 9 * s_, n=16, wob=0.15, jag=0.05), col, 0.25)
+    for x in range(20, 200, 22):
+        tree(x, 108 + sc.rng.uniform(-4, 4), 0.9, col="#7E7E80")
+    for x in range(300, 470, 24):
+        tree(x, 104 + sc.rng.uniform(-4, 4), 0.9, bare=sc.rng.random() < 0.5, col="#7E7E80")
+    # Yarık: koyu dip ve kat kat duvarlar
+    sc.add('<polygon points="130,120 370,118 370,310 130,310" fill="#26262A"/>')
+    EL = [(210, 120), (206, 140), (220, 150), (198, 176), (186, 210), (160, 240), (148, 280), (140, 320)]
+    ER = [(282, 118), (292, 160), (300, 200), (330, 250), (360, 320)]
+    for edge, inner, base, sgn in ((EL, 236, "#7A7A7C", 1), (ER, 262, "#8A8A8C", -1)):
+        ys = [p_[1] for p_ in edge]
+        def ex(y):
+            for (x0, y0), (x1, y1) in zip(edge, edge[1:]):
+                if y0 <= y <= y1:
+                    return x0 + (x1 - x0) * (y - y0) / max(1, y1 - y0)
+            return edge[-1][0]
+        n = 7
+        for i in range(n):
+            t0, t1 = i / n, (i + 1) / n
+            pts_a, pts_b = [], []
+            for y in range(int(ys[0]), 322, 12):
+                xe = ex(y)
+                xa = xe + (inner - xe) * t0 + sc.rng.uniform(-2, 2)
+                xb = xe + (inner - xe) * t1 + sc.rng.uniform(-2, 2)
+                pts_a.append((xa, y)); pts_b.append((xb, y))
+            col = shade(base, -0.07 * i + sc.rng.uniform(-0.05, 0.05))
+            sc.add('<polygon points="%s" fill="%s"/>' % (fmt(pts_a + pts_b[::-1]), col))
+            sc.add('<polyline points="%s" stroke="#000" stroke-opacity="0.25" stroke-width="1.2" fill="none"/>' % fmt(pts_b))
+        for k in range(5):
+            y = sc.rng.uniform(150, 300)
+            xe = ex(y)
+            sc.add('<path d="M%.1f,%.1f l%.1f,%.1f l%.1f,%.1f" stroke="#2A2A2C" stroke-width="1" fill="none"/>' % (xe + sgn * 6, y, sgn * 8, 10, -sgn * 3, 12))
+    # Düşen grafik kağıtları ve parçalar
+    def chart(x, y, w, h, rot):
+        sc.add('<g transform="rotate(%d %d %d)">' % (rot, x, y))
+        sc.poly([(x - w / 2, y - h / 2), (x + w / 2, y - h / 2), (x + w / 2, y + h / 2), (x - w / 2, y + h / 2)], "#E8E8E6", 0.35, 3, 4)
+        for k in range(4):
+            bh = (4 - k) * h * 0.14
+            sc.add('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#6E6E70"/>' % (x - w / 2 + 4 + k * w * 0.18, y + h / 2 - 4 - bh, w * 0.1, bh))
+        sc.add('<path d="M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f L%.1f,%.1f" stroke="#3A3A3C" stroke-width="1.2" fill="none"/>' % (x - w / 2 + 4, y - h / 4, x - w / 8, y - h / 8, x + w / 8, y - h / 3, x + w / 2 - 4, y + h / 4))
+        sc.add('</g>')
+    chart(228, 150, 30, 22, 18)
+    chart(262, 196, 34, 24, -12)
+    chart(236, 240, 30, 22, 26)
+    chart(274, 266, 26, 20, -30)
+    for x, y, sz, r in ((250, 138, 7, 20), (218, 212, 6, -15), (284, 232, 8, 40), (256, 286, 7, 10)):
+        sc.add('<g transform="rotate(%d %d %d)">' % (r, x, y))
+        sc.poly([(x - sz, y - sz), (x + sz, y - sz), (x + sz, y + sz), (x - sz, y + sz)], "#C8C8C6", 0.3)
+        sc.poly([(x - sz, y - sz), (x + sz, y - sz), (x + sz * 0.6, y - sz * 1.4), (x - sz * 1.4, y - sz * 1.4)], "#E0E0DE", 0)
+        sc.add('</g>')
+    sc.add('<g transform="rotate(-18 292 160)"><rect x="282" y="150" width="20" height="20" fill="none" stroke="#D8D8D6" stroke-width="1.6"/><path d="M282,150 L302,170 M302,150 L282,170" stroke="#D8D8D6" stroke-width="1.2"/></g>')
+    # Sol plato
+    left = [(-20, 128), (210, 120)] + [(206 + sc.rng.uniform(-3, 3), 140), (220, 150), (198, 176), (186, 210), (160, 240), (148, 280), (140, 320)] + [(-20, 320)]
+    sc.add('<polygon points="%s" fill="#000" fill-opacity="0.35" transform="translate(4,4)"/>' % fmt(left))
+    sc.add('<polygon points="%s" fill="#F4F4F2" transform="translate(1,1.5)"/>' % fmt(left))
+    sc.add('<polygon points="%s" fill="#E2E2E0"/>' % fmt(left))
+    sc.add('<path d="M206,140 L220,150 L198,176 L186,210 L160,240 L148,280" stroke="#9C9C9E" stroke-width="1" fill="none"/>')
+    # Sağ plato (iki basamak)
+    right = [(282, 118), (500, 116), (500, 320), (360, 320), (330, 250), (300, 200), (292, 160)]
+    sc.add('<polygon points="%s" fill="#000" fill-opacity="0.35" transform="translate(-4,4)"/>' % fmt(right))
+    sc.add('<polygon points="%s" fill="#F0F0EE" transform="translate(-1,1.5)"/>' % fmt(right))
+    sc.add('<polygon points="%s" fill="#C8C8C6"/>' % fmt(right))
+    ledge = [(330, 220), (500, 210), (500, 320), (372, 320), (350, 270)]
+    sc.add('<polygon points="%s" fill="#000" fill-opacity="0.3" transform="translate(-3,-4)"/><polygon points="%s" fill="#BCBCBA"/>' % (fmt(ledge), fmt(ledge)))
+    # Binalar
+    def building(x, y, w, h, label=None, col="#ECECEA", tower=False, chim=0):
+        sc.poly([(x, y), (x + w * 0.8, y), (x + w * 0.8, y + h), (x, y + h)], col, 0.35, 3, 4)
+        sc.poly([(x + w * 0.8, y), (x + w, y - 4), (x + w, y + h - 3), (x + w * 0.8, y + h)], shade(col, -0.2), 0)
+        for k in range(chim):
+            cx_ = x + 6 + k * 10
+            sc.poly([(cx_, y - 20), (cx_ + 6, y - 20), (cx_ + 6, y), (cx_, y)], col, 0.25)
+        for k in range(int(w * 0.8 // 9)):
+            sc.add('<rect x="%.1f" y="%.1f" width="4" height="5" fill="%s"/>' % (x + 4 + k * 9, y + h * 0.45, shade(col, -0.45)))
+        if label:
+            sc.add('<text x="%.1f" y="%.1f" font-family="sans-serif" font-size="7" font-weight="bold" fill="#4A4A4C" text-anchor="middle">%s</text>' % (x + w * 0.4, y + h * 0.32, label))
+        if tower:
+            sc.poly([(x + w * 0.3, y - 14), (x + w * 0.5, y - 14), (x + w * 0.5, y), (x + w * 0.3, y)], col, 0.25)
+            sc.poly([(x + w * 0.27, y - 14), (x + w * 0.4, y - 22), (x + w * 0.53, y - 14)], shade(col, -0.15), 0)
+    building(36, 104, 64, 30, "OKUL", tower=True)
+    building(126, 92, 44, 30, None, chim=2)
+    building(168, 96, 30, 26, "BANKA")
+    building(330, 94, 44, 30, None, col="#D8D8D6", chim=2)
+    building(380, 96, 30, 26, "BANKA", col="#D8D8D6")
+    building(424, 66, 26, 54, None, col="#D0D0CE")
+    sc.add('<path d="M452,66 L452,122 M458,66 L458,122 M452,76 L458,76 M452,90 L458,90 M452,104 L458,104" stroke="#9C9C9E" stroke-width="0.8"/>')
+    sc.add('<path d="M104,108 L104,134 M118,108 L118,134 M104,118 L118,118 M104,128 L118,128" stroke="#9C9C9E" stroke-width="0.8"/>')
+    # Yıkık evler ve kuru ağaçlar (sağ)
+    sc.house(312, 150, 20, 16, "#D8D8D6", "#8E8E90")
+    sc.house(346, 154, 24, 18, "#D0D0CE", "#7E7E80")
+    sc.house(404, 158, 32, 24, "#C8C8C6", "#6E6E70")
+    sc.add('<path d="M412,148 l6,6 l-3,4 l7,5" stroke="#3A3A3C" stroke-width="1.2" fill="none"/>')
+    sc.house(410, 244, 34, 26, "#B8B8B6", "#5E5E60")
+    sc.add('<path d="M420,232 l6,8 l-4,3 l8,6" stroke="#2A2A2C" stroke-width="1.3" fill="none"/>')
+    for x, y in ((392, 186), (456, 190), (460, 270), (392, 276)):
+        tree(x, y, 1.5, bare=True, col="#4A4A4C")
+    # İnsanlar: el ele göç kuyruğu (sol) ve dağınık figürler (sağ)
+    DARK = "#5A5A5C"
+    path_pts = [(196, 136), (180, 140), (166, 144), (152, 146), (138, 148), (124, 150), (110, 152), (96, 154), (82, 158), (68, 162), (56, 168), (44, 176)]
+    for i, (x, y) in enumerate(path_pts):
+        k = 0.55 if i % 3 == 1 else 0.75
+        sc.person(x, y - 34 * k, k, DARK, skin=DARK, shadow=0.25)
+        if i + 1 < len(path_pts):
+            nx, ny = path_pts[i + 1]
+            sc.add('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="1.4"/>' % (x - 5 * k, y - 20 * k, nx + 5 * 0.7, ny - 20 * 0.7, DARK))
+    for x, y, k, bag in ((30, 214, 0.9, True), (58, 222, 0.6, False), (88, 236, 1.0, False), (112, 230, 0.95, True), (20, 270, 1.05, False), (46, 280, 0.65, False), (72, 278, 1.0, True), (130, 196, 0.9, False)):
+        sc.person(x, y - 34 * k, k, DARK, skin=DARK, shadow=0.25)
+        if bag:
+            sc.poly([(x + 6 * k, y - 14 * k), (x + 14 * k, y - 14 * k), (x + 14 * k, y - 6 * k), (x + 6 * k, y - 6 * k)], "#3A3A3C", 0.2)
+    for x, y, k in ((326, 130, 0.7), (338, 132, 0.7), (380, 196, 0.85), (396, 200, 0.8), (448, 206, 0.85)):
+        sc.person(x, y - 34 * k, k, DARK, skin=DARK, shadow=0.25)
     return sc.svg("Gri Yırtık Harita")
 
 
