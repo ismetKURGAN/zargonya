@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 130 250" width="260" height="500">
+  <title>Kaan</title>
+  <rect x="78" y="205" width="20" height="62" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <rect x="78" y="205" width="20" height="62" fill="#2E3B55" stroke="#687184" stroke-width="1.2"/>
+  <rect x="102" y="205" width="20" height="62" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <rect x="102" y="205" width="20" height="62" fill="#28334A" stroke="#646C7C" stroke-width="1.2"/>
+  <path d="M74,278 L74,270 A10,10 0 0 1 84,260 L98,260 L98,278 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M74,278 L74,270 A10,10 0 0 1 84,260 L98,260 L98,278 Z" fill="#2B2622" stroke="#66625F" stroke-width="1.2"/>
+  <path d="M102,278 L102,260 L116,260 A10,10 0 0 1 126,270 L126,278 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M102,278 L102,260 L116,260 A10,10 0 0 1 126,270 L126,278 Z" fill="#2B2622" stroke="#66625F" stroke-width="1.2"/>
+  <path d="M70,136 A44,44 0 0 0 52,200 L66,200 A30,30 0 0 1 76,150 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M70,136 A44,44 0 0 0 52,200 L66,200 A30,30 0 0 1 76,150 Z" fill="#A55C42" stroke="#BE8976" stroke-width="1.2"/>
+  <path d="M130,136 A44,44 0 0 1 148,200 L134,200 A30,30 0 0 0 124,150 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M130,136 A44,44 0 0 1 148,200 L134,200 A30,30 0 0 0 124,150 Z" fill="#A55C42" stroke="#BE8976" stroke-width="1.2"/>
+  <circle cx="59" cy="204" r="8" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <circle cx="59" cy="204" r="8" fill="#E9C3A0" stroke="#EFD3BA" stroke-width="1.2"/>
+  <circle cx="141" cy="204" r="8" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <circle cx="141" cy="204" r="8" fill="#E9C3A0" stroke="#EFD3BA" stroke-width="1.2"/>
+  <rect x="92" y="120" width="16" height="16" fill="#CDAB8C" stroke="#DBC2AC" stroke-width="1.2"/>
+  <polygon points="70,134 130,134 136,214 64,214" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <polygon points="70,134 130,134 136,214 64,214" fill="#B8674A" stroke="#CB917C" stroke-width="1.2"/>
+  <polygon points="92,134 108,134 100,176" fill="#2B2622" stroke="#66625F" stroke-width="1.2"/>
+  <polygon points="100,176 130,134 136,214 100,214" fill="#C78871"/>
+  <circle cx="100" cy="96" r="30" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <circle cx="100" cy="96" r="30" fill="#E9C3A0" stroke="#EFD3BA" stroke-width="1.2"/>
+  <polygon points="70,92 74,66 86,78 94,56 104,74 116,58 120,78 132,70 130,94" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <polygon points="70,92 74,66 86,78 94,56 104,74 116,58 120,78 132,70 130,94" fill="#C9A24A" stroke="#D8BC7C" stroke-width="1.2"/>
+  <circle cx="89" cy="99" r="2.8" fill="#2B2622"/><circle cx="111" cy="99" r="2.8" fill="#2B2622"/>
+  <path d="M91,111 Q100,118 109,111" stroke="#2B2622" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="82" cy="108" r="4.5" fill="#D9705A" fill-opacity="0.35"/><circle cx="118" cy="108" r="4.5" fill="#D9705A" fill-opacity="0.35"/>
+</svg>

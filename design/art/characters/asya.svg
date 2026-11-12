@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 40 130 250" width="260" height="500">
+  <title>Asya</title>
+  <rect x="78" y="205" width="20" height="62" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <rect x="78" y="205" width="20" height="62" fill="#7A5636" stroke="#9F856E" stroke-width="1.2"/>
+  <rect x="102" y="205" width="20" height="62" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <rect x="102" y="205" width="20" height="62" fill="#6B4B2F" stroke="#947D69" stroke-width="1.2"/>
+  <path d="M74,278 L74,270 A10,10 0 0 1 84,260 L98,260 L98,278 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M74,278 L74,270 A10,10 0 0 1 84,260 L98,260 L98,278 Z" fill="#2B2622" stroke="#66625F" stroke-width="1.2"/>
+  <path d="M102,278 L102,260 L116,260 A10,10 0 0 1 126,270 L126,278 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M102,278 L102,260 L116,260 A10,10 0 0 1 126,270 L126,278 Z" fill="#2B2622" stroke="#66625F" stroke-width="1.2"/>
+  <path d="M70,136 A44,44 0 0 0 52,200 L66,200 A30,30 0 0 1 76,150 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M70,136 A44,44 0 0 0 52,200 L66,200 A30,30 0 0 1 76,150 Z" fill="#BD9034" stroke="#CFAF6C" stroke-width="1.2"/>
+  <path d="M130,136 A44,44 0 0 1 148,200 L134,200 A30,30 0 0 0 124,150 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M130,136 A44,44 0 0 1 148,200 L134,200 A30,30 0 0 0 124,150 Z" fill="#BD9034" stroke="#CFAF6C" stroke-width="1.2"/>
+  <circle cx="59" cy="204" r="8" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <circle cx="59" cy="204" r="8" fill="#7E523A" stroke="#A28271" stroke-width="1.2"/>
+  <circle cx="141" cy="204" r="8" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <circle cx="141" cy="204" r="8" fill="#7E523A" stroke="#A28271" stroke-width="1.2"/>
+  <rect x="92" y="120" width="16" height="16" fill="#6E4833" stroke="#967B6C" stroke-width="1.2"/>
+  <polygon points="70,134 130,134 136,214 64,214" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <polygon points="70,134 130,134 136,214 64,214" fill="#D2A03A" stroke="#DEBA71" stroke-width="1.2"/>
+  <polygon points="92,134 108,134 100,176" fill="#2E3B55" stroke="#687184" stroke-width="1.2"/>
+  <polygon points="100,176 130,134 136,214 100,214" fill="#DBB465"/>
+  <circle cx="100" cy="96" r="30" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <circle cx="100" cy="96" r="30" fill="#7E523A" stroke="#A28271" stroke-width="1.2"/>
+  <path d="M69,94 A31,31 0 0 1 131,94 L118,84 L100,94 L84,82 Z" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <path d="M69,94 A31,31 0 0 1 131,94 L118,84 L100,94 L84,82 Z" fill="#1E1612" stroke="#5D5754" stroke-width="1.2"/>
+  <circle cx="100" cy="58" r="13" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <circle cx="100" cy="58" r="13" fill="#1E1612" stroke="#5D5754" stroke-width="1.2"/>
+  <circle cx="89" cy="99" r="2.8" fill="#2B2622"/><circle cx="111" cy="99" r="2.8" fill="#2B2622"/>
+  <path d="M91,111 Q100,118 109,111" stroke="#2B2622" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  <circle cx="82" cy="108" r="4.5" fill="#D9705A" fill-opacity="0.35"/><circle cx="118" cy="108" r="4.5" fill="#D9705A" fill-opacity="0.35"/>
+  <rect x="136" y="170" width="22" height="26" rx="3" fill="#000" fill-opacity="0.22" transform="translate(3,4)"/>
+  <rect x="136" y="170" width="22" height="26" rx="3" fill="#8E3B3B" stroke="#AD7171" stroke-width="1.2"/>
+  <path d="M126,138 L146,170" stroke="#632929" stroke-width="3"/>
+</svg>
