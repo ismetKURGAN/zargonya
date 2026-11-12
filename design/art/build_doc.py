@@ -20,17 +20,17 @@ PALETTE = [
 from gen_scenes import pastel, kriz, altin, kalabalik, sinav, goc
 MOODS = [
     ("Pastel Diorama", "Ekonomi ≥ 60", pastel,
-     "Tünelin dibinde açık gökyüzü, vinçler, evler. Turnalar katmanların arasından çerçevenin dışına uçuyor."),
+     "Sağda kare, yırtık kenarlı kağıt katları; dibinde katlanmış kağıttan 3 boyutlu bir ev. Soldaki kağıt kuşlar evi iplerle çekip uçurmaya çalışıyor."),
     ("Gri Yırtık Harita", "Ekonomi ≤ 40 veya kriz", kriz,
-     "Renk çekilir. Ortadaki harita ikiye yırtılmış, mavi oyuncu yarığın kenarında duruyor."),
+     "Renk çekilir. Harita boydan boya yırtılmış; üst parçanın kenarı kat kat aşağı iniyor. Mavi oyuncu uçurumun kenarında, kule yarığa düşüyor."),
     ("Lacivert ve Altın", "Para / yolsuzluk olayları", altin,
-     "Lacivert katmanların kenarı altın varaklı. Dipte ışıklı bir kapı ve sikke yığınları; sikkeler dışarı taşıyor."),
+     "İç içe geçmiş kemerler, kenarları altın varaklı. Kasa koridorunun dibinde ışıklı bir kapı ve bir siluet var; sikkeler basamaklardan izleyiciye doğru yuvarlanıyor."),
     ("Kalabalık Origami", "Siyasi iklim ≤ 35", kalabalik,
-     "Bordo ve kömür katmanlar daralıyor. Dipte koyu figürler mavi oyuncuyu çevreliyor."),
+     "Oval tünel bilinçli olarak sadece burada var: bordo ve kömür katmanlar daralıyor, dipte koyu figürler mavi oyuncuyu çevreliyor."),
     ("Sınav Günü", "Olay kartı örneği", sinav,
-     "Olaylar da aynı tünelle açılır. Dipte sınav kağıdı ve saat; uçuşan notlar çerçeveden taşar."),
+     "Yelpaze gibi açılmış, üstü yırtık defter sayfaları, katlanmış prizma kalem ve katmanlı saat."),
     ("Yurt Dışı Teklifi", "Olay kartı örneği", goc,
-     "Dipte parlak bir ufuk. Kağıt uçak tünelden çıkıp öne doğru büyüyor."),
+     "Kağıt ortadan dikey yırtılmış, kenarlar kat kat açılıyor. Ufukta güneş; kağıt uçak yarıktan çıkıp öne doğru büyüyor."),
 ]
 
 
@@ -153,8 +153,8 @@ th{color:#7A3B2A}
 
 DOC = f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zargonya — Sanat Tasarımı</title><style>{CSS}</style></head><body><div class="wrap">
-<h1>ZARGONYA — Sanat Tasarımı v0.2</h1>
-<div class="sub">v0.2 · Kağıttan Bir Hayat · Kağıt kesik + origami diorama tarzı · Mobil (Android/iOS) ve Web</div>
+<h1>ZARGONYA — Sanat Tasarımı v0.4</h1>
+<div class="sub">v0.4 · Kağıttan Bir Hayat · Kağıt kesik + origami diorama tarzı · Mobil (Android/iOS) ve Web</div>
 
 <h2>Görsel İlkeler</h2>
 <p class="lead">Referans görsellerin ortak dili: gerçek kağıt dokusu, fiziksel ışık ve gölge, katmanlı derinlik ve sınırları çizen yırtık kenarlar. Konular hicivli ve sembolik: iki tarafa bölünmüş haritalar, kalabalığın ortasındaki tek mavi kağıt, altın çemberler. Zargonya'nın satirik hayat simülasyonu bu dille anlatılacak.</p>
@@ -179,7 +179,7 @@ DOC = f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name=
 <div class="chars">{"".join(char_card(c) for c in CHARACTERS if c["gender"]=="male")}</div>
 
 <h2>Dünya Halleri (Dinamik Arka Plan)</h2>
-<p class="lead">Ana ekranın üst kısmı ve olay kartları kat kat yırtık kağıttan bir tüneldir. Her katman arkasına gölge düşürür, yırtık kenarda kağıdın beyaz özü görünür. Bazı figürler çerçeveden taşarak sahte derinlik yanılsaması yaratır. Oyunda katmanlar ayrı düğümler olacak; telefon eğildikçe ya da kart açılırken hafifçe kayarak derinlik verecek (parallax).</p>
+<p class="lead">Her dünya hali ve olay farklı bir kompozisyonla kurulur: kare katlar, yırtık harita, kemer koridor, oval tünel, sayfa yelpazesi, dikey yarık. Her katman arkasına gölge düşürür, yırtık kenarda kağıdın beyaz özü görünür. Bazı figürler çerçeveden taşarak sahte derinlik yanılsaması yaratır. Oyunda katmanlar ayrı düğümler olacak; telefon eğildikçe ya da kart açılırken hafifçe kayarak derinlik verecek (parallax).</p>
 <div class="moods">{moods_html()}</div>
 
 <h2>Ana Ekran — Mobil (Dikey)</h2>
