@@ -26,7 +26,7 @@ MOODS = [
     ("Lacivert ve Altın", "Para / yolsuzluk olayları", altin,
      "Labirent bir kulenin önünde eğik terazi. Altın elli adam kefeyi sikke ve zincirle dolu tarafa bastırıyor; öbür kefe kırık bir kağıt kayık. Solda altın çemberler ve yarasalar, sağda kırık camdan kaçan figürler."),
     ("Kalabalık Origami", "Siyasi iklim ≤ 35", kalabalik,
-     "Oval tünel bilinçli olarak sadece burada var: bordo ve kömür katmanlar daralıyor, dipte koyu figürler mavi oyuncuyu çevreliyor."),
+     "Yarılmış kayalığın üstünde labirent kuleli meclis; iki yanında bayraklı kalabalıklar. Kırmızı el kalabalığı iplerle yönetiyor. Solda dallarda domuzlar, altta kırmızı kağıt dalgalar, sağda kırık kırmızı cam."),
     ("Sınav Günü", "Olay kartı örneği", sinav,
      "Yelpaze gibi açılmış, üstü yırtık defter sayfaları, katlanmış prizma kalem ve katmanlı saat."),
     ("Yurt Dışı Teklifi", "Olay kartı örneği", goc,

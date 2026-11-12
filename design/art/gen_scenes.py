@@ -467,21 +467,137 @@ def altin():
 
 
 def kalabalik():
-    sc = Scene("kalabalik")
-    sc.add('<rect width="%d" height="%d" fill="#CDB892"/>' % (W, H))
-    sc.circle(240, 168, 54, "#E3D2AE", 0)
-    ring = []
-    for i in range(12):
-        a = 2 * math.pi * i / 12
-        ring.append((240 + 92 * math.cos(a), 166 + 40 * math.sin(a), a))
-    for x, y, a in sorted(ring, key=lambda t: t[1]):
-        col = "#8E3B3B" if int(x) % 3 == 0 else "#3A3633"
-        sc.person(x, y - 30, 1.0, col, skin=shade(col, 0.2))
-    sc.person(240, 132, 1.1, "#3E8FD1")
-    tunnel(sc, ["#B49E7C", "#8E3B3B", "#6E2E2E", "#3A3633", "#262220"], drift=(0, 6))
-    for x, y, s in ((60, 250, 1.8), (420, 60, 1.6), (40, 70, 1.3)):
-        sc.poly([(x, y), (x + 20 * s, y - 24 * s), (x + 26 * s, y + 2 * s)], "#2B2622", 0.35, 4, 6)
-        sc.poly([(x + 20 * s, y - 24 * s), (x + 34 * s, y - 8 * s), (x + 26 * s, y + 2 * s)], "#8E3B3B", 0)
+    sc = Scene("kalabalik3")
+    BG, BUR, RED, CRIM, CH, GR, LG = "#2E1418", "#5A1C22", "#8E2A30", "#B8323A", "#2A2628", "#4A4548", "#A39EA0"
+    sc.add('<rect width="%d" height="%d" fill="%s"/>' % (W, H, BG))
+    sc.add('<rect x="0" y="0" width="160" height="300" fill="#4A161C"/>')
+    # Arkadaki iç içe daireler (katmanlı zemin)
+    for r, col in ((170, "#3A161B"), (140, "#46181E"), (112, "#2E1A1E"), (86, "#3A1C22"), (62, "#24181B")):
+        sc.add('<circle cx="250" cy="130" r="%d" fill="#000" fill-opacity="0.35" transform="translate(3,5)"/><circle cx="250" cy="130" r="%d" fill="%s"/>' % (r, r, col))
+    # Dallar ve domuzlar (sol)
+    for y0 in (30, 96, 170, 250):
+        sc.add('<path d="M-10,%d Q50,%d 120,%d Q150,%d 175,%d" stroke="#000" stroke-opacity="0.3" stroke-width="5" fill="none" transform="translate(2,3)"/>' % (y0, y0 - 14, y0 + 8, y0 + 14, y0 - 4))
+        sc.add('<path d="M-10,%d Q50,%d 120,%d Q150,%d 175,%d" stroke="%s" stroke-width="4" fill="none"/>' % (y0, y0 - 14, y0 + 8, y0 + 14, y0 - 4, GR))
+        for k in range(3):
+            lx = 20 + k * 45 + sc.rng.uniform(-8, 8)
+            sc.poly([(lx, y0 - 6), (lx + 8, y0 - 14), (lx + 10, y0 - 6)], "#3A3436", 0.2)
+    def pig(x, y, s_, col, flip=False):
+        f = -1 if flip else 1
+        P = lambda pts: [(x + f * px * s_, y + py * s_) for px, py in pts]
+        sc.poly(P([(-16, -10), (8, -12), (16, -4), (14, 6), (-14, 6), (-20, -2)]), col, 0.35, 3, 4)
+        sc.poly(P([(-16, -10), (8, -12), (6, -2), (-18, 0)]), shade(col, 0.12), 0)
+        sc.poly(P([(8, -12), (22, -10), (26, -2), (16, 2), (12, -4)]), shade(col, -0.05), 0)
+        sc.poly(P([(24, -6), (28, -6), (28, -1), (24, -1)]), shade(col, -0.25), 0)
+        sc.poly(P([(12, -12), (14, -18), (17, -11)]), shade(col, -0.2), 0)
+        for lx in (-12, -4, 6, 12):
+            sc.poly(P([(lx, 4), (lx + 3, 4), (lx + 3, 12), (lx, 12)]), shade(col, -0.25), 0)
+        sc.add('<circle cx="%.1f" cy="%.1f" r="1" fill="#1A1012"/>' % (x + f * 18 * s_, y - 7 * s_))
+    for x, y, s_, col, fl in ((50, 22, 1.0, "#7E5A5C", False), (120, 86, 1.1, "#9A5A5A", False), (40, 92, 0.9, "#6E5052", False), (36, 160, 1.15, "#9A5A5A", False), (120, 164, 0.85, "#6E5052", True), (70, 240, 1.2, "#8E5254", False), (140, 246, 0.9, "#9A5A5A", True)):
+        pig(x, y, s_, col, fl)
+    for x, y in ((92, 42), (24, 120), (100, 126), (150, 196), (60, 200)):
+        sc.add('<path d="M%d,%d q4,7 0,9 q-4,-2 0,-9z" fill="#000" fill-opacity="0.3" transform="translate(1.5,2)"/><path d="M%d,%d q4,7 0,9 q-4,-2 0,-9z" fill="%s"/>' % (x, y, x, y, CRIM))
+    # Bulutlar: solda kırmızı, sağda gri katmanlı
+    def cloud_stack(cx, cy, cols, w):
+        for i, col in enumerate(cols):
+            pts = sc.blob(cx + i * 4, cy + i * 5, w - i * 8, 14 - i * 1.5, n=40, wob=0.22, jag=0.03)
+            pts = [(x, min(y, cy + i * 5 + 6)) for x, y in pts]
+            sc.poly(pts, col, 0.3, 3, 4)
+    cloud_stack(176, 40, ["#6E2228", RED, "#A23038"], 62)
+    cloud_stack(138, 108, ["#5A1C22", "#7E262C"], 44)
+    cloud_stack(368, 36, ["#2A2628", "#3A3638", "#4E4A4C"], 58)
+    cloud_stack(330, 86, ["#2A2628", "#3E3A3C"], 40)
+    # Spiral şeritler ve düğüm (sol orta)
+    for k, col in enumerate((BUR, RED, CRIM, "#6E2228")):
+        sc.add('<path d="M%d,280 C%d,220 %d,140 %d,110 S%d,70 %d,96" stroke="#000" stroke-opacity="0.3" stroke-width="7" fill="none" transform="translate(3,4)"/>' % (150 + k * 6, 100 + k * 8, 112 + k * 6, 150 + k * 4, 176, 168 - k * 3))
+        sc.add('<path d="M%d,280 C%d,220 %d,140 %d,110 S%d,70 %d,96" stroke="%s" stroke-width="6" fill="none" stroke-linecap="round"/>' % (150 + k * 6, 100 + k * 8, 112 + k * 6, 150 + k * 4, 176, 168 - k * 3, col))
+    for k in range(12):
+        cx_, cy_ = 176 + sc.rng.uniform(-12, 12), 150 + sc.rng.uniform(-12, 12)
+        sc.add('<path d="M%.1f,%.1f q%.1f,%.1f %.1f,%.1f t%.1f,%.1f" stroke="%s" stroke-width="3" fill="none" stroke-linecap="round"/>' % (cx_ - 14, cy_, sc.rng.uniform(-16, 16), sc.rng.uniform(-16, 16), 20, sc.rng.uniform(-6, 6), 12, sc.rng.uniform(-8, 8), sc.rng.choice((RED, CRIM, BUR))))
+    # Labirent kule + meclis binası
+    tower = [(226, 152), (226, 110), (232, 110), (232, 80), (238, 80), (238, 58), (252, 58), (252, 80), (258, 80), (258, 110), (264, 110), (264, 152)]
+    sc.add('<polygon points="%s" fill="#000" fill-opacity="0.4" transform="translate(4,5)"/><polygon points="%s" fill="#5A5558"/>' % (fmt(tower), fmt(tower)))
+    for x0, y0, x1, y1 in ((229, 114, 261, 150), (235, 84, 255, 108), (241, 62, 249, 78)):
+        for k in range(3):
+            ins = 2 + k * 4
+            if x1 - x0 - 2 * ins < 4 or y1 - y0 - 2 * ins < 4:
+                break
+            col = CRIM if k == 1 else "#2E2A2C"
+            sc.add('<path d="M%.1f,%.1f L%.1f,%.1f L%.1f,%.1f L%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="1.8" fill="none"/>' % (x0 + ins + 5, y0 + ins, x0 + ins, y0 + ins, x0 + ins, y1 - ins, x1 - ins, y1 - ins, x1 - ins, y0 + ins + 4, col))
+    sc.add('<path d="M245,58 L245,40" stroke="#2A2628" stroke-width="1.4"/>')
+    sc.poly([(245, 40), (256, 43), (245, 47)], CRIM, 0.3)
+    sc.poly([(206, 158), (284, 158), (284, 192), (206, 192)], "#6E6A6C", 0.4, 4, 5)
+    for wx in (209, 218, 263, 272):
+        for wy in (164, 176):
+            sc.add('<rect x="%d" y="%d" width="6" height="8" fill="%s"/>' % (wx, wy, RED))
+    sc.poly([(226, 158), (264, 158), (264, 192), (226, 192)], "#7E7A7C", 0.25)
+    for cxl in range(229, 264, 7):
+        sc.poly([(cxl, 160), (cxl + 3.5, 160), (cxl + 3.5, 188), (cxl, 188)], "#A39EA0", 0.2, 1, 1)
+    sc.poly([(220, 158), (245, 140), (270, 158)], "#8E8A8C", 0.35)
+    sc.poly([(232, 154), (245, 146), (258, 154)], CRIM, 0)
+    for i in range(3):
+        sc.poly([(220 - i * 4, 192 + i * 3), (270 + i * 4, 192 + i * 3), (270 + i * 4, 195 + i * 3), (220 - i * 4, 195 + i * 3)], ("#5A5558", CRIM, "#4A4548")[i], 0.25)
+    # Yarılmış kayalık
+    rock_l = [(110, 214), (170, 204), (238, 202), (242, 230), (226, 262), (200, 300), (120, 300)]
+    rock_r = [(250, 202), (320, 206), (372, 214), (380, 300), (280, 300), (262, 260), (254, 232)]
+    rock_c = [(212, 202), (278, 202), (262, 240), (246, 276), (230, 240)]
+    sc.poly(rock_c, "#3A3638", 0.4)
+    for rk in (rock_l, rock_r):
+        sc.poly(rk, "#5A5558", 0.4, 0, 6)
+        cx_ = sum(p_[0] for p_ in rk) / len(rk)
+        cy_ = sum(p_[1] for p_ in rk) / len(rk)
+        for i in range(len(rk)):
+            a_, b_ = rk[i], rk[(i + 1) % len(rk)]
+            sc.poly([a_, b_, (cx_ + sc.rng.uniform(-10, 10), cy_ + sc.rng.uniform(-10, 10))], shade("#5A5558", sc.rng.uniform(-0.35, 0.25)), 0)
+    sc.poly([(212, 202), (278, 202), (272, 208), (218, 208)], "#7E7A7C", 0)
+    # Kalabalıklar
+    def crowd(xs, y, flag_col, dir_):
+        for i, x in enumerate(xs):
+            yy = y + (i % 2) * 4
+            sh = 0.78 + (i % 3) * 0.06
+            sc.person(x, yy - 34 * sh, sh, shade(LG, -0.06 * (i % 3)), skin=shade(LG, 0.08), shadow=0.35)
+            ax = x + dir_ * 6 * sh
+            sc.add('<path d="M%.1f,%.1f l%.1f,%.1f" stroke="%s" stroke-width="2.4" stroke-linecap="round"/>' % (x + 4 * dir_, yy - 26 * sh, dir_ * 6, -14, shade(LG, -0.1)))
+            if i % 3 == 0:
+                sc.add('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="#2A2628" stroke-width="1.2"/>' % (ax + dir_ * 4, yy - 40 * sh, ax + dir_ * 4, yy - 58 * sh))
+                sc.poly([(ax + dir_ * 4, yy - 58 * sh), (ax + dir_ * 24, yy - 56 * sh), (ax + dir_ * 24, yy - 46 * sh), (ax + dir_ * 4, yy - 48 * sh)], flag_col, 0.3)
+            if i % 4 == 1:
+                sc.poly([(ax, yy - 38 * sh), (ax + dir_ * 8, yy - 42 * sh), (ax + dir_ * 8, yy - 34 * sh)], CRIM, 0.2)
+    crowd([124, 136, 148, 160, 172, 184, 196, 208], 214, CRIM, 1)
+    crowd([280, 292, 304, 316, 328, 340, 352, 364], 216, "#5A5558", -1)
+    # Kırmızı el ve ipler
+    hand_pts = [(372, 70), (392, 54), (430, 40), (470, 34), (480, 62), (450, 70), (420, 82)]
+    sc.poly(hand_pts, "#2A2628", 0.4, 4, 6)
+    fingers = [((380, 66), (340, 82)), ((390, 72), (352, 102)), ((402, 76), (372, 112)), ((414, 80), (394, 116))]
+    for (x0, y0), (x1, y1) in fingers:
+        sc.poly([(x0, y0 - 5), (x0 + 3, y0 + 5), (x1 + 2, y1 + 2), (x1 - 2, y1 - 2)], RED, 0.35)
+        mx, my = (x0 + x1) / 2, (y0 + y1) / 2
+        sc.poly([(mx, my - 4), (mx + 3, my + 3), (x1 + 2, y1 + 2), (x1 - 2, y1 - 2)], CRIM, 0)
+        sc.add('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="%s" stroke-width="0.9"/>' % (x1, y1, x1 - 30 + sc.rng.uniform(-8, 8), 180, CRIM))
+    sc.poly([(420, 46), (452, 40), (448, 54), (424, 58)], RED, 0)
+    sc.add('<path d="M430,50 q8,-6 14,0" stroke="%s" stroke-width="1.4" fill="none"/>' % CRIM)
+    # Alt: kırmızı kağıt dalgalar
+    for i, col in enumerate(("#3A1A1E", BUR, RED, "#2A2628", CRIM)):
+        y0 = 248 + i * 10
+        pts = [(-20, 320)]
+        for k in range(0, 52):
+            x = -20 + k * 10
+            pts.append((x, y0 + 9 * math.sin(k * 0.55 + i * 1.3) + sc.rng.uniform(-1, 1)))
+        pts.append((500, 320))
+        sc.add('<polygon points="%s" fill="#000" fill-opacity="0.3" transform="translate(0,-4)"/>' % fmt(pts))
+        sc.add('<polygon points="%s" fill="%s" transform="translate(0,-1.5)"/>' % (fmt(pts), shade(col, 0.25)))
+        sc.add('<polygon points="%s" fill="%s"/>' % (fmt(pts), col))
+        for k in range(3):
+            cx_ = 60 + k * 160 + i * 30
+            cy_ = y0 + 2
+            sc.add('<path d="M%d,%d a8,8 0 1,1 8,8 a4,4 0 1,1 -4,-4" stroke="%s" stroke-width="2.2" fill="none"/>' % (cx_, cy_, shade(col, 0.3)))
+    # Sağ: kırmızı kırık cam
+    for _ in range(26):
+        x, y = sc.rng.uniform(400, 490), sc.rng.uniform(90, 310)
+        r = sc.rng.uniform(10, 28)
+        base = sc.rng.uniform(0, 6.28)
+        pts = [(x + r * math.cos(base + t) * sc.rng.uniform(0.4, 1), y + r * math.sin(base + t) * sc.rng.uniform(0.5, 1.4)) for t in (0, 1.9, 3.6)]
+        sc.add('<polygon points="%s" fill="#000" fill-opacity="0.3" transform="translate(3,4)"/>' % fmt(pts))
+        sc.add('<polygon points="%s" fill="%s" fill-opacity="0.75" stroke="#E7A0A4" stroke-width="0.7" stroke-opacity="0.6"/>' % (fmt(pts), sc.rng.choice((RED, CRIM, BUR, "#3A2A2E"))))
     return sc.svg("Kalabalık Origami")
 
 
