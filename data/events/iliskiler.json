@@ -2,7 +2,7 @@
   {
     "id": "evlilik_baskisi",
     "type": "random",
-    "conditions": {
+    "conditions": { "max_age": 45,
       "min_age": 24,
       "flags_none": [
         "evli"
@@ -133,7 +133,7 @@
   {
     "id": "aile_saat_baskisi",
     "type": "random",
-    "conditions": {
+    "conditions": { "max_age": 25,
       "min_age": 15,
       "living": "aile"
     },
@@ -199,7 +199,7 @@
   {
     "id": "anne_kahvalti",
     "type": "random",
-    "conditions": {
+    "conditions": { "max_age": 65,
       "min_age": 17,
       "not_living": "aile"
     },
@@ -256,7 +256,7 @@
   {
     "id": "kardes_ders",
     "type": "random",
-    "conditions": {
+    "conditions": { "max_age": 22,
       "min_age": 13,
       "has_rel": [
         "kardes"
@@ -625,7 +625,7 @@
   {
     "id": "tanisma_uygulamasi",
     "type": "random",
-    "conditions": {
+    "conditions": { "max_age": 60,
       "min_age": 18,
       "not_living": "aile",
       "no_rel": [
@@ -788,7 +788,7 @@
     "id": "partner_aile_tanisma",
     "type": "random",
     "once": true,
-    "conditions": {
+    "conditions": { "max_age": 50,
       "has_rel": [
         "partner"
       ],

@@ -41,12 +41,14 @@ func _run() -> void:
 	var counters := { "debt": 0, "job": 0, "married": 0, "child": 0, "house": 0, "partner": 0, "memur": 0, "gov_change": 0, "emigrated": 0, "low_ruh": 0, "torpil": 0, "yozlasmis": 0 }
 	var start_time := Time.get_ticks_msec()
 	var yoz_sum := 0.0
+	var death_ages := {}
+	var age_sum := 0.0
 
 	for life in range(lives):
 		gs.reset_new_game("male" if rng.randf() < 0.5 else "female", difficulty)
 		var guard := 0
 		var events_this_life := 0
-		while chronicle.check_ending() == "" and guard < 3000:
+		while chronicle.check_ending() == "" and guard < 6000:
 			guard += 1
 			if gs.current_week % gs.WEEKS_PER_YEAR == 0:
 				gs.weekly_plan = [focus_keys[rng.randi_range(0, focus_keys.size() - 1)], focus_keys[rng.randi_range(0, focus_keys.size() - 1)]]
@@ -83,6 +85,13 @@ func _run() -> void:
 		counters["low_ruh"] += 1 if gs.get_value("ruh") < 25 else 0
 		counters["yozlasmis"] += 1 if gs.get_value("yozlasma") > gs.YOZLASMA_ESIGI else 0
 		yoz_sum += gs.get_value("yozlasma")
+		if gs.ending_reason != "olum":
+			continue
+		age_sum += gs.get_age()
+		counters["died"] = int(counters.get("died", 0)) + 1
+		var bucket := "%d-%d" % [gs.get_age() / 10 * 10, gs.get_age() / 10 * 10 + 9]
+		death_ages[bucket] = int(death_ages.get(bucket, 0)) + 1
+		counters["retired"] = int(counters.get("retired", 0)) + (1 if gs.flags.has("emekli") else 0)
 
 	var n := float(lives)
 	print("\n===== ZARGONYA DENGE RAPORU (%d hayat, zorluk: %s, %d ms) =====" % [lives, difficulty, Time.get_ticks_msec() - start_time])
@@ -91,6 +100,12 @@ func _run() -> void:
 	print("Ortalama yozlaşmışlık: %.1f (torpil sayısı hayat başına x100)" % [yoz_sum / n])
 	for k in counters.keys():
 		print("  %-11s %%%5.1f" % [k, counters[k] * 100.0 / n])
+	var died := maxi(1, int(counters.get("died", 0)))
+	print("Ortalama ömür (göç edenler hariç): %.1f yaş" % [age_sum / died])
+	var buckets: Array = death_ages.keys()
+	buckets.sort()
+	for b in buckets:
+		print("  ölüm %-8s %%%5.1f" % [b, death_ages[b] * 100.0 / died])
 	print("\nUnvan dağılımı:")
 	_print_sorted(title_counts, n, 20)
 	print("\nSon yaşam aşaması:")

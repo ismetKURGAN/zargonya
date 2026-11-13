@@ -21,7 +21,7 @@ func weekly(age: int) -> void:
 		income += s.scaled(3 + s.get_value("finans") / 5.0)
 	elif SUPPORTED_STAGES.has(s.life_stage):
 		income += s.scaled(45 + s.get_value("finans") * 1.2)
-	income += salary
+	income += salary + s.pension
 
 	var work_blocks: int = s.weekly_plan.count("is") if age >= 15 else 0
 	if work_blocks > 0:
@@ -54,6 +54,8 @@ func yearly() -> float:
 	var salary := int(s.job.get("salary", 0))
 	if salary > 0:
 		s.job["salary"] = int(salary * (1.0 + inflation * 0.6))
+	if s.pension > 0:
+		s.pension = int(s.pension * (1.0 + inflation * 0.5))
 	if eco < 35:
 		s.modify_stat("finans", -3)
 	return inflation

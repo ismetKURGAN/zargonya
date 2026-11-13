@@ -1,7 +1,7 @@
 # Zargonya: Kağıttan Bir Hayat
 
-Kağıt-origami estetiğinde, Zargonya adlı kurgusal bir ülkede 7 yaşından itibaren bir karakterin
-hayatını (eğitim + ilk kariyer yılları, MVP: 7-30 yaş) haftalık simülasyon ve Disco Elysium
+Kağıt-origami estetiğinde, Zargonya adlı kurgusal bir ülkede bir karakterin
+hayatını (7 yaşından ölüme kadar: eğitim, kariyer, emeklilik ve yaşlılık) haftalık simülasyon ve Disco Elysium
 tarzı karar/stat mekaniğiyle yönettiğimiz bir yönetim/hayat simülasyonu oyunu. Godot 4 ile
 geliştiriliyor.
 
@@ -23,7 +23,8 @@ geliştiriliyor.
 - **5 yılda bir genel seçim**: Oyun etkisi var; iktidar yıprandıkça kaybedebilir. İktidar değişince
   torpil, sürgün, terfi gibi gecikmeli sonuçlar tetiklenir.
 - **Evden Ayrıl / Yatırım Masası** butonları (17 / 16 yaşından itibaren).
-- **30 yaşında (ya da göç edince) son**: "Hayat Gazetesi" özeti, unvan ve hayat puanı.
+- **Ölüm (ya da göç) ile son**: yaşla ve kötü sağlıkla artan yıllık ölüm riski (ortalama ~70-80 yaş, en fazla 105); "Hayat Gazetesi" özeti, unvan ve hayat puanı.
+- **Emeklilik ve yaşlılık**: 60 yaşında emeklilik kararı, 65 yaşında zorunlu emeklilik (maaşın %60'ı kadar aylık), yaşa bağlı sağlık kaybı, anne-babanın vefatı ve miras.
 - **Başarımlar**: Hayatlar arası kalıcı (`user://zargonya_achievements.json`), ID'ler Steam'e eşlenebilir.
 - **Kayıt**: `user://zargonya_save.json`, sürüm numaralı (`SAVE_VERSION`); eski kayıtlar otomatik taşınır.
 
