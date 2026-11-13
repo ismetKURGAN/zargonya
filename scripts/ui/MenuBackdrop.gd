@@ -14,9 +14,7 @@ const FADE := 1.6
 const PARALLAX := 18.0
 ## Çerçeve katları (arkadan öne): renk, derinlik (kısa kenarın oranı), yırtık genliği.
 const FRAME_LAYERS := [
-	[Color("#2E3B55"), 0.085, 10.0],
-	[Color("#B8674A"), 0.06, 8.0],
-	[Color("#EAD9B5"), 0.038, 7.0],
+	[Color("#EAD9B5"), 0.045, 8.0],
 ]
 
 var _images: Array[TextureRect] = []
