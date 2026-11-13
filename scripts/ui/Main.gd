@@ -292,6 +292,10 @@ func _paper_field(ctrl: Control, seed_value: int, tilt: float) -> void:
 	var styles := ["normal", "hover", "pressed", "focus", "read_only"]
 	for st in styles:
 		ctrl.add_theme_stylebox_override(st, sb)
+	var ink := Color("#2B2622")
+	for c in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		ctrl.add_theme_color_override(c, ink)
+	ctrl.add_theme_color_override("font_placeholder_color", Color(ink, 0.45))
 	var p := _paper_behind(ctrl, Color("#FFFBF1"), seed_value, tilt, Vector2(0, 0), 2.0)
 	p.shadow = Vector2(1, 2)
 	p.shadow_alpha = 0.35
