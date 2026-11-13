@@ -11,6 +11,8 @@ var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
 
 
+const DAY_PHASES := ["Sabah", "Öğle", "Akşam"]
+
 func _ready() -> void:
 	_rng.randomize()
 	_load_events()
@@ -62,7 +64,50 @@ func check_events() -> Array:
 	triggered.append_array(_check_milestones_and_decisions(age))
 	triggered.append_array(_check_random(age))
 
-	return triggered
+	var expanded: Array = []
+	for ev in triggered:
+		expanded.append_array(expand_day(ev))
+	return expanded
+
+
+## Kritik gün: olay sabah / öğle / akşam diye üç karara bölünür. Asıl olay öğleye düşer;
+## gün boyunca paylaşılan bir enerji vardır ve "gun_" ile başlayan bayraklar akşam silinir.
+func expand_day(ev: Dictionary) -> Array:
+	var cd: Dictionary = ev.get("critical_day", {})
+	if cd.is_empty():
+		return [ev]
+	_clear_day_flags()
+	var energy := int(cd.get("energy", 3))
+	var day := { "energy": energy, "max": energy, "ended": false }
+	var title := String(cd.get("title", ev.get("title", "")))
+	var main_ev := ev.duplicate(true)
+	main_ev.erase("critical_day")
+	var phases: Array = [cd.get("sabah", {}), main_ev, cd.get("aksam", {})]
+	var out: Array = []
+	for i in range(phases.size()):
+		var p: Dictionary = (phases[i] as Dictionary).duplicate(true)
+		if p.is_empty():
+			continue
+		if not p.has("id"):
+			p["id"] = "%s_%s" % [ev.get("id", "gun"), DAY_PHASES[i].to_lower()]
+			p["type"] = "synthetic"
+		p["day"] = day
+		p["phase"] = DAY_PHASES[i]
+		p["title"] = "%s · %s" % [title, DAY_PHASES[i]]
+		for c in p.get("choices", []):
+			c["_day"] = day
+		out.append(p)
+	out[out.size() - 1]["day_end"] = true
+	return out
+
+
+func _clear_day_flags() -> void:
+	GameState.flags = GameState.flags.filter(func(f): return not String(f).begins_with("gun_"))
+
+
+func _end_day(day: Dictionary) -> void:
+	day["ended"] = true
+	_clear_day_flags()
 
 
 ## Haftalık plan seçenekleri. Her hafta 2 blok (akşamlar + hafta sonu) seçilir.
@@ -263,6 +308,8 @@ func get_cost(choice: Dictionary) -> int:
 
 ## Seçeneğin `requires` şartları ve maliyeti karşılanıyor mu?
 func is_choice_available(choice: Dictionary) -> bool:
+	if choice.has("enerji") and choice.has("_day") and int(choice["_day"]["energy"]) < int(choice["enerji"]):
+		return false
 	var cost := get_cost(choice)
 	if cost > 0 and GameState.money < cost:
 		return false
@@ -289,6 +336,10 @@ func get_check_chance(choice: Dictionary) -> int:
 	var stat_val := GameState.get_value(check.get("stat", "zeka"))
 	var luck := GameState.get_value("sans")
 	var chance := 50 + (stat_val - int(check.get("difficulty", 50))) * 2 + int((luck - 50) / 10.0) + int(GameState.diff()["check"])
+	if GameState.flags.has("gun_odak"):
+		chance += 10
+	if GameState.flags.has("gun_yorgun"):
+		chance -= 10
 	return clampi(chance, 5, 95)
 
 
@@ -309,18 +360,24 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 		var label := "BAŞARILI" if success else "BAŞARISIZ"
 		result += "[%s %%%d] %s " % [label, chance, outcome.get("text", "")]
 		result += _apply_outcome(outcome)
+	if event.has("day") and (event.get("day_end", false) or choice.get("end_day", false)):
+		_end_day(event["day"])
 	return result.strip_edges()
 
 
 func _apply_outcome(choice: Dictionary) -> String:
 	var s := GameState
 	var result := ""
+	if choice.has("enerji") and choice.has("_day"):
+		var day: Dictionary = choice["_day"]
+		day["energy"] = clampi(int(day["energy"]) - int(choice["enerji"]), 0, int(day["max"]))
 	if (choice.get("set_flags", []) as Array).has("memur") and not s.memur_admitted():
 		choice = choice.duplicate(true)
 		choice.erase("set_job")
 		choice.erase("set_life_stage")
 		choice["set_flags"] = (choice["set_flags"] as Array).filter(func(f): return f != "memur" and f != "torpilli_memur")
 		result += "[Güvenlik soruşturması: 'Ailenizin siyasi geçmişi kadro için uygun görülmedi.'] "
+
 
 	if choice.has("cost") or choice.has("cost_policy"):
 		var c := get_cost(choice)
@@ -466,6 +523,14 @@ func _run_exam(exam: String) -> String:
 			score = score * 0.85 + s.get_value("sosyallik") * 0.15
 	if s.flags.has("sizdirilmis_soru"):
 		score += 8
+	if s.flags.has("gun_dinc"):
+		score += 3
+	if s.flags.has("gun_tekrar"):
+		score += 4
+	if s.flags.has("gun_gec_kaldi"):
+		score -= 8
+	if s.flags.has("gun_yorgun"):
+		score -= 4
 	s.flags.erase("sinav_soku")
 	s.flags.erase("sizdirilmis_soru")
 

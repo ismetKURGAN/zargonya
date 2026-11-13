@@ -26,6 +26,29 @@ const FLAVOR_HEADLINES := [
 var _rng := RandomNumberGenerator.new()
 
 
+const ELECTION_DAY := {
+	"title": "Seçim Günü",
+	"energy": 3,
+	"sabah": {
+		"description": "Seçim sabahı. Okulların önünde kuyruk, kahvehanelerde fısıltı. Evde kahvaltı sofrası bile siyasi.",
+		"choices": [
+			{ "text": "Erkenden sandığa git, kuyruğa girmeden", "enerji": 1, "effects": { "ruh": 1 } },
+			{ "text": "Kahvaltıda ailenle siyaset tartış", "enerji": 1, "effects": { "sosyallik": 1, "rel:baba": -2 } },
+			{ "text": "Uyu, öğleden sonra bakarsın" },
+		],
+	},
+	"aksam": {
+		"description": "Sandıklar kapandı. Sonuçlar ekranlarda akarken sokaktan korna sesleri geliyor.",
+		"choices": [
+			{ "text": "Sonuç gecesi meydana çık", "enerji": 2, "effects": { "sosyallik": 3, "ruh": 2, "sicil": -2 } },
+			{ "text": "Sosyal medyada sert bir yorum yaz", "enerji": 1, "check": { "stat": "sans", "difficulty": 50,
+				"success": { "text": "Paylaşımın çok beğenildi.", "effects": { "itibar": 2 } },
+				"fail": { "text": "Paylaşımının ekran görüntüsü alındı; bir yerlere not edildin.", "effects": { "sicil": -5 } } } },
+			{ "text": "Ekran başında sonuçları izle" },
+		],
+	},
+}
+
 func _ready() -> void:
 	_rng.randomize()
 
@@ -84,7 +107,7 @@ func is_election_due() -> bool:
 
 func build_election_event() -> Dictionary:
 	var s := GameState
-	return {
+	var ev := {
 		"id": "genel_secim",
 		"type": "synthetic",
 		"title": "Genel Seçim",
@@ -98,6 +121,9 @@ func build_election_event() -> Dictionary:
 			{ "text": "Sonuçları televizyondan izle", "vote": "yok" },
 		],
 	}
+	if s.get_age() >= 16:
+		ev["critical_day"] = ELECTION_DAY
+	return ev
 
 
 ## Seçim sonucunu hesaplar. İktidar yıprandıkça kaybetme olasılığı artar.
@@ -126,6 +152,7 @@ func run_election(vote: String) -> String:
 
 	if s.flags.has("torpilli_akademisyen"):
 		_reschedule("academic_shortcut_consequence", 12)
+	_reschedule("hukumet_dustu_gunu", 1)
 	if s.flags.has("memur") and s.get_value("siyasi_egilim") >= POLITICAL_SIDE_THRESHOLD:
 		s.scheduled_events.append({ "trigger_week": s.current_week + 10, "event_id": "surgun" })
 	if s.flags.has("memur") and s.get_value("siyasi_egilim") <= -POLITICAL_SIDE_THRESHOLD:

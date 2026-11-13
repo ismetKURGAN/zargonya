@@ -443,7 +443,94 @@
           }
         }
       }
-    ]
+    ],
+    "critical_day": {
+      "title": "KPSS Günü",
+      "energy": 3,
+      "sabah": {
+        "description": "Alarm çaldı. Kalemler, kimlik, giriş belgesi masanın üstünde. Midende bir düğüm var.",
+        "choices": [
+          {
+            "text": "Erken kalk, kahvaltını yap, yürüyerek git",
+            "enerji": 1,
+            "set_flags": [
+              "gun_dinc"
+            ],
+            "effects": {
+              "saglik": 1
+            }
+          },
+          {
+            "text": "Formül kağıdına son kez bak",
+            "enerji": 2,
+            "set_flags": [
+              "gun_tekrar"
+            ]
+          },
+          {
+            "text": "Beş dakika daha uyu",
+            "check": {
+              "stat": "sans",
+              "difficulty": 45,
+              "success": {
+                "text": "Yetiştin, üstelik dinlenmiş hissediyorsun.",
+                "set_flags": [
+                  "gun_dinc"
+                ]
+              },
+              "fail": {
+                "text": "Kapıya son dakikada vardın, nefes nefese oturdun.",
+                "set_flags": [
+                  "gun_gec_kaldi"
+                ],
+                "effects": {
+                  "ruh": -3
+                }
+              }
+            }
+          }
+        ]
+      },
+      "aksam": {
+        "description": "Sınav bitti. Telefon susmuyor; herkes cevapları karşılaştırıyor.",
+        "choices": [
+          {
+            "text": "Cevap anahtarına bak",
+            "enerji": 1,
+            "check": {
+              "stat": "ruh",
+              "difficulty": 45,
+              "success": {
+                "text": "Beklediğinden iyi gitmiş gibi.",
+                "effects": {
+                  "ruh": 2
+                }
+              },
+              "fail": {
+                "text": "Üç soruyu yanlış kodladığını fark ettin. Gece uzun sürecek.",
+                "effects": {
+                  "ruh": -4
+                }
+              }
+            }
+          },
+          {
+            "text": "Arkadaşlarınla dışarı çık, kafanı dağıt",
+            "enerji": 1,
+            "effects": {
+              "sosyallik": 2,
+              "ruh": 3
+            }
+          },
+          {
+            "text": "Eve git, erkenden uyu",
+            "effects": {
+              "saglik": 2
+            }
+          }
+        ]
+      }
+    }
   },
   {
     "id": "surgun",

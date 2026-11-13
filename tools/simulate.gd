@@ -127,6 +127,8 @@ func _run() -> void:
 
 
 func _resolve(engine, ev: Dictionary, rng: RandomNumberGenerator, counts: Dictionary) -> int:
+	if ev.has("day") and ev["day"].get("ended", false):
+		return 0
 	var choices: Array = ev.get("choices", [])
 	var available: Array = []
 	for i in range(choices.size()):
