@@ -38,7 +38,7 @@ func _run() -> void:
 	var flag_counts := {}
 	var stage_counts := {}
 	var sums := { "zeka": 0.0, "sosyallik": 0.0, "saglik": 0.0, "ruh": 0.0, "real_money": 0.0, "events": 0.0, "score": 0.0 }
-	var counters := { "debt": 0, "job": 0, "married": 0, "child": 0, "house": 0, "partner": 0, "memur": 0, "gov_change": 0, "emigrated": 0, "low_ruh": 0, "torpil": 0, "yozlasmis": 0 }
+	var counters := { "debt": 0, "job": 0, "married": 0, "child": 0, "house": 0, "house_lux": 0, "car": 0, "car_lux": 0, "seized": 0, "partner": 0, "memur": 0, "gov_change": 0, "emigrated": 0, "low_ruh": 0, "torpil": 0, "yozlasmis": 0 }
 	var start_time := Time.get_ticks_msec()
 	var yoz_sum := 0.0
 	var death_ages := {}
@@ -77,7 +77,11 @@ func _run() -> void:
 		counters["job"] += 1 if gs.has_job() else 0
 		counters["married"] += 1 if gs.flags.has("evli") else 0
 		counters["child"] += 1 if gs.flags.has("cocuk") else 0
-		counters["house"] += 1 if gs.assets.get("ev", false) else 0
+		counters["house"] += 1 if gs.asset_tier("ev") > 0 else 0
+		counters["house_lux"] += 1 if gs.asset_tier("ev") >= 3 else 0
+		counters["car"] += 1 if gs.asset_tier("araba") > 0 else 0
+		counters["car_lux"] += 1 if gs.asset_tier("araba") >= 3 else 0
+		counters["seized"] += 1 if gs.flags.has("mala_el_konuldu") else 0
 		counters["partner"] += 1 if gs.relationships.has("partner") else 0
 		counters["memur"] += 1 if gs.flags.has("memur") else 0
 		counters["gov_change"] += 1 if gs.government_changes > 0 else 0

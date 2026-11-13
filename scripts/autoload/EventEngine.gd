@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -266,9 +266,9 @@ func _conditions_match(cond: Dictionary, age: int) -> bool:
 				break
 		if not any_found:
 			return false
-	if cond.has("has_asset") and not GameState.assets.get(cond["has_asset"], false):
+	if cond.has("has_asset") and GameState.asset_tier(cond["has_asset"]) == 0:
 		return false
-	if cond.has("no_asset") and GameState.assets.get(cond["no_asset"], false):
+	if cond.has("no_asset") and GameState.asset_tier(cond["no_asset"]) > 0:
 		return false
 	if cond.has("living") and String(cond["living"]) != GameState.living:
 		return false
@@ -398,11 +398,19 @@ func _apply_outcome(choice: Dictionary) -> String:
 		Economy.add_loan(ln.get("name", "Kredi"), int(ln.get("weekly", 100)), int(ln.get("weeks", 52)))
 		result += "[%s: %d hafta boyunca ₺%d/hafta] " % [ln.get("name", "Kredi"), int(ln.get("weeks", 52)), s.scaled(ln.get("weekly", 100))]
 
+	if choice.has("sell_asset"):
+		var kind := String(choice["sell_asset"])
+		var sold_name := s.asset_name(kind)
+		var got := s.sell_asset(kind)
+		if got > 0:
+			result += "[%s satıldı: +₺%d] " % [sold_name, got]
+
 	if choice.has("set_asset"):
 		for k in choice["set_asset"].keys():
-			s.assets[k] = bool(choice["set_asset"][k])
-		if s.assets.get("ev", false) and s.living == "ev":
-			s.set_living("kendi_ev")
+			var before := s.asset_tier(k)
+			s.set_asset(k, choice["set_asset"][k])
+			if s.asset_tier(k) != before:
+				result += "[%s → %s] " % [s.asset_name(k, before), s.asset_name(k)]
 
 	if choice.has("add_rel"):
 		var ar: Dictionary = choice["add_rel"]
@@ -418,6 +426,8 @@ func _apply_outcome(choice: Dictionary) -> String:
 		result += s.use_torpil(int(choice["torpil"]))
 	if choice.has("rusvet"):
 		result += "[Rüşvet verdin] " + s.corrupt(int(choice["rusvet"]))
+	if choice.has("yozlas"):
+		result += s.corrupt(int(choice["yozlas"]))
 	if choice.has("family_closeness"):
 		s.family["closeness"] = clampi(int(s.family.get("closeness", 0)) + int(choice["family_closeness"]), 0, 100)
 	if choice.has("baglanti"):
