@@ -466,8 +466,11 @@ func _show_event(ev: Dictionary) -> void:
 
 	_clear_choices()
 	var choices: Array = ev.get("choices", [])
+	var shown := 0
 	for i in range(choices.size()):
 		var choice: Dictionary = choices[i]
+		if choice.get("hide_locked", false) and not EventEngine.is_choice_available(choice):
+			continue
 		var prefix := ""
 		var chance := EventEngine.get_check_chance(choice)
 		if chance >= 0:
@@ -484,7 +487,8 @@ func _show_event(ev: Dictionary) -> void:
 		var text := prefix + EventEngine.format_text(choice.get("text", "Devam et"))
 		if not EventEngine.is_choice_available(choice):
 			text = "[KİLİTLİ] " + text
-		var btn := _choice_button(text, i)
+		var btn := _choice_button(text, shown)
+		shown += 1
 		btn.disabled = not EventEngine.is_choice_available(choice)
 		btn.pressed.connect(_on_choice_selected.bind(ev, i))
 		choices_container.add_child(btn)
@@ -714,11 +718,6 @@ func _update_ui() -> void:
 	var job_text := "İşsiz" if not s.has_job() else "%s (₺%d/hf)" % [s.job["title"], int(s.job["salary"])]
 	if s.pension > 0 and not s.has_job():
 		job_text = "Emekli (₺%d/hf aylık)" % s.pension
-	var owned: Array = []
-	if s.assets.get("ev", false):
-		owned.append("ev")
-	if s.assets.get("araba", false):
-		owned.append("araba")
 	var money_color := NEGATIVE if s.money < 0 else Color(0.22, 0.16, 0.1)
 	var lines: Array = [
 		"[font_size=20][color=#%s]₺%d[/color][/font_size]  nakit" % [money_color.to_html(false), s.money],
@@ -731,8 +730,9 @@ func _update_ui() -> void:
 		lines.append("Yatırım: ₺%d" % s.portfolio_value())
 	if not s.loans.is_empty():
 		lines.append("Kredi: ₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()])
-	if not owned.is_empty():
-		lines.append("Mülk: " + ", ".join(owned))
+	lines.insert(3, "Aile evi: " + s.family_home_text())
+	if s.assets_text() != "Yok":
+		lines.append("Mülk: " + s.assets_text())
 	var yoz := s.get_value("yozlasma")
 	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else Color(0.35, 0.3, 0.25)
 	lines.append("Bağlantılar: %d · [color=#%s]Yozlaşmışlık: %d[/color]" % [s.get_value("baglanti"), yoz_color.to_html(false), yoz])

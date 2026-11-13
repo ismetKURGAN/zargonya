@@ -21,7 +21,7 @@ func _define() -> void:
 		{ "id": "bedelli", "name": "Parayla Askerlik", "desc": "Bedelli askerlik ücretini öde.", "ending": false, "check": func(): return s.flags.has("bedelli_odedi") },
 		{ "id": "torpil", "name": "Torpil Kralı", "desc": "Torpille akademisyen ol.", "ending": false, "check": func(): return s.flags.has("torpilli_akademisyen") },
 		{ "id": "memur", "name": "Devlet Kapısı", "desc": "Memur ol.", "ending": false, "check": func(): return s.flags.has("memur") },
-		{ "id": "ev_sahibi", "name": "Ev Sahibi", "desc": "Zargonya'da bir ev sahibi ol.", "ending": false, "check": func(): return s.assets.get("ev", false) },
+		{ "id": "ev_sahibi", "name": "Ev Sahibi", "desc": "Zargonya'da bir ev sahibi ol.", "ending": false, "check": func(): return s.asset_tier("ev") > 0 },
 		{ "id": "aile", "name": "Yuva", "desc": "Evlen ve çocuk sahibi ol.", "ending": false, "check": func(): return s.flags.has("evli") and s.flags.has("cocuk") },
 		{ "id": "tefeci", "name": "Tefeciden Kurtulan", "desc": "Tefeci borcunu kapat.", "ending": false, "check": func(): return s.flags.has("tefeci_odendi") },
 		{ "id": "icralik", "name": "İcra Memuru Tanıdık", "desc": "İcralık ol.", "ending": false, "check": func(): return s.flags.has("icralik") },

@@ -149,6 +149,7 @@ func run_election(vote: String) -> String:
 
 	text += _family_regime_shock() + " "
 	text += _purge_torpilli_memur() + " "
+	text += _seize_ihale_mali() + " "
 
 	if s.flags.has("torpilli_akademisyen"):
 		_reschedule("academic_shortcut_consequence", 12)
@@ -167,6 +168,7 @@ func _family_regime_shock() -> String:
 	var stance: String = s.family.get("stance", "tarafsiz")
 	var closeness := int(s.family.get("closeness", 0))
 	var before := s.wealth_name()
+	var before_tier := s.wealth_tier()
 	match stance:
 		"yandas":
 			var loss := 10 + int(closeness * 0.35)
@@ -182,6 +184,8 @@ func _family_regime_shock() -> String:
 			var text := "Ailen eski iktidara yakındı: ihaleler iptal edildi, aile şirketine soruşturma açıldı, tanıdıklar telefonu açmıyor. (Aile serveti -%d: %s → %s)" % [loss, before, s.wealth_name()]
 			if hidden:
 				text += " Akrabaların üstüne geçirilen mallar sayesinde her şey gitmedi."
+			if s.wealth_tier() < before_tier:
+				text += " Aile evi elden çıktı; artık: %s." % s.family_home_text()
 			return text
 		"muhalif":
 			var gain := 4 + int(closeness * 0.2)
@@ -207,6 +211,24 @@ func _purge_torpilli_memur() -> String:
 	s.modify_stat("ruh", -8)
 	s.modify_stat("itibar", -6)
 	return "Torpille girdiğin kadro (%s) yeni iktidarın ilk listesindeydi: işten çıkarıldın. (ruh -8)" % title
+
+
+## Eski iktidarın ihalelerinden gelen parayla alınan mülklere el konur.
+func _seize_ihale_mali() -> String:
+	var s := GameState
+	var seized: Array = []
+	for pair in [["ihale_evi", "ev"], ["ihale_arabasi", "araba"]]:
+		if not s.flags.has(pair[0]):
+			continue
+		s.flags.erase(pair[0])
+		if s.asset_tier(pair[1]) > 0:
+			seized.append(s.asset_name(pair[1]).to_lower())
+			s.set_asset(pair[1], 0)
+	if seized.is_empty():
+		return ""
+	s.add_flag("mala_el_konuldu")
+	s.modify_stat("ruh", -6)
+	return "Yeni iktidarın mal varlığı soruşturması kapını çaldı: ihale parasıyla alınan %s için el koyma kararı çıktı. (ruh -6)" % " ve ".join(seized)
 
 
 ## Zamanlanmış bir olayı öne çeker (yoksa ekler).

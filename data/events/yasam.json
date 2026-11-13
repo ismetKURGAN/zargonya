@@ -5,12 +5,14 @@
     "conditions": { "min_age": 23, "has_job": true, "no_asset": "ev" },
     "probability": 0.02,
     "cooldown_weeks": 78,
-    "title": "Satılık Daire",
-    "description": "Emlakçı arıyor: 'Bu fiyata bir daha bulamazsınız, yarın %20 zam gelecek.' Kredi faizleri enflasyonun altında; taksitler sabit kalırken maaşın artar... teoride.",
+    "title": "Ev Sahibi Olmak",
+    "description": "Emlakçı arıyor: 'Bu fiyata bir daha bulamazsınız, yarın %20 zam gelecek.' Kredi faizleri enflasyonun altında; taksitler sabit kalırken maaşın artar... teoride. Şehrin kenarında tapusuz gecekondular da satılık.",
     "choices": [
-      { "text": "Peşin al", "cost": 60000, "set_asset": { "ev": true }, "set_living": "ev", "effects": { "ruh": 6, "itibar": 4, "rel:anne": 5 } },
-      { "text": "Konut kredisiyle al (peşinat + 10 yıl taksit)", "cost": 12000, "add_loan": { "name": "Konut kredisi", "weekly": 220, "weeks": 520 }, "set_asset": { "ev": true }, "set_living": "ev", "effects": { "ruh": 3, "itibar": 3 } },
-      { "text": "Ailen peşinata yardım etsin, kalanı kredi", "requires": { "min": { "finans": 55, "rel:baba": 50 } }, "add_loan": { "name": "Konut kredisi", "weekly": 160, "weeks": 520 }, "set_asset": { "ev": true }, "set_living": "ev", "effects": { "finans": -15, "rel:baba": 4 } },
+      { "text": "Şehrin kenarında bir gecekondu al", "cost": 15000, "set_asset": { "ev": 1 }, "set_living": "ev", "effects": { "ruh": 3, "rel:anne": 2 } },
+      { "hide_locked": true, "text": "Babanın ihale parasıyla villa al", "requires": { "family_stance": "yandas", "family_min_closeness": 50, "min": { "finans": 60 } }, "set_asset": { "ev": 4 }, "set_living": "ev", "set_flags": ["ihale_evi"], "yozlas": 6, "effects": { "itibar": 6, "ruh": 4, "finans": -10 } },
+      { "text": "Peşin daire al", "cost": 60000, "set_asset": { "ev": 2 }, "set_living": "ev", "effects": { "ruh": 6, "itibar": 4, "rel:anne": 5 } },
+      { "text": "Konut kredisiyle al (peşinat + 10 yıl taksit)", "cost": 12000, "add_loan": { "name": "Konut kredisi", "weekly": 220, "weeks": 520 }, "set_asset": { "ev": 2 }, "set_living": "ev", "effects": { "ruh": 3, "itibar": 3 } },
+      { "text": "Ailen peşinata yardım etsin, kalanı kredi", "requires": { "min": { "finans": 55, "rel:baba": 50 } }, "add_loan": { "name": "Konut kredisi", "weekly": 160, "weeks": 520 }, "set_asset": { "ev": 2 }, "set_living": "ev", "effects": { "finans": -15, "rel:baba": 4 } },
       { "text": "Kirada devam", "effects": {} }
     ]
   },
@@ -23,8 +25,10 @@
     "title": "Araba Meselesi",
     "description": "İşe gidip gelmek 3 saat sürüyor. Galerici 'Abla/abi bu fiyata kaçmaz' diyor. Araba hem statü hem dert: yakıt, sigorta, otopark.",
     "choices": [
-      { "text": "İkinci el araba al", "cost": 8000, "set_asset": { "araba": true }, "effects": { "sosyallik": 3, "itibar": 2, "ruh": 2 } },
-      { "text": "Taşıt kredisiyle sıfır araba", "cost": 2000, "add_loan": { "name": "Taşıt kredisi", "weekly": 90, "weeks": 156 }, "set_asset": { "araba": true }, "effects": { "itibar": 4, "sosyallik": 3 } },
+      { "text": "İkinci el araba al", "cost": 8000, "set_asset": { "araba": 1 }, "effects": { "sosyallik": 3, "itibar": 2, "ruh": 2 } },
+      { "text": "Taşıt kredisiyle sıfır araba", "cost": 2000, "add_loan": { "name": "Taşıt kredisi", "weekly": 90, "weeks": 156 }, "set_asset": { "araba": 2 }, "effects": { "itibar": 4, "sosyallik": 3 } },
+      { "text": "Peşin lüks araba al", "cost": 120000, "set_asset": { "araba": 3 }, "effects": { "itibar": 6, "sosyallik": 4, "ruh": 3 } },
+      { "hide_locked": true, "text": "Babanın tanıdığının galerisinden 'hediye' lüks araba", "requires": { "family_stance": "yandas", "family_min_closeness": 60 }, "set_asset": { "araba": 3 }, "set_flags": ["ihale_arabasi"], "yozlas": 5, "effects": { "itibar": 4, "sosyallik": 3 } },
       { "text": "Toplu taşıma yeter", "effects": { "saglik": 1 } }
     ]
   },
@@ -38,7 +42,7 @@
     "description": "Kırmızıda duramayan bir kamyonet arabanın arkasına girdi. Kimse yaralanmadı ama araba hurdaya döndü.",
     "choices": [
       { "text": "Sigortayla uğraş", "check": { "stat": "sans", "difficulty": 50, "success": { "text": "Kasko masrafları karşıladı.", "effects": { "ruh": -2 } }, "fail": { "text": "Sigorta 'kusur oranı' dedi, yarısını sen ödedin.", "effects": { "para": -2500, "ruh": -4 } } } },
-      { "text": "Arabayı hurdaya sat", "set_asset": { "araba": false }, "effects": { "para": 2500, "ruh": -3 } }
+      { "text": "Arabayı hurdaya sat", "set_asset": { "araba": 0 }, "effects": { "para": 2500, "ruh": -3 } }
     ]
   },
   {

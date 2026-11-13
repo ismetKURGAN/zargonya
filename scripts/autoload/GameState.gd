@@ -54,6 +54,17 @@ const STANCE_WEIGHTS := { "yandas": 0.40, "tarafsiz": 0.25, "muhalif": 0.35 }
 ## Muhalif aileden gelen birinin devlet kadrosuna girebilme olasılığı (sınav puanı en fazla +%10 ekler).
 const MUHALIF_MEMUR_SANSI := 0.15
 
+# Varlık kademeleri: 0 = yok
+const ASSET_TIERS := {
+	"ev": ["Ev yok", "Gecekondu", "Daire", "Bahçeli müstakil ev", "Villa"],
+	"araba": ["Araba yok", "Eski araba", "Orta sınıf araba", "Lüks araba"],
+}
+const ASSET_VALUES := { "ev": [0, 15000, 60000, 140000, 400000], "araba": [0, 8000, 30000, 120000] }
+const ASSET_UPKEEP := { "ev": [0, 10, 30, 70, 180], "araba": [0, 40, 70, 160] }
+const ASSET_DEFAULT := { "ev": 2, "araba": 1 }
+const FAMILY_HOMES := ["Gecekondu", "Kira bir daire", "Kendi daireleri", "Bahçeli müstakil ev", "Villa"]
+const FAMILY_CARS := ["arabasız", "eski bir araba", "orta sınıf bir araba", "iki araba", "lüks araba ve şoför"]
+
 # Karakter meta bilgisi
 var character_name := "Karakter"
 var gender := "male" # "male" | "female"
@@ -89,7 +100,7 @@ var weekly_plan: Array = ["ders", "dinlen"] # [akşamlar, hafta sonu] -> ders | 
 var difficulty := "normal"
 
 # Varlıklar, krediler, yatırımlar
-var assets: Dictionary = { "ev": false, "araba": false }
+var assets: Dictionary = { "ev": 0, "araba": 0 }
 var loans: Array = [] # [{ "name": String, "weekly": int, "weeks_left": int }]
 var investments: Dictionary = { "altin": 0.0, "doviz": 0.0, "borsa": 0.0, "kripto": 0.0 }
 var inflation_rate := 0.10
@@ -172,6 +183,68 @@ func stance_name() -> String:
 
 func family_text() -> String:
 	return "%s · %s" % [wealth_name(), stance_name()]
+
+
+func family_home_text(tier: int = -1) -> String:
+	if tier < 0:
+		tier = wealth_tier()
+	return "%s, %s" % [FAMILY_HOMES[tier], FAMILY_CARS[tier]]
+
+
+## Varlık kademesi (eski kayıtlardaki true/false değerleri de okunur).
+func asset_tier(kind: String) -> int:
+	var v = assets.get(kind, 0)
+	if typeof(v) == TYPE_BOOL:
+		return int(ASSET_DEFAULT.get(kind, 1)) if v else 0
+	return clampi(int(v), 0, ASSET_TIERS[kind].size() - 1)
+
+
+func asset_name(kind: String, tier: int = -1) -> String:
+	if tier < 0:
+		tier = asset_tier(kind)
+	return String(ASSET_TIERS[kind][clampi(tier, 0, ASSET_TIERS[kind].size() - 1)])
+
+
+func set_asset(kind: String, value) -> void:
+	var tier: int
+	if typeof(value) == TYPE_BOOL:
+		tier = maxi(asset_tier(kind), int(ASSET_DEFAULT.get(kind, 1))) if value else 0
+	else:
+		tier = int(value)
+	assets[kind] = clampi(tier, 0, ASSET_TIERS[kind].size() - 1)
+	if kind == "ev":
+		if assets[kind] > 0 and living == "ev":
+			set_living("kendi_ev")
+		elif assets[kind] == 0 and living == "kendi_ev":
+			set_living("ev")
+
+
+## Varlığı bugünkü fiyatların %80'ine satar; eline geçen parayı döndürür.
+func sell_asset(kind: String) -> int:
+	var tier := asset_tier(kind)
+	if tier == 0:
+		return 0
+	var amount := scaled(int(ASSET_VALUES[kind][tier] * 0.8))
+	set_asset(kind, 0)
+	add_money(amount)
+	return amount
+
+
+func assets_value() -> int:
+	return scaled(int(ASSET_VALUES["ev"][asset_tier("ev")]) + int(ASSET_VALUES["araba"][asset_tier("araba")]))
+
+
+func assets_text() -> String:
+	var owned: Array = []
+	for k in ["ev", "araba"]:
+		if asset_tier(k) > 0:
+			owned.append(asset_name(k))
+	return ", ".join(owned) if not owned.is_empty() else "Yok"
+
+
+## Gösterişli mülkün statüsü: her yıl bağlantılara katkı.
+func status_bonus() -> int:
+	return maxi(0, asset_tier("ev") - 2) + maxi(0, asset_tier("araba") - 1)
 
 
 func _weighted_pick(weights: Array) -> int:
@@ -288,8 +361,7 @@ func diff() -> Dictionary:
 func weekly_expense() -> int:
 	var c: Dictionary = LIVING_COSTS.get(living, LIVING_COSTS["aile"])
 	var base := int(c["rent"]) + int(c["food"])
-	if assets.get("araba", false):
-		base += 40
+	base += int(ASSET_UPKEEP["ev"][asset_tier("ev")]) + int(ASSET_UPKEEP["araba"][asset_tier("araba")])
 	for r in relationships.values():
 		if r["type"] == "cocuk":
 			base += 70
@@ -328,7 +400,7 @@ func message(text: String) -> void:
 
 
 func set_living(new_living: String) -> void:
-	if new_living == "ev" and assets.get("ev", false):
+	if new_living == "ev" and asset_tier("ev") > 0:
 		new_living = "kendi_ev"
 	living = new_living
 	rent_extra = 0
@@ -375,6 +447,8 @@ func yearly_aging(rng: RandomNumberGenerator) -> void:
 		var parent_age := age + int(PARENT_AGE_GAP[parent])
 		if rng.randf() < mortality_chance(parent_age, 55):
 			_lose_parent(parent, parent_age)
+	if status_bonus() > 0:
+		modify_stat("baglanti", status_bonus())
 	if age >= MAX_AGE or rng.randf() < mortality_chance(age, get_value("saglik")):
 		death_pending = true
 
@@ -389,6 +463,10 @@ func _lose_parent(parent: String, parent_age: int) -> void:
 	if not flags.has(flag):
 		flags.append(flag)
 	message("[color=#8e3b3b]%s %d yaşında hayata gözlerini yumdu. Cenazede herkes onu anlattı.[/color] (ruh -8, miras +₺%d)" % [rel_name, parent_age, inheritance])
+	var home := wealth_tier()
+	if not relationships.has("anne") and not relationships.has("baba") and home >= 2 and asset_tier("ev") < home:
+		set_asset("ev", home)
+		message("Baba evi sana kaldı: artık bir %s sahibisin." % asset_name("ev").to_lower())
 
 
 ## İşten emekli olur: maaşın %60'ı kadar emekli aylığı (hiç çalışmadıysa küçük bir yaşlılık aylığı).
@@ -429,6 +507,8 @@ func modify_rel(id: String, delta: int) -> void:
 func get_value(key: String) -> int:
 	if key == "para":
 		return money
+	if key == "ev" or key == "araba":
+		return asset_tier(key)
 	if key.begins_with("rel:"):
 		return get_rel_bond(key.substr(4))
 	if stats.has(key):
@@ -521,6 +601,8 @@ func from_dict(data: Dictionary) -> void:
 			set(key, float(data[key]))
 		else:
 			set(key, data[key])
+	for k in ["ev", "araba"]:
+		assets[k] = asset_tier(k)
 	if not data.has("family"):
 		family = { "stance": "tarafsiz", "closeness": 0, "origin": clampi(int(get_value("finans") / 20.0), 0, 4) }
 	for k in ["baglanti", "yozlasma"]:
@@ -581,7 +663,7 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	money = int(diff()["money"])
 	peak_money = money
 	price_index = 1.0
-	assets = { "ev": false, "araba": false }
+	assets = { "ev": 0, "araba": 0 }
 	loans = []
 	investments = { "altin": 0.0, "doviz": 0.0, "borsa": 0.0, "kripto": 0.0 }
 	inflation_rate = 0.10

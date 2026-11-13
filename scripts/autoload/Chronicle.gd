@@ -60,6 +60,7 @@ const FLAG_STORIES := {
 	"akademisyen": "Akademisyenliğe kendi emeğiyle girdi.",
 	"memur": "Devlet kapısında memur oldu.",
 	"kadrodan_atildi": "Torpille girdiği kadrodan, iktidar değişince atıldı.",
+	"mala_el_konuldu": "İhale parasıyla aldığı mülke, iktidar değişince el konuldu.",
 	"varlik_kacirildi": "Ailenin mallarını akrabaların üstüne geçirdi.",
 	"sicil_lekeli": "Adı bir soruşturma listesinde geçti.",
 	"icralik": "İcralık oldu.",
@@ -127,7 +128,7 @@ func life_title() -> String:
 		return "Vicdanı Sızlayan Torpilli"
 	if s.money < 0 or f.has("icralik"):
 		return "İcralık Hayalperest"
-	if s.assets.get("ev", false) and f.has("evli") and f.has("cocuk"):
+	if s.asset_tier("ev") > 0 and f.has("evli") and f.has("cocuk"):
 		return "Klasik Zargonya Ailesi"
 	if f.has("memur"):
 		return "Devlet Kapısında Güvende"
@@ -181,10 +182,15 @@ func build_summary() -> Dictionary:
 	lines.append("Cebinde ₺%d, yatırımları ₺%d, %d aktif kredisi var. %s." % [
 		s.money, s.portfolio_value(), s.loans.size(), s.LIVING_COSTS[s.living]["label"]
 	])
-	if s.assets.get("ev", false):
-		lines.append("Bir ev sahibi oldu; Zargonya'da bu küçük bir mucize.")
-	if s.assets.get("araba", false):
-		lines.append("Kapısının önünde bir araba duruyor.")
+	match s.asset_tier("ev"):
+		1: lines.append("Kendi gecekondusu vardı; tapusu olmasa da evi evdi.")
+		2: lines.append("Bir ev sahibi oldu; Zargonya'da bu küçük bir mucize.")
+		3: lines.append("Bahçeli bir evde yaşadı; komşular onu kıskanırdı.")
+		4: lines.append("Bir villası vardı; nasıl aldığını soran olmadı, soran da cevap alamadı.")
+	match s.asset_tier("araba"):
+		1: lines.append("Kapısının önünde eski ama sadık bir araba duruyor.")
+		2: lines.append("Kapısının önünde bir araba duruyor.")
+		3: lines.append("Lüks arabası mahallede her geçişinde perdeleri araladı.")
 
 	var rel_line: Array = []
 	for id in s.relationships.keys():

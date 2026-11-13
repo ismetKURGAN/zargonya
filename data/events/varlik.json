@@ -1,0 +1,138 @@
+[
+  {
+    "id": "ev_yukselt",
+    "type": "random",
+    "conditions": { "min_age": 25, "has_job": true, "min": { "ev": 1 }, "max": { "ev": 3 } },
+    "probability": 0.012,
+    "cooldown_weeks": 104,
+    "title": "Daha Büyük Bir Ev",
+    "description": "Ev dar gelmeye başladı. Emlakçı vitrine yeni ilanlar asmış; eski evini satıp üstüne koyarsan bir kademe yukarı çıkabilirsin.",
+    "choices": [
+      { "hide_locked": true, "text": "Gecekonduyu satıp bir daireye geç", "requires": { "max": { "ev": 1 } }, "cost": 45000, "set_asset": { "ev": 2 }, "effects": { "ruh": 3, "itibar": 2 } },
+      { "hide_locked": true, "text": "Daireyi satıp bahçeli müstakil eve geç", "requires": { "min": { "ev": 2 }, "max": { "ev": 2 } }, "cost": 80000, "set_asset": { "ev": 3 }, "effects": { "ruh": 3, "itibar": 4 } },
+      { "hide_locked": true, "text": "Konut kredisiyle müstakil eve geç", "requires": { "min": { "ev": 2 }, "max": { "ev": 2 } }, "cost": 15000, "add_loan": { "name": "Konut kredisi", "weekly": 300, "weeks": 520 }, "set_asset": { "ev": 3 }, "effects": { "ruh": 2, "itibar": 3 } },
+      { "hide_locked": true, "text": "Müstakili satıp villaya geç", "requires": { "min": { "ev": 3 } }, "cost": 260000, "set_asset": { "ev": 4 }, "effects": { "ruh": 4, "itibar": 6, "sosyallik": 2 } },
+      { "text": "Olduğun yerde kal", "effects": { "ruh": 1 } }
+    ]
+  },
+  {
+    "id": "araba_yenile",
+    "type": "random",
+    "conditions": { "min_age": 21, "has_job": true, "min": { "araba": 1 }, "max": { "araba": 2 } },
+    "probability": 0.012,
+    "cooldown_weeks": 104,
+    "title": "Arabayı Yenilemek",
+    "description": "Araba her sabah biraz daha geç çalışıyor. Galerici eskisini takasa almaya razı.",
+    "choices": [
+      { "hide_locked": true, "text": "Takasla orta sınıf bir arabaya geç", "requires": { "max": { "araba": 1 } }, "cost": 22000, "set_asset": { "araba": 2 }, "effects": { "itibar": 2, "ruh": 2 } },
+      { "hide_locked": true, "text": "Taşıt kredisiyle orta sınıfa geç", "requires": { "max": { "araba": 1 } }, "cost": 3000, "add_loan": { "name": "Taşıt kredisi", "weekly": 120, "weeks": 156 }, "set_asset": { "araba": 2 }, "effects": { "itibar": 2 } },
+      { "hide_locked": true, "text": "Lüks bir arabaya geç", "requires": { "min": { "araba": 2 } }, "cost": 90000, "set_asset": { "araba": 3 }, "effects": { "itibar": 5, "sosyallik": 3, "ruh": 2 } },
+      { "text": "Eskisi iş görüyor" }
+    ]
+  },
+  {
+    "id": "kentsel_donusum",
+    "type": "random",
+    "conditions": { "min": { "ev": 1 }, "max": { "ev": 1 } },
+    "probability": 0.01,
+    "cooldown_weeks": 260,
+    "title": "Kentsel Dönüşüm",
+    "description": "Mahalleye takım elbiseli adamlar geldi. Müteahhit gecekondunun yerine dikilecek sitede sana bir daire teklif ediyor; belediye ise 'kaçak yapı' raporunu çoktan hazırlamış.",
+    "choices": [
+      { "text": "Anlaş, iki yıl sonra daireni al", "set_asset": { "ev": 2 }, "effects": { "ruh": 4 } },
+      { "text": "Komşularla direnip daha fazlasını iste", "check": { "stat": "sosyallik", "difficulty": 55,
+        "success": { "text": "Mahalle birlik oldu: daire ve üstüne tazminat.", "set_asset": { "ev": 2 }, "baglanti": 3, "effects": { "para": 10000, "ruh": 5 } },
+        "fail": { "text": "Kepçe sabah geldi. Eline geçen enkaz parası oldu.", "set_asset": { "ev": 0 }, "effects": { "para": 3000, "ruh": -8 } } } },
+      { "text": "Müteahhide sat, parayı al", "sell_asset": "ev", "effects": { "ruh": -1 } }
+    ]
+  },
+  {
+    "id": "deprem_gecekondu",
+    "type": "random",
+    "conditions": { "min": { "ev": 1 }, "max": { "ev": 1 } },
+    "probability": 0.003,
+    "cooldown_weeks": 520,
+    "title": "Deprem",
+    "description": "Gece yarısı yer sallandı. Gecekondunun duvarları kağıt gibi yırtıldı; kimse yaralanmadı ama ev artık yok.",
+    "choices": [
+      { "text": "Akrabalarının yanına sığın", "set_asset": { "ev": 0 }, "set_living": "aile", "effects": { "ruh": -6, "rel:anne": 3 } },
+      { "text": "Hemen bir kiralık ev bul", "set_asset": { "ev": 0 }, "set_living": "ev", "effects": { "ruh": -8 } },
+      { "text": "Afet konutu için başvur", "set_asset": { "ev": 0 }, "check": { "stat": "sans", "difficulty": 55,
+        "success": { "text": "Kura sana çıktı: devlet konutundan bir daire.", "set_asset": { "ev": 2 }, "effects": { "ruh": 2 } },
+        "fail": { "text": "Listede adın yoktu. Kiraya çıktın.", "set_living": "ev", "effects": { "ruh": -10, "saglik": -3 } } } }
+    ]
+  },
+  {
+    "id": "deprem_hasar",
+    "type": "random",
+    "conditions": { "min": { "ev": 2 } },
+    "probability": 0.003,
+    "cooldown_weeks": 520,
+    "title": "Deprem Hasarı",
+    "description": "Sarsıntı geçti, evin ayakta. Ama duvarlarda çatlaklar var ve müteahhidin 'deprem yönetmeliğine uygun' sözü artık daha az inandırıcı.",
+    "choices": [
+      { "text": "Hasarı cebinden onar", "cost": 6000, "effects": { "ruh": -2 } },
+      { "text": "Deprem sigortasına başvur", "check": { "stat": "sans", "difficulty": 50,
+        "success": { "text": "Sigorta hasarı karşıladı.", "effects": { "ruh": -1 } },
+        "fail": { "text": "Ekspertiz 'hasar sigorta kapsamı dışında' dedi.", "effects": { "para": -5000, "ruh": -4 } } } },
+      { "text": "Evi zararına sat, kiraya çık", "sell_asset": "ev", "effects": { "para": -8000, "ruh": -5 } }
+    ]
+  },
+  {
+    "id": "borc_ev_sat",
+    "type": "random",
+    "conditions": { "has_asset": "ev", "max": { "para": -5000 } },
+    "probability": 0.08,
+    "cooldown_weeks": 26,
+    "title": "Haciz Kapıda",
+    "description": "Borçlar büyüdü, icra memuru kapıya gelmeden önce bir avukat aradı: 'Evini satarsan her şeyi kurtarabilirsin.'",
+    "choices": [
+      { "text": "Evi sat, borçları kapat", "sell_asset": "ev", "effects": { "ruh": -6 } },
+      { "text": "Dayan, işler düzelecek", "check": { "stat": "sans", "difficulty": 60,
+        "success": { "text": "Bir şekilde idare ettin.", "effects": { "ruh": -2 } },
+        "fail": { "text": "Mahkeme haciz kararı verdi; ev yok pahasına satıldı.", "set_asset": { "ev": 0 }, "effects": { "para": 5000, "ruh": -12, "itibar": -4 } } } }
+    ]
+  },
+  {
+    "id": "borc_araba_sat",
+    "type": "random",
+    "conditions": { "has_asset": "araba", "max": { "para": -2000 } },
+    "probability": 0.08,
+    "cooldown_weeks": 26,
+    "title": "Araba mı, Borç mu?",
+    "description": "Hesap eksiye düştü, benzin parası bile dert. Arabayı satarsan bir nefes alırsın.",
+    "choices": [
+      { "text": "Arabayı sat", "sell_asset": "araba", "effects": { "ruh": -3 } },
+      { "text": "Satma, toplu taşımaya geç", "effects": { "saglik": 1, "ruh": -1 } }
+    ]
+  },
+  {
+    "id": "luks_vergisi",
+    "type": "random",
+    "conditions": { "min_age": 25, "min": { "ev": 4 } },
+    "probability": 0.008,
+    "cooldown_weeks": 260,
+    "title": "Servet Vergisi",
+    "description": "Hükümet 'lüks konut' vergisi çıkardı. Villanın tapusu ilk listede.",
+    "choices": [
+      { "text": "Vergiyi öde", "cost": 15000, "effects": { "ruh": -2, "itibar": 2 } },
+      { "text": "Değerlemeciye bir zarf bırak", "cost": 4000, "rusvet": 5, "check": { "stat": "sans", "difficulty": 45,
+        "success": { "text": "Villa kağıt üstünde müstakil bir ev oldu.", "effects": {} },
+        "fail": { "text": "Zarf kameraya takıldı.", "effects": { "para": -20000, "sicil": -10, "itibar": -6 } } } },
+      { "text": "Villayı sat, vergiden kurtul", "sell_asset": "ev", "effects": { "itibar": -3 } }
+    ]
+  },
+  {
+    "id": "luks_araba_davet",
+    "type": "random",
+    "conditions": { "min_age": 21, "min": { "araba": 3 } },
+    "probability": 0.01,
+    "cooldown_weeks": 104,
+    "title": "Kapıdaki Araba",
+    "description": "Lüks araban bir düğünde herkesin dikkatini çekti. Masana tanımadığın insanlar kartvizit bırakıyor.",
+    "choices": [
+      { "text": "Kartvizitleri topla", "baglanti": 4, "effects": { "sosyallik": 2 } },
+      { "text": "Göze batmamaya çalış", "effects": { "ruh": 1 } }
+    ]
+  }
+]
