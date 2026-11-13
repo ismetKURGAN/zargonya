@@ -2,7 +2,8 @@ extends Control
 
 const SIDE := "Margin/Root/Sidebar/Scroll/VBox/"
 const MAIN := "Margin/Root/MainCol/"
-const MENU := "MenuOverlay/Center/Panel/VBox/"
+const MENU := "MenuOverlay/Center/Row/Panel/VBox/"
+const CARD := "MenuOverlay/Center/Row/CharCard/VBox/"
 
 @onready var portrait: TextureRect = get_node(SIDE + "Portrait")
 @onready var name_label: Label = get_node(SIDE + "NameLabel")
@@ -40,6 +41,13 @@ const MENU := "MenuOverlay/Center/Panel/VBox/"
 @onready var new_game_button: Button = get_node(MENU + "NewGameButton")
 @onready var menu_achievements_button: Button = get_node(MENU + "BottomRow/MenuAchievementsButton")
 @onready var quit_button: Button = get_node(MENU + "BottomRow/QuitButton")
+@onready var menu_panel: PanelContainer = $MenuOverlay/Center/Row/Panel
+@onready var menu_row: BoxContainer = $MenuOverlay/Center/Row
+@onready var char_card: PanelContainer = $MenuOverlay/Center/Row/CharCard
+@onready var card_greeting: Label = get_node(CARD + "Greeting")
+@onready var card_portrait: TextureRect = get_node(CARD + "CardPortrait")
+@onready var card_name: Label = get_node(CARD + "CardName")
+@onready var card_trait: Label = get_node(CARD + "CardTrait")
 
 const STAT_NAMES := { "zeka": "Zeka", "sosyallik": "Sosyallik", "saglik": "Sağlık", "ruh": "Ruh", "finans": "Aile Serveti", "para": "Para" }
 const STAT_ORDER := ["zeka", "sosyallik", "saglik", "ruh", "finans"]
@@ -107,6 +115,8 @@ func _ready() -> void:
 	quit_button.pressed.connect(func(): get_tree().quit())
 	difficulty_option.item_selected.connect(func(_i): _update_difficulty_info())
 	gender_option.item_selected.connect(func(_i): _fill_character_option())
+	character_option.item_selected.connect(func(_i): _update_char_card())
+	_build_paper_menu()
 	_fill_character_option()
 	GameState.stats_changed.connect(_update_ui)
 	Achievements.unlocked.connect(func(n): _log("[color=#8a5a10]★ Başarım açıldı: %s[/color]" % n))
@@ -170,6 +180,161 @@ func _open_menu(can_continue: bool = true) -> void:
 
 func _close_menu() -> void:
 	menu_overlay.visible = false
+
+
+## Menüyü kat kat yırtık kağıttan kurar: panelin arkasında üç yaprak, başlık şeridi,
+## kağıt şerit düğmeler ve karşılayan karakter kartı.
+func _build_paper_menu() -> void:
+	var empty := StyleBoxEmpty.new()
+	empty.content_margin_left = 34
+	empty.content_margin_right = 34
+	empty.content_margin_top = 30
+	empty.content_margin_bottom = 30
+	menu_panel.add_theme_stylebox_override("panel", empty)
+	char_card.add_theme_stylebox_override("panel", empty)
+	_add_sheets(menu_panel, [
+		[Color("#2E3B55"), -3.2, Vector2(-14, -10), 3, 0.0],
+		[Color("#D2A03A"), 2.1, Vector2(-6, -14), 5, 0.0],
+		[Color("#F3E7CC"), -0.6, Vector2(0, 0), 7, 0.05],
+	])
+	_add_sheets(char_card, [
+		[Color("#4E8C88"), 4.0, Vector2(-10, -12), 21, 0.0],
+		[Color("#EAD9B5"), 1.2, Vector2(0, 0), 23, 0.07],
+	])
+
+	var title: Label = get_node(MENU + "MenuTitle")
+	title.add_theme_color_override("font_color", Color("#EAD9B5"))
+	_paper_behind(title, Color("#8E3B3B"), 31, -1.4, Vector2(18, 8), 6.0)
+	var subtitle: Label = get_node(MENU + "MenuSubtitle")
+	subtitle.add_theme_color_override("font_color", Color("#2E3B55"))
+
+	var light := Color("#FBF3E1")
+	_paper_button(continue_button, Color("#4E8C88"), light, 41, 0.8)
+	_paper_button(new_game_button, Color("#B8674A"), light, 43, -0.7)
+	_paper_button(menu_achievements_button, Color("#D6D2C8"), Color("#2B2622"), 45, -1.2)
+	_paper_button(quit_button, Color("#D6D2C8"), Color("#2B2622"), 47, 1.0)
+	var i := 0
+	for ctrl in [name_edit, gender_option, character_option, difficulty_option]:
+		i += 1
+		_paper_field(ctrl, 50 + i, [-0.5, 0.4, -0.3, 0.5][i - 1])
+	for sep_name in ["Sep", "Sep2"]:
+		var sep: HSeparator = get_node(MENU + sep_name)
+		sep.add_theme_constant_override("separation", 14)
+
+	card_greeting.add_theme_color_override("font_color", Color("#2B2622"))
+	_paper_behind(card_greeting, Color("#FBF6EA"), 61, -1.5, Vector2(10, 8), 3.0)
+	card_name.add_theme_color_override("font_color", Color("#2E3B55"))
+	card_trait.add_theme_color_override("font_color", Color("#5A4A36"))
+	menu_overlay.resized.connect(_layout_menu)
+	_layout_menu()
+	_update_char_card()
+
+
+func _add_sheets(container: Control, sheets: Array) -> void:
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	container.add_child(holder)
+	container.move_child(holder, 0)
+	for sh in sheets:
+		var p := TornPaper.new()
+		p.paper_color = sh[0]
+		p.tilt_degrees = sh[1]
+		p.paper_seed = sh[3]
+		p.fold = sh[4]
+		p.tear = 6.0
+		p.shadow = Vector2(6, 9)
+		holder.add_child(p)
+		p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var grow: Vector2 = sh[2]
+		p.offset_left = grow.x
+		p.offset_top = grow.y
+		p.offset_right = -grow.x * 0.6
+		p.offset_bottom = -grow.y * 0.4
+
+
+func _paper_behind(ctrl: Control, color: Color, seed_value: int, tilt: float, pad: Vector2, tear_amp: float) -> TornPaper:
+	var p := TornPaper.new()
+	p.paper_color = color
+	p.paper_seed = seed_value
+	p.tilt_degrees = tilt
+	p.tear = tear_amp
+	p.shadow = Vector2(3, 4)
+	p.show_behind_parent = true
+	ctrl.add_child(p)
+	p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	p.offset_left = -pad.x
+	p.offset_right = pad.x
+	p.offset_top = -pad.y
+	p.offset_bottom = pad.y
+	return p
+
+
+func _paper_button(btn: Button, color: Color, text_color: Color, seed_value: int, tilt: float) -> void:
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_top = 9
+	sb.content_margin_bottom = 10
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		btn.add_theme_stylebox_override(st, sb)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		btn.add_theme_color_override(c, text_color)
+	var p := _paper_behind(btn, color, seed_value, tilt, Vector2(0, 0), 3.0)
+	p.fold = 0.08
+
+
+func _paper_field(ctrl: Control, seed_value: int, tilt: float) -> void:
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_top = 7
+	sb.content_margin_bottom = 8
+	sb.content_margin_left = 12
+	sb.content_margin_right = 12
+	var styles := ["normal", "hover", "pressed", "focus", "read_only"]
+	for st in styles:
+		ctrl.add_theme_stylebox_override(st, sb)
+	var ink := Color("#2B2622")
+	for c in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		ctrl.add_theme_color_override(c, ink)
+	ctrl.add_theme_color_override("font_placeholder_color", Color(ink, 0.45))
+	var p := _paper_behind(ctrl, Color("#FFFBF1"), seed_value, tilt, Vector2(0, 0), 2.0)
+	p.shadow = Vector2(1, 2)
+	p.shadow_alpha = 0.35
+
+
+## Dikey ekranda (telefon) karakter kartı menünün üstüne geçer; menü ekrana sığacak kadar ölçeklenir.
+func _layout_menu() -> void:
+	var area := menu_overlay.size
+	var portrait_screen := area.x < area.y * 0.9
+	menu_row.vertical = portrait_screen
+	card_portrait.custom_minimum_size.y = 150.0 if portrait_screen else 230.0
+	await get_tree().process_frame
+	var need := menu_row.get_combined_minimum_size()
+	if need.x <= 0 or need.y <= 0:
+		return
+	var fit := minf(area.x * 0.9 / need.x, area.y * 0.9 / need.y)
+	if not portrait_screen:
+		fit = minf(fit, 1.0)
+	menu_row.pivot_offset = menu_row.size / 2.0
+	menu_row.scale = Vector2(fit, fit)
+
+
+func _update_char_card() -> void:
+	var gender: String = GENDERS[gender_option.selected]
+	var id := _selected_character()
+	if id == "":
+		var roster: Array = GameState.ROSTER[gender]
+		card_portrait.texture = load(PORTRAIT_PATH % [roster[0], "yetiskin"])
+		card_portrait.modulate = Color(0.24, 0.21, 0.19, 0.9)
+		card_name.text = "Rastgele"
+		card_trait.text = "Kim olacağını kader seçsin"
+		card_greeting.text = "Kâğıdı kim katlarsa hayat ona benzer. Hazır mısın?"
+		return
+	var parts: PackedStringArray = String(CHARACTER_NAMES.get(id, id)).split(" · ")
+	card_portrait.texture = load(PORTRAIT_PATH % [id, "yetiskin"])
+	card_portrait.modulate = Color.WHITE
+	card_name.text = parts[0]
+	card_trait.text = parts[1] if parts.size() > 1 else ""
+	card_greeting.text = "Merhaba, ben %s. Bu hayatı birlikte katlayalım mı?" % parts[0]
 
 
 func _update_difficulty_info() -> void:
@@ -435,6 +600,8 @@ func _fill_character_option() -> void:
 	for id in GameState.ROSTER[GENDERS[gender_option.selected]]:
 		character_option.add_item(CHARACTER_NAMES.get(id, id))
 	character_option.select(0)
+	if card_portrait and card_name:
+		_update_char_card()
 
 
 func _selected_character() -> String:
