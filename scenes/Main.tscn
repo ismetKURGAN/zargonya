@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/Main.gd" id="1"]
 [ext_resource type="Theme" path="res://themes/paper_theme.tres" id="2"]
 [ext_resource type="Shader" path="res://shaders/paper.gdshader" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/MenuBackdrop.gd" id="4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_paper"]
 shader = ExtResource("3")
@@ -270,12 +271,13 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Dim" type="ColorRect" parent="MenuOverlay"]
+[node name="Backdrop" type="Control" parent="MenuOverlay"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.2, 0.14, 0.08, 0.55)
+mouse_filter = 2
+script = ExtResource("4")
 
 [node name="Center" type="CenterContainer" parent="MenuOverlay"]
 layout_mode = 1
@@ -283,63 +285,105 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="MenuOverlay/Center"]
-custom_minimum_size = Vector2(460, 0)
+[node name="Row" type="BoxContainer" parent="MenuOverlay/Center"]
+layout_mode = 2
+theme_override_constants/separation = 34
+alignment = 1
+
+[node name="CharCard" type="PanelContainer" parent="MenuOverlay/Center/Row"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="VBox" type="VBoxContainer" parent="MenuOverlay/Center/Row/CharCard"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Greeting" type="Label" parent="MenuOverlay/Center/Row/CharCard/VBox"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 3
+horizontal_alignment = 1
+text = "-"
+
+[node name="CardPortrait" type="TextureRect" parent="MenuOverlay/Center/Row/CharCard/VBox"]
+custom_minimum_size = Vector2(0, 230)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CardName" type="Label" parent="MenuOverlay/Center/Row/CharCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 1
+text = "-"
+
+[node name="CardTrait" type="Label" parent="MenuOverlay/Center/Row/CharCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
+text = "-"
+
+[node name="Panel" type="PanelContainer" parent="MenuOverlay/Center/Row"]
+custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="MenuOverlay/Center/Panel"]
+[node name="VBox" type="VBoxContainer" parent="MenuOverlay/Center/Row/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="MenuTitle" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="MenuTitle" type="Label" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
 theme_override_font_sizes/font_size = 40
 text = "ZARGONYA"
 horizontal_alignment = 1
 
-[node name="MenuSubtitle" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="MenuSubtitle" type="Label" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
 theme_override_font_sizes/font_size = 18
 text = "Kağıttan Bir Hayat"
 horizontal_alignment = 1
+vertical_alignment = 2
+custom_minimum_size = Vector2(0, 34)
 
-[node name="ContinueButton" type="Button" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="ContinueButton" type="Button" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Devam Et"
 
-[node name="ContinueInfo" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="ContinueInfo" type="Label" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
 theme_override_font_sizes/font_size = 14
 text = "-"
 horizontal_alignment = 1
 
-[node name="Sep" type="HSeparator" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="Sep" type="HSeparator" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 
-[node name="NewLifeTitle" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="NewLifeTitle" type="Label" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "Yeni bir hayat"
 
-[node name="NameEdit" type="LineEdit" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="NameEdit" type="LineEdit" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 placeholder_text = "İsim (boş bırakırsan rastgele seçilir)"
 max_length = 20
 
-[node name="GenderOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="GenderOption" type="OptionButton" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 
-[node name="CharacterOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="CharacterOption" type="OptionButton" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 
-[node name="DifficultyOption" type="OptionButton" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="DifficultyOption" type="OptionButton" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 
-[node name="DifficultyInfo" type="Label" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="DifficultyInfo" type="Label" parent="MenuOverlay/Center/Row/Panel/VBox"]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
@@ -347,24 +391,24 @@ theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 text = "-"
 
-[node name="NewGameButton" type="Button" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="NewGameButton" type="Button" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "7 yaşından başla"
 
-[node name="Sep2" type="HSeparator" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="Sep2" type="HSeparator" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 
-[node name="BottomRow" type="HBoxContainer" parent="MenuOverlay/Center/Panel/VBox"]
+[node name="BottomRow" type="HBoxContainer" parent="MenuOverlay/Center/Row/Panel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="MenuAchievementsButton" type="Button" parent="MenuOverlay/Center/Panel/VBox/BottomRow"]
+[node name="MenuAchievementsButton" type="Button" parent="MenuOverlay/Center/Row/Panel/VBox/BottomRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Başarımlar"
 
-[node name="QuitButton" type="Button" parent="MenuOverlay/Center/Panel/VBox/BottomRow"]
+[node name="QuitButton" type="Button" parent="MenuOverlay/Center/Row/Panel/VBox/BottomRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Çıkış"
