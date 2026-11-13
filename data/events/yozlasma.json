@@ -23,7 +23,7 @@
         "text": "Bir kadroya yerleştirsin",
         "requires": { "has_job": false, "min_age": 18, "max_age": 64 },
         "torpil": 9,
-        "set_flags": ["torpilli_is", "torpil_kullandi"],
+        "set_flags": ["torpilli_is", "torpil_kullandi", "memur", "torpilli_memur"],
         "set_job": { "title": "Torpille girilen kadro", "salary": 400 },
         "set_life_stage": "kariyer",
         "effects": { "itibar": -2 }

@@ -31,6 +31,7 @@ func _run() -> void:
 	_check(gs.FEMALE_NAMES.has(gs.character_name), "boş isim → kadın isim havuzundan rastgele (%s)" % gs.character_name)
 	_check(gs.ROSTER["female"].has(gs.character_id), "kadın karakter seçildi (%s)" % gs.character_id)
 	gs.reset_new_game("male", "normal", "  Zorbey ", "tolga")
+	gs.family = { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
 	_check(gs.character_name == "Zorbey", "verilen isim korunur")
 	_check(gs.character_id == "tolga", "seçilen karakter korunur")
 

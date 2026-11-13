@@ -340,7 +340,8 @@
         },
         "set_flags": [
           "memur",
-          "referansli"
+          "referansli",
+          "torpilli_memur"
         ],
         "effects": {
           "sicil": -8,

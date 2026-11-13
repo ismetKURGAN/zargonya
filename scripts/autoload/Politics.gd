@@ -51,6 +51,14 @@ func yearly(inflation: float) -> Array:
 		headlines.append("Büyüme rakamları beklentinin üzerinde geldi.")
 	if s.get_value("issizlik") > 60:
 		headlines.append("Genç işsizliği tarihi zirvede.")
+	var weeks_left := s.next_election_week - s.current_week
+	if s.get_value("siyasi_iklim") < 30 and weeks_left > GameState.WEEKS_PER_YEAR * 1.5 and _rng.randf() < 0.25:
+		s.next_election_week = s.current_week + 26
+		weeks_left = 26
+		headlines.append("Koalisyon çöktü, hükümet krizi! Meclis erken seçim kararı aldı: sandık 6 ay sonra.")
+	if weeks_left <= GameState.WEEKS_PER_YEAR:
+		var climate := s.get_value("siyasi_iklim")
+		headlines.append("Seçim anketleri: " + ("iktidar rahat önde." if climate >= 55 else ("başa baş, kararsızlar belirleyecek." if climate >= 40 else "iktidar ilk kez açık ara geride!")))
 	if _rng.randf() < 0.3:
 		headlines.append(apply_random_policy())
 	headlines.append(FLAVOR_HEADLINES[_rng.randi_range(0, FLAVOR_HEADLINES.size() - 1)])
@@ -113,6 +121,9 @@ func run_election(vote: String) -> String:
 	var text := "SONUÇ: İktidar değişti! Bürokraside büyük 'temizlik' başlayacağı konuşuluyor. "
 	text += apply_random_policy() + " "
 
+	text += _family_regime_shock() + " "
+	text += _purge_torpilli_memur() + " "
+
 	if s.flags.has("torpilli_akademisyen"):
 		_reschedule("academic_shortcut_consequence", 12)
 	if s.flags.has("memur") and s.get_value("siyasi_egilim") >= POLITICAL_SIDE_THRESHOLD:
@@ -120,6 +131,55 @@ func run_election(vote: String) -> String:
 	if s.flags.has("memur") and s.get_value("siyasi_egilim") <= -POLITICAL_SIDE_THRESHOLD:
 		s.scheduled_events.append({ "trigger_week": s.current_week + 20, "event_id": "terfi_yeni_iktidar" })
 	return text
+
+
+## İktidar değişince ailenin kaderi de değişir: eski iktidara yakın aile servetini kaybeder,
+## muhalif aile yeni düzende yükselir. Ailenin duruşu artık yeni iktidara göre tersine döner.
+func _family_regime_shock() -> String:
+	var s := GameState
+	var stance: String = s.family.get("stance", "tarafsiz")
+	var closeness := int(s.family.get("closeness", 0))
+	var before := s.wealth_name()
+	match stance:
+		"yandas":
+			var loss := 10 + int(closeness * 0.35)
+			var hidden := s.flags.has("varlik_kacirildi")
+			if hidden:
+				loss = int(loss / 2.0)
+				s.flags.erase("varlik_kacirildi")
+			s.stats["finans"] = clampi(s.get_value("finans") - loss, 0, 100)
+			s.modify_stat("baglanti", -int(closeness / 5.0))
+			s.modify_stat("ruh", -4)
+			s.family["stance"] = "muhalif"
+			s.family["closeness"] = int(closeness / 2.0)
+			var text := "Ailen eski iktidara yakındı: ihaleler iptal edildi, aile şirketine soruşturma açıldı, tanıdıklar telefonu açmıyor. (Aile serveti -%d: %s → %s)" % [loss, before, s.wealth_name()]
+			if hidden:
+				text += " Akrabaların üstüne geçirilen mallar sayesinde her şey gitmedi."
+			return text
+		"muhalif":
+			var gain := 4 + int(closeness * 0.2)
+			s.stats["finans"] = clampi(s.get_value("finans") + gain, 0, 100)
+			s.modify_stat("baglanti", int(closeness / 6.0))
+			s.modify_stat("ruh", 3)
+			s.family["stance"] = "yandas"
+			s.family["closeness"] = int(closeness / 2.0)
+			return "Ailenin yıllarca desteklediği muhalefet artık iktidarda. Babanın telefonu susmuyor, kapılar bir bir açılıyor. (Aile serveti +%d: %s → %s)" % [gain, before, s.wealth_name()]
+	return "Ailen siyasete hiç bulaşmamıştı; değişim evinizin kapısını çalmadı."
+
+
+## Torpille girilen devlet kadroları yeni iktidarın ilk temizlik listesindedir.
+func _purge_torpilli_memur() -> String:
+	var s := GameState
+	if not (s.flags.has("torpilli_memur") and s.flags.has("memur") and s.has_job()):
+		return ""
+	var title := String(s.job["title"])
+	s.job = { "title": "", "salary": 0 }
+	s.flags.erase("memur")
+	s.flags.erase("torpilli_memur")
+	s.add_flag("kadrodan_atildi")
+	s.modify_stat("ruh", -8)
+	s.modify_stat("itibar", -6)
+	return "Torpille girdiğin kadro (%s) yeni iktidarın ilk listesindeydi: işten çıkarıldın. (ruh -8)" % title
 
 
 ## Zamanlanmış bir olayı öne çeker (yoksa ekler).

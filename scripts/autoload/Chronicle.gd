@@ -59,6 +59,8 @@ const FLAG_STORIES := {
 	"torpilli_akademisyen": "Akademiye torpille girdi.",
 	"akademisyen": "Akademisyenliğe kendi emeğiyle girdi.",
 	"memur": "Devlet kapısında memur oldu.",
+	"kadrodan_atildi": "Torpille girdiği kadrodan, iktidar değişince atıldı.",
+	"varlik_kacirildi": "Ailenin mallarını akrabaların üstüne geçirdi.",
 	"sicil_lekeli": "Adı bir soruşturma listesinde geçti.",
 	"icralik": "İcralık oldu.",
 	"gozalti": "Öğrencilikte bir gece nezarette kaldı.",
@@ -159,6 +161,10 @@ func build_summary() -> Dictionary:
 	elif s.ending_reason == "olum":
 		intro = "%s, %d yaşında hayata gözlerini yumdu. %s" % [s.character_name, s.get_age(), _farewell()]
 	lines.append(intro)
+	var origin := int(s.family.get("origin", 2))
+	var now := s.wealth_tier()
+	var path := "ve öyle kaldı" if now == origin else ("ama aile bir gün %s oldu" % s.wealth_name(now).to_lower())
+	lines.append("%s bir ailede doğdu, %s." % [s.wealth_name(origin), path])
 
 	var edu := "Üniversiteye hiç yerleşemedi."
 	for t in [["uni_iyi", "İyi bir üniversiteden"], ["uni_orta", "Orta halli bir üniversiteden"], ["uni_kotu", "Taşradaki yeni bir üniversiteden"]]:

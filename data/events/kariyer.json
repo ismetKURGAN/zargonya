@@ -420,7 +420,11 @@
         "set_job": {
           "title": "Memur (referanslı)",
           "salary": 380
-        }
+        },
+        "set_flags": [
+          "memur",
+          "torpilli_memur"
+        ]
       },
       {
         "text": "Kendi işini kur (kafe)",
