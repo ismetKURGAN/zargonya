@@ -2,7 +2,14 @@
   {
     "id": "aile_secim_endisesi",
     "type": "random",
-    "conditions": { "min_age": 12, "family_stance": "yandas", "election_within": 52, "max": { "siyasi_iklim": 44 } },
+    "conditions": {
+      "min_age": 12,
+      "family_stance": "yandas",
+      "election_within": 52,
+      "max": {
+        "siyasi_iklim": 44
+      }
+    },
     "probability": 0.06,
     "cooldown_weeks": 156,
     "title": "Evde Seçim Telaşı",
@@ -11,28 +18,51 @@
       {
         "text": "Malları akrabaların üstüne geçirmesini öner",
         "rusvet": 4,
-        "set_flags": ["varlik_kacirildi"],
-        "effects": { "rel:baba": 3 }
+        "set_flags": [
+          "varlik_kacirildi"
+        ],
+        "effects": {
+          "rel:baba": 3
+        }
       },
       {
         "text": "Muhalefetle de görüşsün, iki tarafa da oynasın",
         "check": {
           "stat": "sosyallik",
           "difficulty": 55,
-          "success": { "text": "Baban birkaç yemeğe gitti; artık 'tarafsız işadamı' diye anılıyor.", "family_closeness": -30, "baglanti": 3 },
-          "fail": { "text": "Eski dostlar duydu, yeni dostlar inanmadı.", "family_closeness": -10, "effects": { "rel:baba": -3 } }
+          "success": {
+            "text": "Baban birkaç yemeğe gitti; artık 'tarafsız işadamı' diye anılıyor.",
+            "family_closeness": -30,
+            "baglanti": 3
+          },
+          "fail": {
+            "text": "Eski dostlar duydu, yeni dostlar inanmadı.",
+            "family_closeness": -10,
+            "effects": {
+              "rel:baba": -3
+            }
+          }
         }
       },
       {
         "text": "'Siyaset babamın işi' de, karışma",
-        "effects": { "ruh": -1 }
+        "effects": {
+          "ruh": -1
+        }
       }
     ]
   },
   {
     "id": "aile_muhalif_umut",
     "type": "random",
-    "conditions": { "min_age": 12, "family_stance": "muhalif", "election_within": 52, "max": { "siyasi_iklim": 44 } },
+    "conditions": {
+      "min_age": 12,
+      "family_stance": "muhalif",
+      "election_within": 52,
+      "max": {
+        "siyasi_iklim": 44
+      }
+    },
     "probability": 0.06,
     "cooldown_weeks": 156,
     "title": "Bu Sefer Olacak",
@@ -42,24 +72,41 @@
         "text": "Ailenle mitinge git",
         "family_closeness": 10,
         "baglanti": 3,
-        "effects": { "siyasi_egilim": -10, "ruh": 3, "rel:baba": 4, "sicil": -3 }
+        "effects": {
+          "siyasi_egilim": -10,
+          "ruh": 3,
+          "rel:baba": 4,
+          "sicil": -3
+        }
       },
       {
         "text": "Sandık görevlisi olarak gönüllü yaz",
-        "requires": { "min_age": 18 },
+        "requires": {
+          "min_age": 18
+        },
         "family_closeness": 5,
-        "effects": { "siyasi_egilim": -5, "itibar": 3, "rel:baba": 2 }
+        "effects": {
+          "siyasi_egilim": -5,
+          "itibar": 3,
+          "rel:baba": 2
+        }
       },
       {
         "text": "Uzak dur, adın listelere girmesin",
-        "effects": { "rel:baba": -3 }
+        "effects": {
+          "rel:baba": -3
+        }
       }
     ]
   },
   {
     "id": "aile_gozalti",
     "type": "random",
-    "conditions": { "min_age": 10, "family_stance": "muhalif", "family_min_closeness": 55 },
+    "conditions": {
+      "min_age": 10,
+      "family_stance": "muhalif",
+      "family_min_closeness": 55
+    },
     "probability": 0.004,
     "cooldown_weeks": 520,
     "title": "Sabaha Karşı Kapı",
@@ -68,21 +115,42 @@
       {
         "text": "İyi bir avukat tutun",
         "cost": 800,
-        "effects": { "ruh": -4, "rel:baba": 6, "finans": -3 }
+        "effects": {
+          "ruh": -4,
+          "rel:baba": 6,
+          "finans": -3
+        }
       },
       {
         "text": "Bir tanıdığı ara, araya girsin",
-        "requires": { "can_torpil": true },
+        "requires": {
+          "can_torpil": true
+        },
         "torpil": 5,
-        "effects": { "ruh": -2, "rel:baba": 4 }
+        "effects": {
+          "ruh": -2,
+          "rel:baba": 4
+        }
       },
       {
         "text": "Bekle, kendiliğinden bırakılır",
         "check": {
           "stat": "sans",
           "difficulty": 50,
-          "success": { "text": "Akşam serbest bırakıldı. Kimse ne olduğunu açıklamadı.", "effects": { "ruh": -3 } },
-          "fail": { "text": "Tutuklandı. Dava aylar sürecek; aile işi sekteye uğradı.", "effects": { "ruh": -10, "finans": -10, "rel:baba": -2 } }
+          "success": {
+            "text": "Akşam serbest bırakıldı. Kimse ne olduğunu açıklamadı.",
+            "effects": {
+              "ruh": -3
+            }
+          },
+          "fail": {
+            "text": "Tutuklandı. Dava aylar sürecek; aile işi sekteye uğradı.",
+            "effects": {
+              "ruh": -10,
+              "finans": -10,
+              "rel:baba": -2
+            }
+          }
         }
       }
     ]
@@ -90,7 +158,14 @@
   {
     "id": "aile_ihale",
     "type": "random",
-    "conditions": { "min_age": 10, "family_stance": "yandas", "family_min_closeness": 50, "max": { "finans": 85 } },
+    "conditions": {
+      "min_age": 10,
+      "family_stance": "yandas",
+      "family_min_closeness": 50,
+      "max": {
+        "finans": 85
+      }
+    },
     "probability": 0.006,
     "cooldown_weeks": 260,
     "title": "Babana İhale Çıktı",
@@ -99,18 +174,32 @@
       {
         "text": "Kutlamaya katıl, sorgulama",
         "rusvet": 3,
-        "effects": { "finans": 8, "rel:baba": 3 }
+        "effects": {
+          "finans": 8,
+          "rel:baba": 3
+        }
       },
       {
         "text": "Bunun doğru olmadığını söyle",
-        "effects": { "finans": 6, "rel:baba": -8, "sicil": 3, "ruh": 2 }
+        "effects": {
+          "finans": 6,
+          "rel:baba": -8,
+          "sicil": 3,
+          "ruh": 2
+        }
       }
     ]
   },
   {
     "id": "aile_yoksulluk",
     "type": "random",
-    "conditions": { "min_age": 8, "max_age": 17, "max": { "finans": 19 } },
+    "conditions": {
+      "min_age": 8,
+      "max_age": 17,
+      "max": {
+        "finans": 19
+      }
+    },
     "probability": 0.01,
     "cooldown_weeks": 104,
     "title": "Okul Gezisi",
@@ -118,24 +207,43 @@
     "choices": [
       {
         "text": "Gitmeyeceğim de, aileni sıkma",
-        "effects": { "ruh": -3, "rel:anne": 5 }
+        "effects": {
+          "ruh": -3,
+          "rel:anne": 5
+        }
       },
       {
         "text": "Harçlığından biriktirdiğinle git",
         "cost": 30,
-        "effects": { "zeka": 2, "sosyallik": 2 }
+        "effects": {
+          "zeka": 2,
+          "sosyallik": 2
+        }
       },
       {
         "text": "Hafta sonu pazarda çalışıp parayı çıkar",
-        "requires": { "min_age": 12 },
-        "effects": { "saglik": -2, "sosyallik": 2, "para": 30, "ruh": 1 }
+        "requires": {
+          "min_age": 12
+        },
+        "effects": {
+          "saglik": -2,
+          "sosyallik": 2,
+          "para": 30,
+          "ruh": 1
+        }
       }
     ]
   },
   {
     "id": "aile_zenginlik",
     "type": "random",
-    "conditions": { "min_age": 8, "max_age": 17, "min": { "finans": 80 } },
+    "conditions": {
+      "min_age": 8,
+      "max_age": 17,
+      "min": {
+        "finans": 80
+      }
+    },
     "probability": 0.01,
     "cooldown_weeks": 104,
     "title": "Yaz Okulu İsviçre'de",
@@ -143,12 +251,113 @@
     "choices": [
       {
         "text": "Git",
-        "effects": { "zeka": 4, "sosyallik": 2, "baglanti": 3, "finans": -2 }
+        "effects": {
+          "zeka": 4,
+          "sosyallik": 2,
+          "baglanti": 3,
+          "finans": -2
+        }
       },
       {
         "text": "Yazı mahalledeki arkadaşlarınla geçir",
-        "effects": { "sosyallik": 3, "ruh": 3, "rel:arkadas": 5 }
+        "effects": {
+          "sosyallik": 3,
+          "ruh": 3,
+          "rel:arkadas": 5
+        }
       }
     ]
+  },
+  {
+    "id": "hukumet_dustu_gunu",
+    "type": "scheduled",
+    "title": "Yeni Hükümetin İlk Günü",
+    "description": "Öğle arası. İşte, okulda, kahvede herkes aynı şeyi konuşuyor: kim gidecek, kim kalacak, kimin telefonu artık açılmayacak.",
+    "choices": [
+      {
+        "text": "Yeni yönetime yakın biriyle tanışmanın yolunu bul",
+        "enerji": 2,
+        "requires": {
+          "min_age": 16
+        },
+        "baglanti": 4,
+        "effects": {
+          "sicil": -2,
+          "siyasi_egilim": 5
+        }
+      },
+      {
+        "text": "Eski iktidarı açıkça savun",
+        "enerji": 1,
+        "effects": {
+          "itibar": -2,
+          "ruh": 2,
+          "siyasi_egilim": -5
+        }
+      },
+      {
+        "text": "Sessiz kal, kimseyle tartışma"
+      }
+    ],
+    "critical_day": {
+      "energy": 3,
+      "sabah": {
+        "description": "Sabah haberleri: yeni hükümet ilk kararnamelerini açıklıyor. Döviz kurları oynak, bankaların önünde kuyruk var.",
+        "choices": [
+          {
+            "text": "Bankaya koş, birikiminin bir kısmını dövize çevir",
+            "enerji": 1,
+            "requires": {
+              "min_age": 18,
+              "min": {
+                "para": 1500
+              }
+            },
+            "invest": {
+              "doviz": 1000
+            }
+          },
+          {
+            "text": "Aileni ara, nasıl olduklarını sor",
+            "enerji": 1,
+            "effects": {
+              "rel:anne": 3,
+              "ruh": 1
+            }
+          },
+          {
+            "text": "Hiçbir şey olmamış gibi güne başla"
+          }
+        ]
+      },
+      "aksam": {
+        "description": "Akşam sofrası. Televizyonda aynı görüntüler dönüyor; kimse yemeğine dokunmuyor.",
+        "choices": [
+          {
+            "text": "Ailene moral ver",
+            "enerji": 1,
+            "effects": {
+              "rel:anne": 3,
+              "rel:baba": 3,
+              "ruh": 1
+            }
+          },
+          {
+            "text": "Geleceğini yeniden planla",
+            "enerji": 1,
+            "effects": {
+              "zeka": 1,
+              "ruh": 1
+            }
+          },
+          {
+            "text": "Erkenden yat",
+            "effects": {
+              "saglik": 1
+            }
+          }
+        ]
+      }
+    }
   }
 ]
