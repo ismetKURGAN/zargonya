@@ -438,8 +438,12 @@ func _process_next_event() -> void:
 		_update_ui()
 		GameState.save_game()
 		return
+	var next: Dictionary = event_queue.pop_front()
+	if next.has("day") and next["day"].get("ended", false):
+		_process_next_event()
+		return
 	_set_controls_enabled(false)
-	_show_event(event_queue.pop_front())
+	_show_event(next)
 
 
 # --- Olay paneli -------------------------------------------------------------
@@ -450,6 +454,10 @@ func _show_event(ev: Dictionary) -> void:
 	var desc := EventEngine.format_text(ev.get("description", ""))
 	if ev.get("id", "") == "yatirim_menusu":
 		desc += "\n\nPortföyün: %s\nNakit: ₺%d" % [Economy.portfolio_text(), GameState.money]
+	if ev.has("day"):
+		var day: Dictionary = ev["day"]
+		event_title_label.text += "   " + "●".repeat(int(day["energy"])) + "○".repeat(int(day["max"]) - int(day["energy"]))
+		desc = "KRİTİK GÜN · %s · Enerji %d/%d\n\n%s" % [ev.get("phase", ""), int(day["energy"]), int(day["max"]), desc]
 	event_desc_label.text = desc
 
 	var voices: Array = Chronicle.get_inner_voices(ev)
@@ -471,6 +479,8 @@ func _show_event(ev: Dictionary) -> void:
 		var cost := EventEngine.get_cost(choice)
 		if cost > 0:
 			prefix = "(₺%d) " % cost + prefix
+		if int(choice.get("enerji", 0)) > 0:
+			prefix = "(Enerji %d) " % int(choice["enerji"]) + prefix
 		var text := prefix + EventEngine.format_text(choice.get("text", "Devam et"))
 		if not EventEngine.is_choice_available(choice):
 			text = "[KİLİTLİ] " + text
