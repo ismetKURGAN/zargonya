@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -49,6 +49,7 @@ func check_events() -> Array:
 	if hint != "":
 		GameState.message("~ " + hint)
 	if week % GameState.WEEKS_PER_YEAR == 0:
+		GameState.yearly_aging(_rng)
 		var inflation: float = Economy.yearly()
 		triggered.append(Politics.build_newspaper(Politics.yearly(inflation)))
 	if Politics.is_election_due():
@@ -400,6 +401,8 @@ func _apply_outcome(choice: Dictionary) -> String:
 	if choice.has("rent_increase"):
 		s.rent_extra += s.scaled(choice["rent_increase"])
 
+	if choice.get("retire", false):
+		result += GameState.retire()
 	if choice.has("set_life_stage"):
 		GameState.life_stage = String(choice["set_life_stage"])
 

@@ -51,7 +51,7 @@ const REL_COLOR := Color(0.68, 0.3, 0.3)
 const REL_TYPE_NAMES := { "aile": "Aile", "arkadas": "Arkadaş", "partner": "Sevgili", "es": "Eş", "cocuk": "Çocuk" }
 const STAGE_NAMES := {
 	"dogum": "Çocukluk", "ilkokul": "İlkokul", "ortaokul": "Ortaokul", "lise": "Lise", "universite": "Üniversite",
-	"mezun_hazirlik": "Mezuniyet sonrası hazırlık", "calisma": "Çalışma hayatı", "kariyer": "Kariyer",
+	"mezun_hazirlik": "Mezuniyet sonrası hazırlık", "calisma": "Çalışma hayatı", "kariyer": "Kariyer", "emeklilik": "Emeklilik",
 }
 const GENDERS := ["male", "female"]
 const GENDER_LABELS := ["Erkek", "Kadın"]
@@ -534,6 +534,8 @@ func _update_ui() -> void:
 		stat_values[key].text = txt
 
 	var job_text := "İşsiz" if not s.has_job() else "%s (₺%d/hf)" % [s.job["title"], int(s.job["salary"])]
+	if s.pension > 0 and not s.has_job():
+		job_text = "Emekli (₺%d/hf aylık)" % s.pension
 	var owned: Array = []
 	if s.assets.get("ev", false):
 		owned.append("ev")

@@ -59,7 +59,7 @@
   {
     "id": "kuzen_coin",
     "type": "random",
-    "conditions": { "min_age": 18 },
+    "conditions": { "max_age": 60, "min_age": 18 },
     "probability": 0.012,
     "cooldown_weeks": 104,
     "title": "Kuzenin Coin'i",
@@ -73,7 +73,7 @@
   {
     "id": "cocuk_karari",
     "type": "random",
-    "conditions": { "min_age": 23, "flags_all": ["evli"], "flags_none": ["cocuk", "cocuk_bekleniyor", "cocuk_istemiyor"] },
+    "conditions": { "max_age": 45, "min_age": 23, "flags_all": ["evli"], "flags_none": ["cocuk", "cocuk_bekleniyor", "cocuk_istemiyor"] },
     "probability": 0.04,
     "cooldown_weeks": 52,
     "title": "Çocuk?",
@@ -97,7 +97,7 @@
   {
     "id": "kres",
     "type": "random",
-    "conditions": { "has_rel": ["cocuk"] },
+    "conditions": { "max_age": 50, "has_rel": ["cocuk"] },
     "probability": 0.03,
     "cooldown_weeks": 52,
     "title": "Kreş Meselesi",

@@ -89,12 +89,23 @@ func check_ending() -> String:
 	var reason := ""
 	if s.flags.has("yurt_disi"):
 		reason = "goc"
-	elif s.get_age() >= s.END_AGE:
-		reason = "yas"
+	elif s.death_pending:
+		reason = "olum"
 	if reason != "":
 		s.game_over = true
 		s.ending_reason = reason
 	return reason
+
+
+func _farewell() -> String:
+	var age := GameState.get_age()
+	if age >= 90:
+		return "Mahallede herkes onu tanıyordu; asırlık bir çınar gibi."
+	if age >= 75:
+		return "Uzun, inişli çıkışlı bir hayatın sonunda, sessizce."
+	if age >= 60:
+		return "Daha anlatacak hikâyeleri vardı."
+	return "Erken gitti; sağlığı ona yetişemedi."
 
 
 func life_title() -> String:
@@ -145,6 +156,8 @@ func build_summary() -> Dictionary:
 	var intro := "%s, %d yaşında." % [s.character_name, s.get_age()]
 	if s.ending_reason == "goc":
 		intro += " Bir sabah tek bavulla havaalanına gitti ve Zargonya'ya bir daha dönmedi."
+	elif s.ending_reason == "olum":
+		intro = "%s, %d yaşında hayata gözlerini yumdu. %s" % [s.character_name, s.get_age(), _farewell()]
 	lines.append(intro)
 
 	var edu := "Üniversiteye hiç yerleşemedi."
@@ -153,7 +166,9 @@ func build_summary() -> Dictionary:
 			edu = "%s mezun oldu (%s)." % [t[1], _bolum_name()]
 	lines.append(edu)
 
-	if s.has_job():
+	if s.pension > 0:
+		lines.append("Emekliydi; haftalık ₺%d aylık alıyordu." % s.pension)
+	elif s.has_job():
 		lines.append("İşi: %s, haftalık ₺%d." % [s.job["title"], int(s.job["salary"])])
 	else:
 		lines.append("Şu an işsiz.")

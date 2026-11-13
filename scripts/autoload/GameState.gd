@@ -9,7 +9,9 @@ signal week_advanced(new_week: int)
 const WEEKS_PER_YEAR := 52
 const SAVE_PATH := "user://zargonya_save.json"
 const SAVE_VERSION := 2
-const END_AGE := 30
+const MAX_AGE := 105
+const RETIRE_AGE := 65
+const PARENT_AGE_GAP := { "anne": 27, "baba": 30 }
 
 const DIFFICULTIES := {
 	"rahat": { "label": "Rahat", "inflation": 0.6, "check": 8, "expense": 0.85, "money": 300, "finans": 50 },
@@ -90,6 +92,8 @@ var ruling_party_years := 12
 
 # Bitiş
 var game_over := false
+var death_pending := false
+var pension := 0
 var ending_reason := ""
 
 # Bu hafta UI'a yazılacak mesajlar (kaydedilmez)
@@ -120,9 +124,9 @@ const SAVE_FIELDS := [
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
-	"government_changes", "ruling_party_years", "game_over", "ending_reason",
+	"government_changes", "ruling_party_years", "game_over", "ending_reason", "death_pending", "pension",
 ]
-const INT_FIELDS := ["torpil_ready_week", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years"]
+const INT_FIELDS := ["torpil_ready_week", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years", "pension"]
 const FLOAT_FIELDS := ["price_index", "inflation_rate"]
 
 const FEMALE_NAMES := ["Ayşe", "Nehir", "Duru", "Leyla", "Asya", "Zeynep", "Elif", "Defne", "Selin", "Ceren", "İrem", "Melis", "Ayça", "Ece", "Derya", "Sude", "Ela", "Yasemin", "Gül", "Nil"]
@@ -269,6 +273,58 @@ func add_rel(id: String, rel_name: String, rel_type: String, bond: int) -> void:
 		rel_name = random_name()
 	relationships[id] = { "name": rel_name, "type": rel_type, "bond": clampi(bond, 0, 100) }
 	stats_changed.emit()
+
+
+## Yıllık ölüm olasılığı (Gompertz): 50'de ~%0.5, 80'de ~%9, her 10 yılda ~2.7 kat. Kötü sağlık riski artırır; 50'den sonra sağlık dibe vurursa risk sıçrar.
+func mortality_chance(age: int, health: int) -> float:
+	if age < 30:
+		return 0.0
+	var base := 0.0045 * exp(0.1 * (age - 50))
+	var factor := clampf(1.0 + (60 - health) / 40.0, 0.5, 2.5)
+	var chance := base * factor
+	if health <= 5 and age >= 50:
+		chance += 0.05
+	return minf(chance, 0.9)
+
+
+## Her doğum gününde: yaşa bağlı sağlık kaybı, anne-babanın yaşlanması ve ölüm zarı.
+func yearly_aging(rng: RandomNumberGenerator) -> void:
+	var age := get_age()
+	var decline := 3 if age >= 70 else (2 if age >= 55 else (1 if age >= 40 else 0))
+	if decline > 0:
+		modify_stat("saglik", -decline)
+	for parent in PARENT_AGE_GAP.keys():
+		if not relationships.has(parent):
+			continue
+		var parent_age := age + int(PARENT_AGE_GAP[parent])
+		if rng.randf() < mortality_chance(parent_age, 55):
+			_lose_parent(parent, parent_age)
+	if age >= MAX_AGE or rng.randf() < mortality_chance(age, get_value("saglik")):
+		death_pending = true
+
+
+func _lose_parent(parent: String, parent_age: int) -> void:
+	var rel_name := get_rel_name(parent)
+	remove_rel(parent)
+	modify_stat("ruh", -8)
+	var inheritance := scaled(300 + get_value("finans") * 15)
+	add_money(inheritance)
+	var flag := "anne_kaybetti" if parent == "anne" else "baba_kaybetti"
+	if not flags.has(flag):
+		flags.append(flag)
+	message("[color=#8e3b3b]%s %d yaşında hayata gözlerini yumdu. Cenazede herkes onu anlattı.[/color] (ruh -8, miras +₺%d)" % [rel_name, parent_age, inheritance])
+
+
+## İşten emekli olur: maaşın %60'ı kadar emekli aylığı (hiç çalışmadıysa küçük bir yaşlılık aylığı).
+func retire() -> String:
+	var salary := int(job.get("salary", 0))
+	pension = maxi(int(salary * 0.6), scaled(80))
+	job = { "title": "", "salary": 0 }
+	life_stage = "emeklilik"
+	if not flags.has("emekli"):
+		flags.append("emekli")
+	stats_changed.emit()
+	return "[Emekli oldun: haftalık ₺%d aylık] " % pension
 
 
 func remove_rel(id: String) -> void:
@@ -457,6 +513,8 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	ruling_party_years = 12
 	game_over = false
 	ending_reason = ""
+	death_pending = false
+	pension = 0
 	pending_messages = []
 	living = "aile"
 	rent_extra = 0
