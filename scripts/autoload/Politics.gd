@@ -152,7 +152,7 @@ func _family_regime_shock() -> String:
 			s.modify_stat("ruh", -4)
 			s.family["stance"] = "muhalif"
 			s.family["closeness"] = int(closeness / 2.0)
-			var text := "[color=#8e3b3b]Ailen eski iktidara yakındı: ihaleler iptal edildi, aile şirketine soruşturma açıldı, tanıdıklar telefonu açmıyor.[/color] (Aile serveti -%d: %s → %s)" % [loss, before, s.wealth_name()]
+			var text := "Ailen eski iktidara yakındı: ihaleler iptal edildi, aile şirketine soruşturma açıldı, tanıdıklar telefonu açmıyor. (Aile serveti -%d: %s → %s)" % [loss, before, s.wealth_name()]
 			if hidden:
 				text += " Akrabaların üstüne geçirilen mallar sayesinde her şey gitmedi."
 			return text
@@ -163,7 +163,7 @@ func _family_regime_shock() -> String:
 			s.modify_stat("ruh", 3)
 			s.family["stance"] = "yandas"
 			s.family["closeness"] = int(closeness / 2.0)
-			return "[color=#4e8c88]Ailenin yıllarca desteklediği muhalefet artık iktidarda. Babanın telefonu susmuyor, kapılar bir bir açılıyor.[/color] (Aile serveti +%d: %s → %s)" % [gain, before, s.wealth_name()]
+			return "Ailenin yıllarca desteklediği muhalefet artık iktidarda. Babanın telefonu susmuyor, kapılar bir bir açılıyor. (Aile serveti +%d: %s → %s)" % [gain, before, s.wealth_name()]
 	return "Ailen siyasete hiç bulaşmamıştı; değişim evinizin kapısını çalmadı."
 
 
@@ -179,7 +179,7 @@ func _purge_torpilli_memur() -> String:
 	s.add_flag("kadrodan_atildi")
 	s.modify_stat("ruh", -8)
 	s.modify_stat("itibar", -6)
-	return "[color=#8e3b3b]Torpille girdiğin kadro (%s) yeni iktidarın ilk listesindeydi: işten çıkarıldın.[/color] (ruh -8)" % title
+	return "Torpille girdiğin kadro (%s) yeni iktidarın ilk listesindeydi: işten çıkarıldın. (ruh -8)" % title
 
 
 ## Zamanlanmış bir olayı öne çeker (yoksa ekler).
