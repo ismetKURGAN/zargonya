@@ -50,6 +50,8 @@ func check_events() -> Array:
 		GameState.message("~ " + hint)
 	if week % GameState.WEEKS_PER_YEAR == 0:
 		GameState.yearly_aging(_rng)
+		if GameState.death_pending:
+			return triggered
 		var inflation: float = Economy.yearly()
 		triggered.append(Politics.build_newspaper(Politics.yearly(inflation)))
 	if Politics.is_election_due():

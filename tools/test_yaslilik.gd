@@ -55,6 +55,11 @@ func _run() -> void:
 	var summary: String = chronicle.build_summary()["description"]
 	_check(summary.contains("hayata gözlerini yumdu"), "hayat gazetesi ölümü anlatır")
 
+	gs.reset_new_game("male", "normal", "Test")
+	gs.current_week = gs.WEEKS_PER_YEAR * gs.MAX_AGE
+	var after_death: Array = engine.check_events()
+	_check(gs.death_pending and after_death.is_empty(), "ölüm doğum gününde gazete/olay çıkmaz")
+
 	gs.reset_new_game("female", "normal", "Test")
 	gs.current_week = gs.WEEKS_PER_YEAR * 70
 	var ruh_before: int = gs.get_value("ruh")
