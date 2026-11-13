@@ -34,7 +34,7 @@ theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 18
 
-[node name="Root" type="HBoxContainer" parent="Margin"]
+[node name="Root" type="BoxContainer" parent="Margin"]
 layout_mode = 2
 theme_override_constants/separation = 20
 
@@ -123,7 +123,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="TopBar" type="HBoxContainer" parent="Margin/Root/MainCol"]
+[node name="TopBar" type="HFlowContainer" parent="Margin/Root/MainCol"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -203,7 +203,7 @@ theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
 theme_override_font_sizes/font_size = 18
 text = "Bu haftanın planı"
 
-[node name="PlanRow" type="HBoxContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+[node name="PlanRow" type="HFlowContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 

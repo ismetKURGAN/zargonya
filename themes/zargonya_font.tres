@@ -1,0 +1,11 @@
+[gd_resource type="FontVariation" load_steps=3 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/NotoSans-Zargonya.ttf" id="1_noto"]
+[ext_resource type="FontFile" path="res://assets/fonts/DejaVuSans-Semboller.ttf" id="2_sym"]
+
+[resource]
+base_font = ExtResource("1_noto")
+fallbacks = Array[Font]([ExtResource("2_sym")])
+variation_opentype = {
+2003265652: 600
+}
