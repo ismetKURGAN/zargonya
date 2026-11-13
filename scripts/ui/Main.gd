@@ -113,6 +113,7 @@ func _ready() -> void:
 		menu_overlay.visible = false
 		_show_achievements())
 	quit_button.pressed.connect(func(): get_tree().quit())
+	quit_button.visible = not OS.has_feature("web")
 	difficulty_option.item_selected.connect(func(_i): _update_difficulty_info())
 	gender_option.item_selected.connect(func(_i): _fill_character_option())
 	character_option.item_selected.connect(func(_i): _update_char_card())
@@ -225,6 +226,8 @@ func _build_paper_menu() -> void:
 	_paper_behind(card_greeting, Color("#FBF6EA"), 61, -1.5, Vector2(10, 8), 3.0)
 	card_name.add_theme_color_override("font_color", Color("#2E3B55"))
 	card_trait.add_theme_color_override("font_color", Color("#5A4A36"))
+	get_viewport().size_changed.connect(_layout_screen)
+	_layout_screen()
 	menu_overlay.resized.connect(_layout_menu)
 	_layout_menu()
 	_update_char_card()
@@ -299,6 +302,24 @@ func _paper_field(ctrl: Control, seed_value: int, tilt: float) -> void:
 	var p := _paper_behind(ctrl, Color("#FFFBF1"), seed_value, tilt, Vector2(0, 0), 2.0)
 	p.shadow = Vector2(1, 2)
 	p.shadow_alpha = 0.35
+
+
+## Telefon dikey tutulunca mantıksal genişlik 1280 yerine 720 olur (yazılar okunur kalır);
+## yan panel olay ekranının üstüne geçer.
+func _layout_screen() -> void:
+	var win := get_window()
+	var real := Vector2(win.size)
+	if real.x <= 0 or real.y <= 0:
+		return
+	var portrait_screen := real.x < real.y * 0.9
+	var base := Vector2i(720, 1280) if portrait_screen else Vector2i(1280, 760)
+	if win.content_scale_size != base:
+		win.content_scale_size = base
+	var root: BoxContainer = $Margin/Root
+	root.vertical = portrait_screen
+	var sidebar: Control = $Margin/Root/Sidebar
+	sidebar.custom_minimum_size = Vector2(0, 560) if portrait_screen else Vector2(360, 0)
+	portrait.custom_minimum_size.y = 120.0 if portrait_screen else 170.0
 
 
 ## Dikey ekranda (telefon) karakter kartı menünün üstüne geçer; menü ekrana sığacak kadar ölçeklenir.
