@@ -621,6 +621,7 @@ func _on_new_game_pressed() -> void:
 	_close_menu()
 	_set_controls_enabled(true)
 	_log("[b]Yeni hayat: %s — zorluk: %s[/b]" % [GameState.character_name, GameState.diff()["label"]])
+	_log("[i]%s[/i]" % GameState.family_intro())
 	_update_ui()
 	GameState.save_game()
 
@@ -712,6 +713,7 @@ func _update_ui() -> void:
 	var lines: Array = [
 		"[font_size=20][color=#%s]₺%d[/color][/font_size]  nakit" % [money_color.to_html(false), s.money],
 		"Geçen hafta: [color=#%s]+₺%d[/color] / [color=#%s]-₺%d[/color]" % [POSITIVE.to_html(false), s.last_income, NEGATIVE.to_html(false), s.last_expense],
+		"Aile: " + s.family_text(),
 		"İş: " + job_text,
 		"Yaşam: " + String(s.LIVING_COSTS[s.living]["label"]),
 	]

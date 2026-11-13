@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -192,6 +192,12 @@ func _conditions_match(cond: Dictionary, age: int) -> bool:
 		return false
 	if cond.has("gender") and String(cond["gender"]) != GameState.gender:
 		return false
+	if cond.has("family_stance") and String(cond["family_stance"]) != String(GameState.family.get("stance", "tarafsiz")):
+		return false
+	if cond.has("family_min_closeness") and int(GameState.family.get("closeness", 0)) < int(cond["family_min_closeness"]):
+		return false
+	if cond.has("election_within") and GameState.next_election_week - GameState.current_week > int(cond["election_within"]):
+		return false
 	if cond.has("can_torpil") and bool(cond["can_torpil"]) != GameState.can_request_torpil():
 		return false
 	for key in cond.get("min", {}).keys():
@@ -309,6 +315,12 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 func _apply_outcome(choice: Dictionary) -> String:
 	var s := GameState
 	var result := ""
+	if (choice.get("set_flags", []) as Array).has("memur") and not s.memur_admitted():
+		choice = choice.duplicate(true)
+		choice.erase("set_job")
+		choice.erase("set_life_stage")
+		choice["set_flags"] = (choice["set_flags"] as Array).filter(func(f): return f != "memur" and f != "torpilli_memur")
+		result += "[Güvenlik soruşturması: 'Ailenizin siyasi geçmişi kadro için uygun görülmedi.'] "
 
 	if choice.has("cost") or choice.has("cost_policy"):
 		var c := get_cost(choice)
@@ -349,6 +361,8 @@ func _apply_outcome(choice: Dictionary) -> String:
 		result += s.use_torpil(int(choice["torpil"]))
 	if choice.has("rusvet"):
 		result += "[Rüşvet verdin] " + s.corrupt(int(choice["rusvet"]))
+	if choice.has("family_closeness"):
+		s.family["closeness"] = clampi(int(s.family.get("closeness", 0)) + int(choice["family_closeness"]), 0, 100)
 	if choice.has("baglanti"):
 		s.modify_stat("baglanti", int(choice["baglanti"]))
 		result += "(Bağlantılar %+d) " % int(choice["baglanti"])
@@ -488,7 +502,8 @@ func _resolve_kpss(score: float) -> String:
 	if s.flags.has("kpss_kurs"):
 		score += 5
 	var text := "KPSS puanın: %d. " % int(score)
-	var mulakat_destek := s.get_value("siyasi_egilim") >= 25 or s.get_value("sosyallik") >= 70
+	var aile_destek: bool = s.family.get("stance", "") == "yandas" and int(s.family.get("closeness", 0)) >= 40
+	var mulakat_destek := aile_destek or s.get_value("siyasi_egilim") >= 25 or s.get_value("sosyallik") >= 70
 	var hired := false
 	if score < 50:
 		text += "Puanın atanmaya yetmedi."
@@ -496,6 +511,8 @@ func _resolve_kpss(score: float) -> String:
 		text += "Puanın yetiyordu ama sözlü mülakatta 'yeterli görülmedin'."
 	elif s.get_value("sicil") < 40:
 		text += "Atanacaktın ama güvenlik soruşturmasından geçemedin."
+	elif not s.memur_admitted((score - 62.0) * 0.005):
+		text += "Puanın yetiyordu ama güvenlik soruşturması 'ailenin siyasi geçmişi' yüzünden olumsuz sonuçlandı."
 	else:
 		hired = true
 		text += "ATANDIN!" if score >= 62 else "Mülakatı 'bir şekilde' geçtin. ATANDIN!"

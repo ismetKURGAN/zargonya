@@ -45,12 +45,23 @@ const TORPIL_MIN_BAG := 55
 const TORPIL_COOLDOWN := 26
 const TORPIL_REL_TYPES := ["aile", "arkadas", "partner", "es"]
 
+## Doğduğun ailenin serveti "finans" (Aile Serveti) statıdır; beş kademeye ayrılır.
+const WEALTH_TIERS := [[80, "Zengin"], [60, "Varlıklı"], [40, "Orta halli"], [20, "Dar gelirli"], [0, "Yoksul"]]
+## Doğuş kademeleri: [olasılık, başlangıç serveti, cep harçlığı]
+const WEALTH_ORIGINS := [[0.20, 12, 0], [0.35, 30, 20], [0.30, 48, 60], [0.12, 68, 250], [0.03, 88, 800]]
+const STANCES := { "yandas": "İktidar yanlısı", "tarafsiz": "Siyasetten uzak", "muhalif": "Muhalif" }
+const STANCE_WEIGHTS := { "yandas": 0.40, "tarafsiz": 0.25, "muhalif": 0.35 }
+## Muhalif aileden gelen birinin devlet kadrosuna girebilme olasılığı (sınav puanı en fazla +%10 ekler).
+const MUHALIF_MEMUR_SANSI := 0.15
+
 # Karakter meta bilgisi
 var character_name := "Karakter"
 var gender := "male" # "male" | "female"
 var character_id := "" # kağıt karakter (ayse, mehmet, ...)
 var torpil_patron := "" # son torpil istenen yakının ilişki id'si
 var torpil_ready_week := 0
+## stance: yandas | tarafsiz | muhalif (o anki iktidara göre); closeness: iktidar/muhalefetle iç içelik (0-100); origin: doğuş kademesi (0 Yoksul - 4 Zengin)
+var family := { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
 
 # Zaman
 var current_week := 0
@@ -124,7 +135,7 @@ const SAVE_FIELDS := [
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
-	"government_changes", "ruling_party_years", "game_over", "ending_reason", "death_pending", "pension",
+	"government_changes", "ruling_party_years", "game_over", "ending_reason", "death_pending", "pension", "family",
 ]
 const INT_FIELDS := ["torpil_ready_week", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years", "pension"]
 const FLOAT_FIELDS := ["price_index", "inflation_rate"]
@@ -139,6 +150,71 @@ const ROSTER := {
 const AGE_LOOKS := [[56, "yasli"], [39, "orta"], [18, "yetiskin"], [0, "genc"]]
 
 const NAMES := ["Deniz", "Ece", "Can", "Elif", "Emre", "Zeynep", "Mert", "Selin", "Burak", "Ceren", "Kerem", "Defne", "Arda", "İrem", "Onur", "Melis", "Barış", "Ayça"]
+
+
+func wealth_tier() -> int:
+	var finans := get_value("finans")
+	for i in range(WEALTH_TIERS.size()):
+		if finans >= int(WEALTH_TIERS[i][0]):
+			return WEALTH_TIERS.size() - 1 - i
+	return 0
+
+
+func wealth_name(tier: int = -1) -> String:
+	if tier < 0:
+		tier = wealth_tier()
+	return String(WEALTH_TIERS[WEALTH_TIERS.size() - 1 - clampi(tier, 0, 4)][1])
+
+
+func stance_name() -> String:
+	return String(STANCES.get(family.get("stance", "tarafsiz"), "Siyasetten uzak"))
+
+
+func family_text() -> String:
+	return "%s · %s" % [wealth_name(), stance_name()]
+
+
+func _weighted_pick(weights: Array) -> int:
+	var r := randf()
+	for i in range(weights.size()):
+		r -= float(weights[i])
+		if r < 0.0:
+			return i
+	return weights.size() - 1
+
+
+## İçine doğduğun aileyi rastgele belirler: servet kademesi ve siyasi duruş birbirinden bağımsızdır.
+func roll_family() -> void:
+	var origin := _weighted_pick(WEALTH_ORIGINS.map(func(o): return o[0]))
+	var stance: String = STANCE_WEIGHTS.keys()[_weighted_pick(STANCE_WEIGHTS.values())]
+	var closeness := 0 if stance == "tarafsiz" else randi_range(15, 90)
+	family = { "stance": stance, "closeness": closeness, "origin": origin }
+	var o: Array = WEALTH_ORIGINS[origin]
+	stats["finans"] = clampi(int(o[1]) + int((int(diff()["finans"]) - 40) / 2.0), 5, 95)
+	money += int(o[2])
+	peak_money = money
+	hidden_stats["baglanti"] = clampi(10 + origin * 5 + (closeness / 6 if stance == "yandas" else 0), 0, 100)
+	if stance == "yandas":
+		hidden_stats["siyasi_egilim"] = closeness / 5
+	elif stance == "muhalif":
+		hidden_stats["siyasi_egilim"] = -closeness / 5
+
+
+func family_intro() -> String:
+	var where: Array = ["Bir gecekonduda", "Kirada oturan bir ailede", "Orta halli bir apartman dairesinde", "Bahçeli bir evde", "Deniz manzaralı bir villada"]
+	var politics := {
+		"yandas": "Baban iktidarın %s; evde akşam haberleri hep aynı kanalda." % ("il başkanlarıyla aynı masada oturan biri" if int(family["closeness"]) >= 60 else "sıkı bir seçmeni"),
+		"tarafsiz": "Ailen siyasete hiç bulaşmamış; 'bizi ilgilendirmez' der dururlar.",
+		"muhalif": "Ailen %s; evde iktidarın adı geçince ses yükselir." % ("muhalefetin bilinen yüzlerinden" if int(family["closeness"]) >= 60 else "koyu muhalif"),
+	}
+	return "%s dünyaya geldin (%s). %s" % [where[int(family["origin"])], wealth_name(int(family["origin"])), politics[family["stance"]]]
+
+
+## Devlet kadrosuna giriş: muhalif aileden geliyorsan güvenlik soruşturması çoğu zaman engel olur.
+func memur_admitted(bonus: float = 0.0) -> bool:
+	if family.get("stance", "tarafsiz") != "muhalif":
+		return true
+	return randf() < MUHALIF_MEMUR_SANSI + clampf(bonus, 0.0, 0.10)
 
 
 func random_player_name(for_gender: String) -> String:
@@ -445,6 +521,8 @@ func from_dict(data: Dictionary) -> void:
 			set(key, float(data[key]))
 		else:
 			set(key, data[key])
+	if not data.has("family"):
+		family = { "stance": "tarafsiz", "closeness": 0, "origin": clampi(int(get_value("finans") / 20.0), 0, 4) }
 	for k in ["baglanti", "yozlasma"]:
 		if not hidden_stats.has(k):
 			hidden_stats[k] = 20 if k == "baglanti" else 0
@@ -523,6 +601,7 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	last_expense = 0
 	relationships = {}
 	_default_relationships()
+	roll_family()
 	stats_changed.emit()
 
 
