@@ -514,6 +514,8 @@ func _apply_outcome(choice: Dictionary) -> String:
 	if choice.has("exam"):
 		result += _run_exam(String(choice["exam"])) + " "
 
+	if choice.has("result_text"):
+		result += String(choice["result_text"]) + " "
 	if choice.has("vote"):
 		result += Politics.run_election(String(choice["vote"])) + " "
 	return result
