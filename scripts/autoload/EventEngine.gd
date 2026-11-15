@@ -11,6 +11,8 @@ var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
 ## Sınav bulmacasından gelen puan (bir sonraki sınavda kullanılıp sıfırlanır).
 var exam_bonus := 0
+## Pazarlıkla anlaşılan fiyat oranı (bir sonraki maliyette kullanılıp 1'e döner).
+var price_factor := 1.0
 
 
 const DAY_PHASES := ["Sabah", "Öğle", "Akşam"]
@@ -383,6 +385,9 @@ func _apply_outcome(choice: Dictionary) -> String:
 
 	if choice.has("cost") or choice.has("cost_policy"):
 		var c := get_cost(choice)
+		if price_factor != 1.0:
+			c = int(round(c * price_factor))
+			price_factor = 1.0
 		s.add_money(-c)
 		result += "(-₺%d) " % c
 
