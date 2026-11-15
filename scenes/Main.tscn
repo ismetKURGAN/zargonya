@@ -1,9 +1,10 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/Main.gd" id="1"]
 [ext_resource type="Theme" path="res://themes/paper_theme.tres" id="2"]
 [ext_resource type="Shader" path="res://shaders/paper.gdshader" id="3"]
 [ext_resource type="Script" path="res://scripts/ui/MenuBackdrop.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/GreetingDiorama.gd" id="5"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_paper"]
 shader = ExtResource("3")
@@ -57,11 +58,10 @@ theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
 theme_override_font_sizes/font_size = 22
 text = "ZARGONYA"
 
-[node name="Portrait" type="TextureRect" parent="Margin/Root/Sidebar/Scroll/VBox"]
-custom_minimum_size = Vector2(0, 170)
+[node name="Portrait" type="Control" parent="Margin/Root/Sidebar/Scroll/VBox"]
+custom_minimum_size = Vector2(0, 230)
 layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("5")
 
 [node name="NameLabel" type="Label" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
