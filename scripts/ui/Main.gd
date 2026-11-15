@@ -5,7 +5,7 @@ const MAIN := "Margin/Root/MainCol/"
 const MENU := "MenuOverlay/Center/Row/Panel/VBox/"
 const CARD := "MenuOverlay/Center/Row/CharCard/VBox/"
 
-@onready var portrait: TextureRect = get_node(SIDE + "Portrait")
+@onready var portrait: GreetingDiorama = get_node(SIDE + "Portrait")
 @onready var name_label: Label = get_node(SIDE + "NameLabel")
 @onready var stage_label: Label = get_node(SIDE + "StageLabel")
 @onready var stats_grid: GridContainer = get_node(SIDE + "StatsGrid")
@@ -81,6 +81,12 @@ var stat_deltas := {}
 ## Son oyuncu eylemi öncesi stat değerleri; kenar çubuğunda "+2 / -1" farkı buna göre gösterilir.
 var baseline := {}
 var return_to_menu := false
+const TABS := [["hayat", "Hayat"], ["durum", "Durum"], ["defter", "Defter"]]
+var portrait_mode := false
+var current_tab := "hayat"
+var tab_bar: HBoxContainer
+var tab_buttons := {}
+var _event_hidden_by_tab := false
 
 
 func _ready() -> void:
@@ -305,21 +311,116 @@ func _paper_field(ctrl: Control, seed_value: int, tilt: float) -> void:
 
 
 ## Telefon dikey tutulunca mantıksal genişlik 1280 yerine 720 olur (yazılar okunur kalır);
-## yan panel olay ekranının üstüne geçer.
+## karşılama alanı ve statlar üstte, altta kağıt sekmeler (Hayat · Durum · Defter) çıkar.
 func _layout_screen() -> void:
 	var win := get_window()
 	var real := Vector2(win.size)
 	if real.x <= 0 or real.y <= 0:
 		return
-	var portrait_screen := real.x < real.y * 0.9
-	var base := Vector2i(720, 1280) if portrait_screen else Vector2i(1280, 760)
+	portrait_mode = real.x < real.y * 0.9
+	var base := Vector2i(720, 1280) if portrait_mode else Vector2i(1280, 760)
 	if win.content_scale_size != base:
 		win.content_scale_size = base
 	var root: BoxContainer = $Margin/Root
-	root.vertical = portrait_screen
+	root.vertical = portrait_mode
+	if tab_bar == null:
+		_build_tab_bar()
+	tab_bar.visible = portrait_mode
+	_apply_tab()
+
+
+func _build_tab_bar() -> void:
+	tab_bar = HBoxContainer.new()
+	tab_bar.add_theme_constant_override("separation", 10)
+	$Margin/Root.add_child(tab_bar)
+	var colors := [Color("#C9573B"), Color("#2E3B55"), Color("#5E7C5A")]
+	for i in range(TABS.size()):
+		var btn := Button.new()
+		btn.text = TABS[i][1]
+		btn.toggle_mode = true
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size.y = 56
+		btn.add_theme_font_size_override("font_size", 20)
+		_paper_button(btn, colors[i], Color("#FBF6EA"), 90 + i, [-1.2, 0.8, -0.6][i])
+		var id: String = TABS[i][0]
+		btn.pressed.connect(func(): _set_tab(id))
+		tab_bar.add_child(btn)
+		tab_buttons[id] = btn
+
+
+func _set_event_visible(v: bool) -> void:
+	event_panel.visible = v
+	_apply_tab()
+
+
+func _set_tab(id: String) -> void:
+	current_tab = id
+	_apply_tab()
+
+
+## Dikeyde sekmeye göre hangi blokların görüneceği; yatayda her şey görünür.
+func _apply_tab() -> void:
 	var sidebar: Control = $Margin/Root/Sidebar
-	sidebar.custom_minimum_size = Vector2(0, 560) if portrait_screen else Vector2(360, 0)
-	portrait.custom_minimum_size.y = 120.0 if portrait_screen else 170.0
+	var scroll: ScrollContainer = $Margin/Root/Sidebar/Scroll
+	var main_col: Control = $Margin/Root/MainCol
+	var side_extra: Array = [get_node(SIDE + "TitleLabel"), get_node(SIDE + "Sep2"), money_label,
+		get_node(SIDE + "Sep3"), get_node(SIDE + "RelTitle"), rel_grid, get_node(SIDE + "Sep4"), zargonya_label]
+	var log_nodes: Array = [get_node(MAIN + "LogTitle"), get_node(MAIN + "LogScroll")]
+	var compact_nodes: Array = [get_node(SIDE + "StageLabel"), get_node(SIDE + "Sep1"), get_node(SIDE + "StatsGrid")]
+	if current_tab != "defter" or not portrait_mode:
+		if _event_hidden_by_tab:
+			event_panel.visible = true
+			_event_hidden_by_tab = false
+		week_panel.visible = true
+	if not portrait_mode:
+		sidebar.visible = true
+		main_col.visible = true
+		sidebar.custom_minimum_size = Vector2(360, 0)
+		sidebar.size_flags_vertical = Control.SIZE_FILL
+		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+		main_col.size_flags_vertical = Control.SIZE_FILL
+		portrait.custom_minimum_size.y = 230.0
+		for n in side_extra + log_nodes + compact_nodes:
+			n.visible = true
+		return
+	for id in tab_buttons.keys():
+		tab_buttons[id].set_pressed_no_signal(id == current_tab)
+		tab_buttons[id].modulate = Color.WHITE if id == current_tab else Color(1, 1, 1, 0.72)
+	sidebar.custom_minimum_size = Vector2.ZERO
+	match current_tab:
+		"hayat":
+			sidebar.visible = true
+			main_col.visible = true
+			sidebar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			main_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+			for n in side_extra + log_nodes:
+				n.visible = false
+			# Olay açıkken uzun seçenek listeleri sekmeleri ekran dışına itmesin.
+			var busy := event_panel.visible
+			for n in compact_nodes:
+				n.visible = not busy
+			week_panel.visible = not busy
+			portrait.custom_minimum_size.y = 240.0 if busy else 440.0
+		"durum":
+			sidebar.visible = true
+			main_col.visible = false
+			sidebar.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+			portrait.custom_minimum_size.y = 440.0
+			for n in side_extra + compact_nodes:
+				n.visible = true
+		"defter":
+			sidebar.visible = false
+			main_col.visible = true
+			main_col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			for n in log_nodes:
+				n.visible = true
+			if event_panel.visible:
+				_event_hidden_by_tab = true
+				event_panel.visible = false
+			week_panel.visible = false
 
 
 ## Dikey ekranda (telefon) karakter kartı menünün üstüne geçer; menü ekrana sığacak kadar ölçeklenir.
@@ -448,7 +549,7 @@ func _on_skip_pressed() -> void:
 
 func _process_next_event() -> void:
 	if event_queue.is_empty():
-		event_panel.visible = false
+		_set_event_visible(false)
 		if return_to_menu:
 			return_to_menu = false
 			_open_menu(FileAccess.file_exists(GameState.SAVE_PATH))
@@ -470,7 +571,9 @@ func _process_next_event() -> void:
 # --- Olay paneli -------------------------------------------------------------
 
 func _show_event(ev: Dictionary) -> void:
-	event_panel.visible = true
+	if portrait_mode and current_tab != "hayat":
+		_set_tab("hayat")
+	_set_event_visible(true)
 	event_title_label.text = EventEngine.format_text(ev.get("title", ""))
 	var desc := EventEngine.format_text(ev.get("description", ""))
 	if ev.get("id", "") == "yatirim_menusu":
@@ -575,12 +678,14 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 # --- Son ekranı ve başarımlar -----------------------------------------------
 
 func _show_ending() -> void:
+	if portrait_mode and current_tab != "hayat":
+		_set_tab("hayat")
 	Achievements.check(true)
 	_drain_messages()
 	_set_controls_enabled(false)
 	GameState.save_game()
 	var summary: Dictionary = Chronicle.build_summary()
-	event_panel.visible = true
+	_set_event_visible(true)
 	event_title_label.text = summary["title"]
 	event_desc_label.text = summary["description"] + "\n\nBaşarımlar: %d / %d" % [Achievements.unlocked_count(), Achievements.total_count()]
 	voice_label.visible = false
@@ -652,7 +757,7 @@ func _on_new_game_pressed() -> void:
 	log_label.clear()
 	_reset_baseline()
 	_sync_selectors()
-	event_panel.visible = false
+	_set_event_visible(false)
 	_close_menu()
 	_set_controls_enabled(true)
 	_log("[b]Yeni hayat: %s — zorluk: %s[/b]" % [GameState.character_name, GameState.diff()["label"]])
@@ -719,9 +824,9 @@ func _update_ui() -> void:
 	var age := s.get_age()
 	name_label.text = "%s, %d yaşında" % [s.character_name, age]
 	var portrait_path := PORTRAIT_PATH % [s.character_id, s.age_look()]
-	if ResourceLoader.exists(portrait_path) and portrait.get_meta("path", "") != portrait_path:
-		portrait.texture = load(portrait_path)
-		portrait.set_meta("path", portrait_path)
+	portrait.set_character(portrait_path)
+	portrait.set_scene(GreetingDiorama.scene_for_state(s))
+	portrait.set_message(GreetingDiorama.message_for_state(s))
 	stage_label.text = "%s · %d. hafta · Sınav sistemi: %s · %s" % [
 		_stage_name(), s.current_week % s.WEEKS_PER_YEAR + 1,
 		Politics.EXAM_SYSTEM_NAMES.get(s.exam_system, s.exam_system), s.diff()["label"]
