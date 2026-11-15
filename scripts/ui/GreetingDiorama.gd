@@ -9,6 +9,8 @@ const SCENE_PATH := "res://assets/scenes/%s.jpg"
 var _scene := TextureRect.new()
 var _ground := TornPaper.new()
 var _character := TextureRect.new()
+var _car := TextureRect.new()
+var _car_path := ""
 var _bubble := MarginContainer.new()
 var _bubble_label := Label.new()
 var _frame := TornPaper.new()
@@ -39,6 +41,12 @@ func _ready() -> void:
 	_ground.paper_seed = 23
 	_ground.fold = 0.25
 	add_child(_ground)
+
+	_car.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_car.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_car.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_car.visible = false
+	add_child(_car)
 
 	_character.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_character.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -84,6 +92,9 @@ func _layout() -> void:
 	var ch := h * 0.86
 	_character.size = Vector2(ch * 0.55, ch)
 	_character.position = Vector2(w * 0.08, h * 0.9 - ch)
+	var cw := minf(w * 0.4, h * 0.75)
+	_car.size = Vector2(cw, cw * 190.0 / 260.0)
+	_car.position = Vector2(_character.position.x + _character.size.x * 0.7, h - _car.size.y * 0.92)
 	var bx := _character.position.x + _character.size.x + 6
 	var bw := maxf(w - bx - 14, 120.0)
 	_bubble.position = Vector2(bx, h * 0.1)
@@ -97,6 +108,15 @@ func set_character(path: String) -> void:
 		return
 	_char_path = path
 	_character.texture = load(path)
+
+
+## Boş yol arabayı gizler.
+func set_car(path: String) -> void:
+	if path == _car_path:
+		return
+	_car_path = path
+	_car.visible = path != ""
+	_car.texture = load(path) if path != "" else null
 
 
 func set_scene(id: String) -> void:

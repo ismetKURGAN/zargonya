@@ -125,6 +125,23 @@ func _run() -> void:
 	gs._lose_parent("anne", 80)
 	_check(gs.asset_tier("ev") == 3, "varlıklı ailenin evi mirasla kalır")
 
+	# Çizimde gösterilen mülk: kendi mülk, yoksa aile evindeyken ailenin ki
+	gs.set_asset("ev", 0)
+	gs.set_asset("araba", 0)
+	gs.living = "aile"
+	gs.stats["finans"] = 95
+	var fam_ev: Dictionary = gs.shown_asset("ev")
+	_check(fam_ev["tier"] == 4 and not fam_ev["own"], "zengin ailenin evi villa olarak çizilir")
+	gs.stats["finans"] = 5
+	_check(gs.shown_asset("ev")["tier"] == 1 and gs.shown_asset("araba")["tier"] == 0, "yoksul aile: gecekondu, araba yok")
+	gs.living = "ev"
+	_check(gs.shown_asset("ev")["tier"] == 0, "kiradayken aile evi çizilmez")
+	gs.set_asset("araba", 2)
+	_check(gs.shown_asset("araba")["tier"] == 2 and gs.shown_asset("araba")["own"], "kendi araban çizilir")
+	for kind in gs.ASSET_TIERS.keys():
+		for t in range(1, gs.ASSET_TIERS[kind].size()):
+			_check(ResourceLoader.exists("res://assets/props/%s_%d.svg" % [kind, t]), "çizim var: %s_%d" % [kind, t])
+
 	# Tüm varlık olaylarının seçenek metinleri okunabilir
 	for id in ["ev_yukselt", "araba_yenile", "kentsel_donusum", "deprem_gecekondu", "deprem_hasar", "borc_ev_sat", "borc_araba_sat", "luks_vergisi", "luks_araba_davet"]:
 		_check(engine.events.has(id), "olay yüklendi: " + id)

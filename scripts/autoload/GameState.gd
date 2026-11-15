@@ -64,6 +64,8 @@ const ASSET_UPKEEP := { "ev": [0, 10, 30, 70, 180], "araba": [0, 40, 70, 160] }
 const ASSET_DEFAULT := { "ev": 2, "araba": 1 }
 const FAMILY_HOMES := ["Gecekondu", "Kira bir daire", "Kendi daireleri", "Bahçeli müstakil ev", "Villa"]
 const FAMILY_CARS := ["arabasız", "eski bir araba", "orta sınıf bir araba", "iki araba", "lüks araba ve şoför"]
+## Aile servet kademesine göre çizimde gösterilen ev/araba kademesi.
+const FAMILY_ASSET_TIERS := { "ev": [1, 2, 2, 3, 4], "araba": [0, 1, 2, 2, 3] }
 
 # Karakter meta bilgisi
 var character_name := "Karakter"
@@ -189,6 +191,16 @@ func family_home_text(tier: int = -1) -> String:
 	if tier < 0:
 		tier = wealth_tier()
 	return "%s, %s" % [FAMILY_HOMES[tier], FAMILY_CARS[tier]]
+
+
+## Ekranda çizilecek ev/araba: kendi mülkün, yoksa ailenin yanındaysan ailenin ki.
+func shown_asset(kind: String) -> Dictionary:
+	var own := asset_tier(kind)
+	if own > 0:
+		return { "tier": own, "own": true }
+	if living == "aile":
+		return { "tier": int(FAMILY_ASSET_TIERS[kind][wealth_tier()]), "own": false }
+	return { "tier": 0, "own": false }
 
 
 ## Varlık kademesi (eski kayıtlardaki true/false değerleri de okunur).
