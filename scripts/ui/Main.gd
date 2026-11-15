@@ -95,6 +95,8 @@ var quiz_rng := RandomNumberGenerator.new()
 var haggle := {}
 ## Süren sandık sayımı: ev, choice, ballots, i, answers, cheat, bribed, notes, tween, done
 var count := {}
+## Oy kabini: ev, choice, view, res, renewed, done
+var ballot := {}
 ## Pazarlığı bozulan olay ve seçenekleri; aynı olay yeniden açılınca bunlar tam fiyattır.
 var haggle_burn := { "ev": null, "idx": [] }
 var prop_cards := {}
@@ -645,6 +647,7 @@ func _process_next_event() -> void:
 func _show_event(ev: Dictionary) -> void:
 	_quiz_reset()
 	_count_reset()
+	ballot = {}
 	haggle = {}
 	if not is_same(haggle_burn["ev"], ev):
 		haggle_burn = { "ev": null, "idx": [] }
@@ -734,6 +737,10 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 		_count_intro(ev, choice_index)
 		return
 	count = {}
+	if String(choice.get("vote", "")) in ["iktidar", "muhalefet"] and not ballot.get("done", false):
+		_ballot_intro(ev, choice_index)
+		return
+	ballot = {}
 	if not haggle.get("done", false) and not ev.has("day") and not (is_same(haggle_burn.get("ev"), ev) and choice_index in haggle_burn["idx"]) \
 			and Haggle.applies(choice, int(choice.get("cost", 0))):
 		_haggle_intro(ev, choice_index)
@@ -863,6 +870,62 @@ func _quiz_finish(skipped: bool) -> void:
 		_log("Sınav bulmacası: %d / %d doğru (puana %+d)" % [quiz["correct"], quiz["questions"].size(), b])
 	quiz["done"] = true
 	_on_choice_selected(ev, idx)
+
+
+# --- Oy kabini -------------------------------------------------------------
+
+func _ballot_intro(ev: Dictionary, choice_index: int) -> void:
+	var view := VoteBallotView.new()
+	view.order = VoteBallot.shuffled_order(quiz_rng)
+	ballot = { "ev": ev, "choice": choice_index, "view": view, "renewed": false }
+	view.stamped.connect(_ballot_stamp)
+	_clear_choices()
+	voice_label.visible = false
+	var intent: String = "İktidar Partisi" if ev["choices"][choice_index]["vote"] == "iktidar" else "Ana Muhalefet Partisi"
+	event_desc_label.text = ("Kabine girdin, perdeyi çektin. Elinde mühür, önünde pusula. Partilerin yeri her seçimde değişiyor.\n" +
+		"Niyetin: %s. Mührü kutunun ortasına bas; çizgiye taşan mühür oyu geçersiz kılar.") % intent
+	choices_container.add_child(view)
+
+
+func _ballot_stamp(p: Vector2) -> void:
+	var view: VoteBallotView = ballot["view"]
+	var t := VoteBallot.tremor(GameState)
+	var at := p + Vector2.from_angle(quiz_rng.randf() * TAU) * quiz_rng.randf_range(0.0, t)
+	view.put_stamp(at)
+	var res := VoteBallot.resolve(view.order, VoteBallot.cell_rects(view.paper_rect()), at)
+	ballot["res"] = res
+	var line := ("Mühür %s kutusunun içinde." % res["name"]) if res["valid"] else (String(res["why"]) + "! Bu pusula geçersiz sayılır.")
+	if t >= 8.0:
+		line = "Elin titredi. " + line
+	event_desc_label.text = event_desc_label.text.get_slice("\n\n", 0) + "\n\n" + line
+	for c in choices_container.get_children():
+		if c is Button:
+			c.queue_free()
+	var cast := _choice_button("Pusulayı katla, zarfa koy, sandığa at", 0)
+	cast.pressed.connect(_ballot_finish)
+	choices_container.add_child(cast)
+	if not ballot["renewed"]:
+		var renew := _choice_button("Pusulayı boz, görevliden yenisini iste", 1)
+		renew.pressed.connect(func():
+			ballot["renewed"] = true
+			ballot.erase("res")
+			view.clear_stamp()
+			event_desc_label.text = event_desc_label.text.get_slice("\n\n", 0) + "\n\nGörevli homurdanarak yeni pusula verdi; bir daha vermez."
+			for c in choices_container.get_children():
+				if c is Button:
+					c.queue_free())
+		choices_container.add_child(renew)
+
+
+func _ballot_finish() -> void:
+	var ev: Dictionary = ballot["ev"]
+	var idx: int = ballot["choice"]
+	var ev2 := ev.duplicate()
+	var choices: Array = (ev["choices"] as Array).duplicate()
+	choices[idx] = VoteBallot.to_choice(choices[idx], ballot["res"])
+	ev2["choices"] = choices
+	ballot = { "done": true }
+	_on_choice_selected(ev2, idx)
 
 
 # --- Sandık sayımı ---------------------------------------------------------
