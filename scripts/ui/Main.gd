@@ -87,12 +87,17 @@ var portrait_mode := false
 var current_tab := "hayat"
 var tab_bar: HBoxContainer
 var props_row: HBoxContainer
+## Süren sınav bulmacası: ev, choice, exam, questions, i, correct, seconds, tween, done
+var quiz := {}
+var quiz_bar: ProgressBar
+var quiz_rng := RandomNumberGenerator.new()
 var prop_cards := {}
 var tab_buttons := {}
 var _event_hidden_by_tab := false
 
 
 func _ready() -> void:
+	quiz_rng.randomize()
 	for key in EventEngine.FOCUS_OPTIONS.keys():
 		focus_keys.append(key)
 		evening_option.add_item(EventEngine.FOCUS_OPTIONS[key]["label"])
@@ -632,6 +637,7 @@ func _process_next_event() -> void:
 # --- Olay paneli -------------------------------------------------------------
 
 func _show_event(ev: Dictionary) -> void:
+	_quiz_reset()
 	if portrait_mode and current_tab != "hayat":
 		_set_tab("hayat")
 	_set_event_visible(true)
@@ -709,8 +715,12 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	if ev.get("no_log", false) and choice_index == ev["choices"].size() - 1:
 		_process_next_event()
 		return
-	_reset_baseline()
 	var choice: Dictionary = ev["choices"][choice_index]
+	if choice.has("exam") and not quiz.get("done", false):
+		_quiz_intro(ev, choice_index)
+		return
+	quiz = {}
+	_reset_baseline()
 	var choice_text: String = EventEngine.format_text(choice.get("text", ""))
 	var title: String = EventEngine.format_text(ev.get("title", ""))
 	var result := EventEngine.apply_choice(ev, choice_index)
@@ -734,6 +744,106 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	var cont := _choice_button("Devam", idx)
 	cont.pressed.connect(_process_next_event)
 	choices_container.add_child(cont)
+
+
+# --- Sınav bulmacası -------------------------------------------------------
+
+func _quiz_reset() -> void:
+	var tw = quiz.get("tween")
+	if tw is Tween and tw.is_valid():
+		tw.kill()
+	quiz = {}
+
+
+func _quiz_intro(ev: Dictionary, choice_index: int) -> void:
+	var exam := String(ev["choices"][choice_index]["exam"])
+	var secs := ExamQuiz.seconds_per_question(GameState)
+	quiz = { "ev": ev, "choice": choice_index, "exam": exam, "seconds": secs, "i": 0, "correct": 0,
+		"questions": ExamQuiz.make_set(exam, quiz_rng) }
+	_clear_choices()
+	voice_label.visible = false
+	event_desc_label.text = ("%s — kağıtlar dağıtıldı.\n\n%d soru var, her biri için %d saniyen olacak. " +
+		"Doğru sayın puanına eklenir (hepsi doğruysa +%d, hiçbiri doğru değilse %d). Zeka ve sabah kararların süreyi değiştirir.") % [
+		ExamQuiz.EXAM_NAMES.get(exam, exam), ExamQuiz.QUESTIONS, int(secs), ExamQuiz.bonus(ExamQuiz.QUESTIONS), ExamQuiz.bonus(0)]
+	var start := _choice_button("Kalemi al, başla", 0)
+	start.pressed.connect(_quiz_next)
+	choices_container.add_child(start)
+	var skip := _choice_button("Bulmacasız geç (puana etkisi yok)", 1)
+	skip.pressed.connect(_quiz_finish.bind(true))
+	choices_container.add_child(skip)
+
+
+func _quiz_next() -> void:
+	var i: int = quiz["i"]
+	if i >= quiz["questions"].size():
+		_quiz_finish(false)
+		return
+	var q: Dictionary = quiz["questions"][i]
+	_clear_choices()
+	event_desc_label.text = "Soru %d / %d   ·   Doğru: %d\n\n%s" % [i + 1, quiz["questions"].size(), quiz["correct"], q["text"]]
+	if quiz_bar == null or not is_instance_valid(quiz_bar):
+		quiz_bar = ProgressBar.new()
+		quiz_bar.show_percentage = false
+		quiz_bar.custom_minimum_size = Vector2(0, 10)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color("#B8674A")
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color("#E3D6BA")
+		quiz_bar.add_theme_stylebox_override("fill", fill)
+		quiz_bar.add_theme_stylebox_override("background", bg)
+	quiz_bar.max_value = quiz["seconds"]
+	quiz_bar.value = quiz["seconds"]
+	choices_container.add_child(quiz_bar)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	choices_container.add_child(grid)
+	for k in range(q["options"].size()):
+		var btn := _choice_button(String(q["options"][k]), 9)
+		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.add_theme_font_size_override("font_size", 20)
+		btn.pressed.connect(_quiz_answer.bind(i, k))
+		grid.add_child(btn)
+	var tw := create_tween()
+	tw.tween_property(quiz_bar, "value", 0.0, quiz["seconds"])
+	tw.finished.connect(_quiz_answer.bind(i, -1))
+	quiz["tween"] = tw
+
+
+func _quiz_answer(i: int, k: int) -> void:
+	if quiz.is_empty() or quiz["i"] != i:
+		return
+	var tw: Tween = quiz.get("tween")
+	if tw and tw.is_valid():
+		tw.kill()
+	var q: Dictionary = quiz["questions"][i]
+	var ok := k == int(q["answer"])
+	if ok:
+		quiz["correct"] += 1
+	quiz["i"] = i + 1
+	var right := String(q["options"][q["answer"]])
+	var verdict := "Doğru!" if ok else "%s Doğrusu: %s" % ["Süre doldu." if k < 0 else "Yanlış.", right]
+	event_desc_label.text += "\n\n" + verdict
+	for b in choices_container.get_children():
+		if b is GridContainer:
+			for btn in b.get_children():
+				btn.disabled = true
+	get_tree().create_timer(0.8 if ok else 1.4).timeout.connect(func():
+		if not quiz.is_empty() and quiz["i"] == i + 1:
+			_quiz_next())
+
+
+func _quiz_finish(skipped: bool) -> void:
+	var ev: Dictionary = quiz["ev"]
+	var idx: int = quiz["choice"]
+	var b := 0 if skipped else ExamQuiz.bonus(int(quiz["correct"]), quiz["questions"].size())
+	EventEngine.exam_bonus = b
+	if not skipped:
+		_log("Sınav bulmacası: %d / %d doğru (puana %+d)" % [quiz["correct"], quiz["questions"].size(), b])
+	quiz["done"] = true
+	_on_choice_selected(ev, idx)
 
 
 # --- Son ekranı ve başarımlar -----------------------------------------------

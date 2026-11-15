@@ -9,6 +9,8 @@ const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", 
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
+## Sınav bulmacasından gelen puan (bir sonraki sınavda kullanılıp sıfırlanır).
+var exam_bonus := 0
 
 
 const DAY_PHASES := ["Sabah", "Öğle", "Akşam"]
@@ -516,6 +518,9 @@ func _apply_outcome(choice: Dictionary) -> String:
 func _run_exam(exam: String) -> String:
 	var s := GameState
 	var score := s.get_value("zeka") * 0.8 + s.get_value("sans") * 0.2 + _rng.randf_range(-8.0, 8.0)
+	var quiz := exam_bonus
+	exam_bonus = 0
+	score += quiz
 	if s.flags.has("sinav_soku"):
 		score -= 10
 	if s.flags.has("dershane"):
@@ -544,8 +549,9 @@ func _run_exam(exam: String) -> String:
 	s.flags.erase("sinav_soku")
 	s.flags.erase("sizdirilmis_soru")
 
+	var quiz_text := "Sınav bulmacası %+d. " % quiz if quiz != 0 else ""
 	if exam == "kpss":
-		return _resolve_kpss(score)
+		return quiz_text + _resolve_kpss(score)
 
 	var tier := ""
 	if exam == "lgs":
@@ -568,7 +574,7 @@ func _run_exam(exam: String) -> String:
 		s.add_flag("uni_" + tier)
 		s.life_stage = "calisma" if tier == "yok" else "universite"
 	var names := { "iyi": "İyi", "orta": "Orta", "kotu": "Kötü", "yok": "Yerleşemedin" }
-	return "Puanın: %d → %s" % [int(score), names.get(tier, tier)]
+	return quiz_text + "Puanın: %d → %s" % [int(score), names.get(tier, tier)]
 
 
 ## KPSS: puan + mülakat (siyasi yakınlık / network) + güvenlik soruşturması (sicil).
