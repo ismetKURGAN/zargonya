@@ -91,6 +91,10 @@ var props_row: HBoxContainer
 var quiz := {}
 var quiz_bar: ProgressBar
 var quiz_rng := RandomNumberGenerator.new()
+## Süren pazarlık: ev, choice, st (Haggle durumu), lines, done
+var haggle := {}
+## Pazarlığı bozulan olay ve seçenekleri; aynı olay yeniden açılınca bunlar tam fiyattır.
+var haggle_burn := { "ev": null, "idx": [] }
 var prop_cards := {}
 var tab_buttons := {}
 var _event_hidden_by_tab := false
@@ -638,6 +642,9 @@ func _process_next_event() -> void:
 
 func _show_event(ev: Dictionary) -> void:
 	_quiz_reset()
+	haggle = {}
+	if not is_same(haggle_burn["ev"], ev):
+		haggle_burn = { "ev": null, "idx": [] }
 	if portrait_mode and current_tab != "hayat":
 		_set_tab("hayat")
 	_set_event_visible(true)
@@ -720,6 +727,11 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 		_quiz_intro(ev, choice_index)
 		return
 	quiz = {}
+	if not haggle.get("done", false) and not ev.has("day") and not (is_same(haggle_burn.get("ev"), ev) and choice_index in haggle_burn["idx"]) \
+			and Haggle.applies(choice, int(choice.get("cost", 0))):
+		_haggle_intro(ev, choice_index)
+		return
+	haggle = {}
 	_reset_baseline()
 	var choice_text: String = EventEngine.format_text(choice.get("text", ""))
 	var title: String = EventEngine.format_text(ev.get("title", ""))
@@ -844,6 +856,99 @@ func _quiz_finish(skipped: bool) -> void:
 		_log("Sınav bulmacası: %d / %d doğru (puana %+d)" % [quiz["correct"], quiz["questions"].size(), b])
 	quiz["done"] = true
 	_on_choice_selected(ev, idx)
+
+
+# --- Pazarlık --------------------------------------------------------------
+
+const SELLERS := {
+	"ev": ["Ev sahibi Nuri Bey", "Emlakçı Sevim Hanım", "Mal sahibi Hacı Rıza"],
+	"araba": ["Galerici Cemil", "İkinci elci Tayfun", "Bayi temsilcisi Melis"],
+}
+
+
+func _haggle_intro(ev: Dictionary, choice_index: int) -> void:
+	var choice: Dictionary = ev["choices"][choice_index]
+	var kind := "ev" if choice["set_asset"].has("ev") else "araba"
+	var sellers: Array = SELLERS[kind]
+	var st := Haggle.start(EventEngine.get_cost(choice), GameState.get_value("sosyallik"), GameState.get_value("baglanti"), quiz_rng)
+	var seller := String(sellers[quiz_rng.randi() % sellers.size()])
+	haggle = { "ev": ev, "choice": choice_index, "st": st, "seller": seller,
+		"lines": ["%s: \"₺%d, son fiyat. Ama konuşuruz.\"" % [seller, st["ask0"]]] }
+	_haggle_show()
+
+
+func _haggle_show() -> void:
+	var st: Dictionary = haggle["st"]
+	var choice: Dictionary = haggle["ev"]["choices"][haggle["choice"]]
+	_clear_choices()
+	voice_label.visible = false
+	var lines: Array = haggle["lines"]
+	event_desc_label.text = "Pazarlık · %s\n\n%s\n\nİstenen: ₺%d   ·   Kasan: ₺%d   ·   Satıcının sabrı: %s" % [
+		EventEngine.format_text(choice.get("text", "")), "\n".join(lines.slice(maxi(0, lines.size() - 4))),
+		st["ask"], GameState.money, "●".repeat(maxi(0, st["patience"]))]
+	var idx := 0
+	var seen := {}
+	for o in Haggle.OFFERS:
+		var amount := Haggle.offer_amount(st, o[1])
+		if amount >= int(st["ask"]) or seen.has(amount):
+			continue
+		seen[amount] = true
+		var btn := _choice_button("%s: ₺%d" % [o[0], amount], idx)
+		idx += 1
+		btn.pressed.connect(_haggle_offer.bind(amount))
+		choices_container.add_child(btn)
+	var acc := _choice_button("₺%d öde, el sıkış" % st["ask"], idx)
+	acc.pressed.connect(func():
+		Haggle.accept(st)
+		_haggle_close())
+	choices_container.add_child(acc)
+	var quit := _choice_button("Vazgeç, seçeneklere dön", idx + 1)
+	quit.pressed.connect(_haggle_lost.bind("Pazarlıktan çekildin; %s başka alıcıya baktı." % haggle["seller"]))
+	choices_container.add_child(quit)
+
+
+func _haggle_offer(amount: int) -> void:
+	var st: Dictionary = haggle["st"]
+	var lines: Array = haggle["lines"]
+	var seller: String = haggle["seller"]
+	lines.append("Sen: \"₺%d veririm.\"" % amount)
+	match Haggle.offer(st, amount, quiz_rng):
+		"deal":
+			_haggle_close()
+		"walk":
+			_haggle_lost("%s: \"Benimle dalga mı geçiyorsun?\" Kapıyı gösterdi; pazarlık bozuldu." % seller)
+		_:
+			var low := amount < int(st["floor"]) * Haggle.LOWBALL
+			lines.append("%s: \"%s ₺%d olur.\"" % [seller, "Ayıp ediyorsun. En fazla" if low else "Sana özel", st["ask"]])
+			_haggle_show()
+
+
+func _haggle_close() -> void:
+	var st: Dictionary = haggle["st"]
+	var ev: Dictionary = haggle["ev"]
+	var idx: int = haggle["choice"]
+	EventEngine.price_factor = float(st["price"]) / float(st["ask0"])
+	var d := Haggle.discount_pct(st)
+	_log("Pazarlık: ₺%d yerine ₺%d%s" % [st["ask0"], st["price"], " (%%%d indirim)" % d if d > 0 else ""])
+	haggle["done"] = true
+	_on_choice_selected(ev, idx)
+
+
+## Anlaşma olmadı: aynı seçenek artık pazarlıksız, tam fiyatla.
+func _haggle_lost(msg: String) -> void:
+	var ev: Dictionary = haggle["ev"]
+	if not is_same(haggle_burn["ev"], ev):
+		haggle_burn = { "ev": ev, "idx": [] }
+	haggle_burn["idx"].append(haggle["choice"])
+	haggle = {}
+	_log("[b]Yaş %d — %s[/b] → %s" % [GameState.get_age(), EventEngine.format_text(ev.get("title", "")), msg])
+	_clear_choices()
+	event_desc_label.text = msg + "\n\nAynı alımı istersen artık tam fiyatına yapabilirsin."
+	var back := _choice_button("Seçeneklere dön", 0)
+	back.pressed.connect(func():
+		event_queue.push_front(ev)
+		_process_next_event())
+	choices_container.add_child(back)
 
 
 # --- Son ekranı ve başarımlar -----------------------------------------------
