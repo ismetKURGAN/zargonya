@@ -1,6 +1,7 @@
 extends Control
 
 const SIDE := "Margin/Root/Sidebar/Scroll/VBox/"
+const PROP_PATH := "res://assets/props/%s_%d.svg"
 const MAIN := "Margin/Root/MainCol/"
 const MENU := "MenuOverlay/Center/Row/Panel/VBox/"
 const CARD := "MenuOverlay/Center/Row/CharCard/VBox/"
@@ -85,6 +86,8 @@ const TABS := [["hayat", "Hayat"], ["durum", "Durum"], ["defter", "Defter"]]
 var portrait_mode := false
 var current_tab := "hayat"
 var tab_bar: HBoxContainer
+var props_row: HBoxContainer
+var prop_cards := {}
 var tab_buttons := {}
 var _event_hidden_by_tab := false
 
@@ -232,6 +235,7 @@ func _build_paper_menu() -> void:
 	_paper_behind(card_greeting, Color("#FBF6EA"), 61, -1.5, Vector2(10, 8), 3.0)
 	card_name.add_theme_color_override("font_color", Color("#2E3B55"))
 	card_trait.add_theme_color_override("font_color", Color("#5A4A36"))
+	_build_props_row()
 	get_viewport().size_changed.connect(_layout_screen)
 	_layout_screen()
 	menu_overlay.resized.connect(_layout_menu)
@@ -349,6 +353,63 @@ func _build_tab_bar() -> void:
 		tab_buttons[id] = btn
 
 
+## Durum panelinde ev ve araba için kağıt kartlar (kendi mülkün ya da aile evi).
+func _build_props_row() -> void:
+	props_row = HBoxContainer.new()
+	props_row.name = "PropsRow"
+	props_row.add_theme_constant_override("separation", 14)
+	var vbox := get_node(SIDE.trim_suffix("/"))
+	vbox.add_child(props_row)
+	vbox.move_child(props_row, money_label.get_index() + 1)
+	for i in range(2):
+		var kind: String = ["ev", "araba"][i]
+		var card := MarginContainer.new()
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for side in ["left", "right", "top", "bottom"]:
+			card.add_theme_constant_override("margin_" + side, 6)
+		var paper := TornPaper.new()
+		paper.paper_color = Color("#E9DCBF")
+		paper.paper_seed = 70 + i
+		paper.tilt_degrees = [-1.2, 1.0][i]
+		paper.tear = 2.5
+		paper.shadow = Vector2(3, 4)
+		paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(paper)
+		var col := VBoxContainer.new()
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 0)
+		card.add_child(col)
+		var tex := TextureRect.new()
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tex.custom_minimum_size = Vector2(0, 150)
+		var lbl := Label.new()
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_color_override("font_color", Color("#3A2F26"))
+		col.add_child(tex)
+		col.add_child(lbl)
+		props_row.add_child(card)
+		prop_cards[kind] = { "tex": tex, "label": lbl }
+
+
+func _update_props() -> void:
+	var s := GameState
+	for kind in prop_cards.keys():
+		var info: Dictionary = s.shown_asset(kind)
+		var c: Dictionary = prop_cards[kind]
+		var tier: int = info["tier"]
+		c["tex"].texture = load(PROP_PATH % [kind, tier]) if tier > 0 else null
+		c["tex"].custom_minimum_size.y = 150 if tier > 0 else 0
+		var title := s.asset_name(kind, tier) if tier > 0 else s.asset_name(kind, 0)
+		if tier > 0 and not info["own"]:
+			title = ("Aile evi: " if kind == "ev" else "Ailenin arabası: ") + title.to_lower()
+		elif tier > 0:
+			title = ("Evim: " if kind == "ev" else "Arabam: ") + title.to_lower()
+		c["label"].text = title
+
+
 func _set_event_visible(v: bool) -> void:
 	event_panel.visible = v
 	_apply_tab()
@@ -365,7 +426,7 @@ func _apply_tab() -> void:
 	var scroll: ScrollContainer = $Margin/Root/Sidebar/Scroll
 	var main_col: Control = $Margin/Root/MainCol
 	var side_extra: Array = [get_node(SIDE + "TitleLabel"), get_node(SIDE + "Sep2"), money_label,
-		get_node(SIDE + "Sep3"), get_node(SIDE + "RelTitle"), rel_grid, get_node(SIDE + "Sep4"), zargonya_label]
+		props_row, get_node(SIDE + "Sep3"), get_node(SIDE + "RelTitle"), rel_grid, get_node(SIDE + "Sep4"), zargonya_label]
 	var log_nodes: Array = [get_node(MAIN + "LogTitle"), get_node(MAIN + "LogScroll")]
 	var compact_nodes: Array = [get_node(SIDE + "StageLabel"), get_node(SIDE + "Sep1"), get_node(SIDE + "StatsGrid")]
 	if current_tab != "defter" or not portrait_mode:
@@ -827,6 +888,9 @@ func _update_ui() -> void:
 	portrait.set_character(portrait_path)
 	portrait.set_scene(GreetingDiorama.scene_for_state(s))
 	portrait.set_message(GreetingDiorama.message_for_state(s))
+	var car := s.shown_asset("araba")
+	portrait.set_car(PROP_PATH % ["araba", car["tier"]] if car["tier"] > 0 else "")
+	_update_props()
 	stage_label.text = "%s · %d. hafta · Sınav sistemi: %s · %s" % [
 		_stage_name(), s.current_week % s.WEEKS_PER_YEAR + 1,
 		Politics.EXAM_SYSTEM_NAMES.get(s.exam_system, s.exam_system), s.diff()["label"]
@@ -857,8 +921,6 @@ func _update_ui() -> void:
 	if not s.loans.is_empty():
 		lines.append("Kredi: ₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()])
 	lines.insert(3, "Aile evi: " + s.family_home_text())
-	if s.assets_text() != "Yok":
-		lines.append("Mülk: " + s.assets_text())
 	var yoz := s.get_value("yozlasma")
 	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else Color(0.35, 0.3, 0.25)
 	lines.append("Bağlantılar: %d · [color=#%s]Yozlaşmışlık: %d[/color]" % [s.get_value("baglanti"), yoz_color.to_html(false), yoz])
