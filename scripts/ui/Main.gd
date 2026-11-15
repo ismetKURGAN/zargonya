@@ -93,6 +93,8 @@ var quiz_bar: ProgressBar
 var quiz_rng := RandomNumberGenerator.new()
 ## Süren pazarlık: ev, choice, st (Haggle durumu), lines, done
 var haggle := {}
+## Süren sandık sayımı: ev, choice, ballots, i, answers, cheat, bribed, notes, tween, done
+var count := {}
 ## Pazarlığı bozulan olay ve seçenekleri; aynı olay yeniden açılınca bunlar tam fiyattır.
 var haggle_burn := { "ev": null, "idx": [] }
 var prop_cards := {}
@@ -642,6 +644,7 @@ func _process_next_event() -> void:
 
 func _show_event(ev: Dictionary) -> void:
 	_quiz_reset()
+	_count_reset()
 	haggle = {}
 	if not is_same(haggle_burn["ev"], ev):
 		haggle_burn = { "ev": null, "idx": [] }
@@ -727,6 +730,10 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 		_quiz_intro(ev, choice_index)
 		return
 	quiz = {}
+	if choice.get("count", false) and not count.get("done", false):
+		_count_intro(ev, choice_index)
+		return
+	count = {}
 	if not haggle.get("done", false) and not ev.has("day") and not (is_same(haggle_burn.get("ev"), ev) and choice_index in haggle_burn["idx"]) \
 			and Haggle.applies(choice, int(choice.get("cost", 0))):
 		_haggle_intro(ev, choice_index)
@@ -856,6 +863,148 @@ func _quiz_finish(skipped: bool) -> void:
 		_log("Sınav bulmacası: %d / %d doğru (puana %+d)" % [quiz["correct"], quiz["questions"].size(), b])
 	quiz["done"] = true
 	_on_choice_selected(ev, idx)
+
+
+# --- Sandık sayımı ---------------------------------------------------------
+
+func _count_reset() -> void:
+	var tw = count.get("tween")
+	if tw is Tween and tw.is_valid():
+		tw.kill()
+	count = {}
+
+
+func _count_intro(ev: Dictionary, choice_index: int) -> void:
+	count = { "ev": ev, "choice": choice_index, "i": 0, "answers": [], "cheat": "", "bribed": false, "notes": [],
+		"ballots": ElectionCount.make_ballots(quiz_rng, GameState.get_value("siyasi_iklim")) }
+	_clear_choices()
+	voice_label.visible = false
+	event_desc_label.text = ("Sandık kurulu masası. Mühürlü torba açıldı, iki parti gözlemcisi başında bekliyor.\n\n" +
+		"%d pusulayı tek tek İktidar, Muhalefet ya da Geçersiz diye ayıracaksın; her biri için %d saniyen var. " +
+		"İki kutuda mühür, çizgiye taşan mühür, boş ya da üstüne yazı yazılmış pusula geçersizdir. Doğru sayım itibar kazandırır.") % [
+		ElectionCount.BALLOTS, int(ElectionCount.SECONDS)]
+	var start := _choice_button("Torbayı aç, saymaya başla", 0)
+	start.pressed.connect(_count_next)
+	choices_container.add_child(start)
+	var skip := _choice_button("Sayımı başkana bırak, tutanağı imzala", 1)
+	skip.pressed.connect(func():
+		count["done"] = true
+		_on_choice_selected(ev, choice_index))
+	choices_container.add_child(skip)
+
+
+func _count_next() -> void:
+	var i: int = count["i"]
+	var ballots: Array = count["ballots"]
+	if i == ElectionCount.BRIBE_AT and not count["bribed"]:
+		_count_bribe()
+		return
+	if i >= ballots.size():
+		_count_finish()
+		return
+	_clear_choices()
+	event_desc_label.text = "Pusula %d / %d" % [i + 1, ballots.size()]
+	var view := BallotView.new()
+	view.ballot = ballots[i]
+	choices_container.add_child(view)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 10)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#B8674A")
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color("#E3D6BA")
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("background", bg)
+	bar.max_value = ElectionCount.SECONDS
+	bar.value = ElectionCount.SECONDS
+	choices_container.add_child(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	choices_container.add_child(row)
+	for m in ElectionCount.MARKS:
+		var btn := _choice_button(ElectionCount.MARK_NAMES[m], 9)
+		btn.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.pressed.connect(_count_answer.bind(i, m))
+		row.add_child(btn)
+	var tw := create_tween()
+	tw.tween_property(bar, "value", 0.0, ElectionCount.SECONDS)
+	tw.finished.connect(_count_answer.bind(i, ""))
+	count["tween"] = tw
+
+
+func _count_answer(i: int, mark: String) -> void:
+	if count.is_empty() or count["i"] != i:
+		return
+	var tw = count.get("tween")
+	if tw is Tween and tw.is_valid():
+		tw.kill()
+	var b: Dictionary = count["ballots"][i]
+	count["answers"].append(mark)
+	count["i"] = i + 1
+	var ok := mark == String(b["mark"])
+	var right := String(ElectionCount.MARK_NAMES[b["mark"]])
+	if b.has("hint"):
+		right += " (%s)" % b["hint"]
+	event_desc_label.text += "\n" + ("Doğru: " + right if ok else ("Süre doldu. " if mark == "" else "Yanlış. ") + "Doğrusu: " + right)
+	for c in choices_container.get_children():
+		if c is HBoxContainer:
+			for btn in c.get_children():
+				btn.disabled = true
+	get_tree().create_timer(0.7 if ok else 1.3).timeout.connect(func():
+		if not count.is_empty() and count["i"] == i + 1:
+			_count_next())
+
+
+func _count_bribe() -> void:
+	count["bribed"] = true
+	var side := ElectionCount.briber_side(count["ballots"].slice(0, count["i"]))
+	var amount := GameState.scaled(1500)
+	_clear_choices()
+	event_desc_label.text = ("Başkan çay almaya çıktı. %s gözlemcisi masanın altından bir zarf uzatıyor:\n" +
+		"\"Geride kaldık. Şu geçersizleri bizim say, ₺%d senin. Kimse fark etmez.\"") % [ElectionCount.MARK_NAMES[side], amount]
+	var take := _choice_button("Zarfı al, geçersizleri onların say (₺%d)" % amount, 0)
+	take.pressed.connect(func():
+		GameState.add_money(amount)
+		var note := "[Zarfı aldın: +₺%d] %s" % [amount, GameState.corrupt(4)]
+		if quiz_rng.randf() < 0.25:
+			GameState.modify_stat("sicil", -8)
+			GameState.modify_stat("itibar", -5)
+			note += "Öbür gözlemci tutanağa itiraz etti; oylar yeniden sayıldı, hakkında suç duyurusu var. (sicil -8, itibar -5) "
+		else:
+			count["cheat"] = side
+		count["notes"].append(note)
+		_count_next())
+	choices_container.add_child(take)
+	var refuse := _choice_button("Zarfı geri it, saymaya devam et", 1)
+	refuse.pressed.connect(func():
+		count["notes"].append("Zarfı geri ittin.")
+		_count_next())
+	choices_container.add_child(refuse)
+	var report := _choice_button("Başkana ve tutanağa bildir", 2)
+	report.pressed.connect(func():
+		GameState.modify_stat("itibar", 2)
+		var note := "Rüşvet teklifini tutanağa geçirttin. (itibar +2)"
+		if quiz_rng.randf() < 0.3:
+			GameState.modify_stat("baglanti", -3)
+			note += " Gözlemcinin partisi adını not etti. (bağlantılar -3)"
+		count["notes"].append(note)
+		_count_next())
+	choices_container.add_child(report)
+
+
+func _count_finish() -> void:
+	var res := ElectionCount.score(count["ballots"], count["answers"], count["cheat"])
+	GameState.modify_stat("itibar", res["itibar"])
+	if res["sicil"] != 0:
+		GameState.modify_stat("sicil", res["sicil"])
+	Politics.count_shift = res["shift"]
+	var notes: Array = count["notes"]
+	_log("Sandık sayımı: %d / %d doğru (itibar %+d%s) %s" % [res["correct"], count["ballots"].size(), res["itibar"],
+		", sicil %d" % res["sicil"] if res["sicil"] != 0 else "", " ".join(notes)])
+	count["done"] = true
+	_on_choice_selected(count["ev"], count["choice"])
 
 
 # --- Pazarlık --------------------------------------------------------------

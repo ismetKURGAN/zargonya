@@ -34,6 +34,11 @@ const ELECTION_DAY := {
 		"choices": [
 			{ "text": "Erkenden sandığa git, kuyruğa girmeden", "enerji": 1, "effects": { "ruh": 1 } },
 			{ "text": "Kahvaltıda ailenle siyaset tartış", "enerji": 1, "effects": { "sosyallik": 1, "rel:baba": -2 } },
+			{ "text": "Sandıktan önce mitinge git, kalabalığa karış", "enerji": 2, "requires": { "min_age": 16 },
+				"set_flags": ["gun_miting"], "effects": { "sosyallik": 2, "saglik": -1 },
+				"check": { "stat": "sans", "difficulty": 35,
+					"success": { "text": "Sloganlar meydanı inletti; kararsız komşular bile alkışa katıldı.", "effects": { "ruh": 2 } },
+					"fail": { "text": "Polis kalabalığı dağıttı; biber gazından gözlerin yandı, adın tutanağa geçti.", "effects": { "saglik": -3, "sicil": -2 } } } },
 			{ "text": "Uyu, öğleden sonra bakarsın" },
 		],
 	},
@@ -48,6 +53,10 @@ const ELECTION_DAY := {
 		],
 	},
 }
+
+## Sandık sayımında yapılan hilenin seçim puanına etkisi (bir sonraki seçimde kullanılır).
+var count_shift := 0.0
+
 
 func _ready() -> void:
 	_rng.randomize()
@@ -117,7 +126,7 @@ func build_election_event() -> Dictionary:
 		"choices": [
 			{ "text": "İktidara oy ver", "requires": { "min_age": 18 }, "vote": "iktidar", "effects": { "siyasi_egilim": 10 } },
 			{ "text": "Muhalefete oy ver", "requires": { "min_age": 18 }, "vote": "muhalefet", "effects": { "siyasi_egilim": -10 } },
-			{ "text": "Sandık görevlisi ol, oyları say", "requires": { "min_age": 18 }, "vote": "yok", "effects": { "itibar": 2, "saglik": -2 } },
+			{ "text": "Sandık görevlisi ol, oyları say", "requires": { "min_age": 18 }, "vote": "yok", "count": true, "effects": { "itibar": 2, "saglik": -2 } },
 			{ "text": "Sonuçları televizyondan izle", "vote": "yok" },
 		],
 	}
@@ -134,6 +143,10 @@ func run_election(vote: String) -> String:
 		score += 3
 	elif vote == "muhalefet":
 		score -= 3
+	if s.flags.has("gun_miting"):
+		score += 1.5 if s.get_value("siyasi_egilim") >= 0 else -1.5
+	score += count_shift
+	count_shift = 0.0
 	s.next_election_week = s.current_week + GameState.WEEKS_PER_YEAR * ELECTION_INTERVAL_YEARS
 
 	if score >= 36:
