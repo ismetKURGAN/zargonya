@@ -52,7 +52,7 @@ static func make_question(kind: String, rng: RandomNumberGenerator) -> Dictionar
 				text = "%d × %d = ?" % [a, b]
 				ans = a * b
 			else:
-				var c := rng.randi_range(5, 40)
+				var c := rng.randi_range(5, 30)
 				text = "%d + %d − %d = ?" % [a, b * 7, c]
 				ans = a + b * 7 - c
 		"islem2":

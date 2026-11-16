@@ -97,6 +97,9 @@ var haggle := {}
 var count := {}
 ## Oy kabini: ev, choice, view, res, renewed, done
 var ballot := {}
+## Kritik günde açık olan kağıt şehir haritası (yoksa null).
+var map_view: CityMapView
+var map_open := false
 ## Pazarlığı bozulan olay ve seçenekleri; aynı olay yeniden açılınca bunlar tam fiyattır.
 var haggle_burn := { "ev": null, "idx": [] }
 var prop_cards := {}
@@ -425,6 +428,8 @@ func _update_props() -> void:
 
 func _set_event_visible(v: bool) -> void:
 	event_panel.visible = v
+	if not v:
+		map_open = false
 	_apply_tab()
 
 
@@ -447,6 +452,8 @@ func _apply_tab() -> void:
 			event_panel.visible = true
 			_event_hidden_by_tab = false
 		week_panel.visible = true
+	# Harita açıkken haftalık plan gizlenir; yoksa olay paneli ekrana sığmaz.
+	var map_busy := map_open and event_panel.visible
 	if not portrait_mode:
 		sidebar.visible = true
 		main_col.visible = true
@@ -457,6 +464,7 @@ func _apply_tab() -> void:
 		portrait.custom_minimum_size.y = 230.0
 		for n in side_extra + log_nodes + compact_nodes:
 			n.visible = true
+		week_panel.visible = not map_busy
 		return
 	for id in tab_buttons.keys():
 		tab_buttons[id].set_pressed_no_signal(id == current_tab)
@@ -669,9 +677,22 @@ func _show_event(ev: Dictionary) -> void:
 	voice_label.text = "\n".join(voices.map(func(v): return EventEngine.format_text(String(v))))
 
 	_clear_choices()
+	map_view = null
+	var had_map := map_open
+	map_open = false
+	if CityMap.applies(ev):
+		_map_setup(ev)
+	else:
+		_add_choice_buttons(ev, range((ev.get("choices", []) as Array).size()))
+		if had_map:
+			_apply_tab()
+	_animate_unfold()
+
+
+## Verilen indekslerdeki seçenekleri düğme olarak ekler (kilitli/gizli kuralları dahil).
+func _add_choice_buttons(ev: Dictionary, indices: Array, shown: int = 0, tag: String = "") -> int:
 	var choices: Array = ev.get("choices", [])
-	var shown := 0
-	for i in range(choices.size()):
+	for i in indices:
 		var choice: Dictionary = choices[i]
 		if choice.get("hide_locked", false) and not EventEngine.is_choice_available(choice):
 			continue
@@ -686,8 +707,9 @@ func _show_event(ev: Dictionary) -> void:
 		var cost := EventEngine.get_cost(choice)
 		if cost > 0:
 			prefix = "(₺%d) " % cost + prefix
-		if int(choice.get("enerji", 0)) > 0:
-			prefix = "(Enerji %d) " % int(choice["enerji"]) + prefix
+		var energy := EventEngine.energy_cost(choice)
+		if energy > 0:
+			prefix = "(Enerji %d) " % energy + prefix
 		var text := prefix + EventEngine.format_text(choice.get("text", "Devam et"))
 		if not EventEngine.is_choice_available(choice):
 			text = "[KİLİTLİ] " + text
@@ -695,8 +717,68 @@ func _show_event(ev: Dictionary) -> void:
 		shown += 1
 		btn.disabled = not EventEngine.is_choice_available(choice)
 		btn.pressed.connect(_on_choice_selected.bind(ev, i))
+		if tag != "":
+			btn.set_meta(tag, true)
 		choices_container.add_child(btn)
-	_animate_unfold()
+	return shown
+
+
+# --- Kağıt şehir haritası --------------------------------------------------
+
+## Kritik günde "yer"i olan seçenekler haritaya dizilir; bir yere dokununca o yerin seçenekleri açılır.
+func _map_setup(ev: Dictionary) -> void:
+	var groups := CityMap.group(ev)
+	var choices: Array = ev["choices"]
+	var day: Dictionary = ev["day"]
+	map_view = CityMapView.new()
+	map_open = true
+	_apply_tab()
+	map_view.current = String(day.get("yer", CityMap.HOME))
+	var first_open := ""
+	for place in groups.keys():
+		if place == "":
+			continue
+		var open := false
+		for i in groups[place]:
+			open = open or EventEngine.is_choice_available(choices[i])
+		map_view.states[place] = "open" if open else "locked"
+		map_view.extra[place] = CityMap.travel_energy(map_view.current, place, EventEngine.has_car())
+		if open and first_open == "":
+			first_open = place
+	map_view.picked.connect(_map_pick.bind(ev))
+	choices_container.add_child(map_view)
+	var hint := Label.new()
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 14)
+	hint.add_theme_color_override("font_color", Color(0.45, 0.36, 0.24))
+	hint.set_meta("map_hint", true)
+	choices_container.add_child(hint)
+	var start: String = map_view.current if map_view.states.get(map_view.current, "") == "open" else first_open
+	_map_pick(start, ev)
+
+
+func _map_pick(place: String, ev: Dictionary) -> void:
+	if map_view == null or not is_instance_valid(map_view):
+		return
+	map_view.selected = place
+	var groups := CityMap.group(ev)
+	for c in choices_container.get_children():
+		if c.has_meta("map_btn"):
+			choices_container.remove_child(c)
+			c.queue_free()
+		elif c.has_meta("map_hint"):
+			var extra := int(map_view.extra.get(place, 0))
+			var here: bool = place == map_view.current
+			var line := "Haritadan gideceğin yeri seç."
+			if place != "":
+				line = "%s — %s" % [CityMap.place_name(place), "zaten buradasın." if here else ("uzak: yol 1 enerji yer." if extra > 0 else "yakın, yürüyerek gidilir.")]
+				if not here and extra == 0 and EventEngine.has_car() and CityMap.is_far(map_view.current, place):
+					line = "%s — uzak ama araban var, yol enerji yemez." % CityMap.place_name(place)
+			(c as Label).text = line
+	var shown := 0
+	if place != "":
+		shown = _add_choice_buttons(ev, groups.get(place, []), shown, "map_btn")
+	_add_choice_buttons(ev, groups.get("", []), shown, "map_btn")
 
 
 func _choice_button(text: String, index: int) -> Button:

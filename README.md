@@ -22,6 +22,10 @@ geliştiriliyor.
 - **Yılbaşı**: Zargonya Gazetesi (enflasyon, ekonomi, politika değişiklikleri, hiciv manşetler).
 - **5 yılda bir genel seçim**: Oyun etkisi var; iktidar yıprandıkça kaybedebilir. İktidar değişince
   torpil, sürgün, terfi gibi gecikmeli sonuçlar tetiklenir.
+- **Kritik günler ve kağıt şehir haritası**: Sınav, seçim ve hükümet değişimi günleri sabah / öğle / akşam
+  diye üç karara bölünür ve ortak bir gün enerjisi harcar. Bu günlerde gideceğin yeri katlanmış kağıt
+  bir şehir haritasından seçersin (ev, okul, çarşı, kahvehane, meydan, sahil…). Uzak yerler yol için
+  +1 enerji ister; araban varsa istemez, eve dönüş hep bedavadır.
 - **Evden Ayrıl / Yatırım Masası** butonları (17 / 16 yaşından itibaren).
 - **Ölüm (ya da göç) ile son**: yaşla ve kötü sağlıkla artan yıllık ölüm riski (ortalama ~70-80 yaş, en fazla 105); "Hayat Gazetesi" özeti, unvan ve hayat puanı.
 - **Emeklilik ve yaşlılık**: 60 yaşında emeklilik kararı, 65 yaşında zorunlu emeklilik (maaşın %60'ı kadar aylık), yaşa bağlı sağlık kaybı, anne-babanın vefatı ve miras.
@@ -42,7 +46,10 @@ data/events/*.json                # Olaylar (cocukluk, lise, universite, kariyer
                                   #          ekonomi, yasam, ruh, zincirler, genel)
 themes/paper_theme.tres           # Kağıt teması (butonlar, paneller)
 shaders/paper.gdshader            # Lifli, katlanma izli kağıt arka plan
+scripts/minigames/CityMap.gd      # Kağıt şehir haritası: yerler, mesafe, yol enerjisi
+scripts/ui/CityMapView.gd         # Haritanın çizimi ve dokunma
 tools/simulate.gd                 # Denge botu (headless)
+tools/test_*.gd                   # Headless testler (CI her PR'da çalıştırır)
 design/                           # Tasarım notları
 ```
 Yeni bir olay dosyası eklerken `EventEngine.EVENT_FILES` listesine de ekle. Dışa aktarırken
@@ -75,6 +82,11 @@ Ek alanlar:
 - **`set_flags` / `clear_flags`**: Kalıcı izler bırakır, ileride olayları açar/kapatır.
 - **`exam`**: `"lgs"` / `"yks"` — puanı zeka, şans, sağlık, bayraklar (dershane, sınav şoku,
   lise kalitesi) ve yeni sınav sisteminde sosyallik cezası ile hesaplar.
+- **`critical_day`**: `{title, energy, yer, sabah: {description, choices}, aksam: {...}}` — olayı kritik güne çevirir;
+  asıl olay öğleye düşer ve bitince oyuncu `yer`e (ör. `okul`) geçmiş sayılır. Seçeneklerde `enerji` gün enerjisinden düşer.
+- **`choices[].yer`**: Kritik gün seçeneğinin haritadaki yeri (`CityMap.PLACES`: `ev`, `okul`, `kutuphane`, `konak`,
+  `kahve`, `carsi`, `park`, `hastane`, `meydan`, `sahil`). Bir aşamada en az bir seçeneğin `yer`i varsa harita açılır;
+  `yer`i olmayan seçenekler haritanın altında düğme olarak kalır.
 - **`cooldown_weeks`**: Rastgele olayın tekrar gelmesi için beklenecek hafta (varsayılan 26).
 - **Ekonomi**: `cost` (₺, yetmezse seçenek kilitli), `effects.para`, `set_job {title, salary}`,
   `quit_job`, `salary_raise` (%), `rent_increase`, `set_living` (`aile|yurt|ev|ortak_ev`).

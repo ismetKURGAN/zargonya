@@ -276,6 +276,7 @@
     "choices": [
       {
         "text": "Yeni yönetime yakın biriyle tanışmanın yolunu bul",
+        "yer": "konak",
         "enerji": 2,
         "requires": {
           "min_age": 16
@@ -288,11 +289,39 @@
       },
       {
         "text": "Eski iktidarı açıkça savun",
+        "yer": "kahve",
         "enerji": 1,
         "effects": {
           "itibar": -2,
           "ruh": 2,
           "siyasi_egilim": -5
+        }
+      },
+      {
+        "text": "Meydana in, kalabalığın nabzını tut",
+        "yer": "meydan",
+        "enerji": 1,
+        "effects": {
+          "sosyallik": 2,
+          "sicil": -1
+        },
+        "check": {
+          "stat": "sans",
+          "difficulty": 40,
+          "success": {
+            "text": "Kalabalık neşeliydi; bir tanıdık seni çaya davet etti.",
+            "baglanti": 2,
+            "effects": {
+              "ruh": 2
+            }
+          },
+          "fail": {
+            "text": "İki grup birbirine girdi, arada kaldın.",
+            "effects": {
+              "saglik": -2,
+              "ruh": -1
+            }
+          }
         }
       },
       {
@@ -306,6 +335,7 @@
         "choices": [
           {
             "text": "Bankaya koş, birikiminin bir kısmını dövize çevir",
+            "yer": "carsi",
             "enerji": 1,
             "requires": {
               "min_age": 18,
@@ -319,6 +349,7 @@
           },
           {
             "text": "Aileni ara, nasıl olduklarını sor",
+            "yer": "ev",
             "enerji": 1,
             "effects": {
               "rel:anne": 3,
@@ -326,7 +357,8 @@
             }
           },
           {
-            "text": "Hiçbir şey olmamış gibi güne başla"
+            "text": "Hiçbir şey olmamış gibi güne başla",
+            "yer": "ev"
           }
         ]
       },
