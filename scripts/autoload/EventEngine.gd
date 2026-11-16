@@ -82,7 +82,7 @@ func expand_day(ev: Dictionary) -> Array:
 		return [ev]
 	_clear_day_flags()
 	var energy := int(cd.get("energy", 3))
-	var day := { "energy": energy, "max": energy, "ended": false }
+	var day := { "energy": energy, "max": energy, "ended": false, "yer": String(cd.get("start", CityMap.HOME)) }
 	var title := String(cd.get("title", ev.get("title", "")))
 	var main_ev := ev.duplicate(true)
 	main_ev.erase("critical_day")
@@ -97,12 +97,27 @@ func expand_day(ev: Dictionary) -> Array:
 			p["type"] = "synthetic"
 		p["day"] = day
 		p["phase"] = DAY_PHASES[i]
+		if i == 1 and cd.has("yer") and not p.has("yer"):
+			p["yer"] = cd["yer"]
 		p["title"] = "%s · %s" % [title, DAY_PHASES[i]]
 		for c in p.get("choices", []):
 			c["_day"] = day
 		out.append(p)
 	out[out.size() - 1]["day_end"] = true
 	return out
+
+
+## Seçeneğin gün enerjisinden götüreceği toplam: kendi "enerji"si + haritada uzak yere gitmenin yol payı.
+func energy_cost(choice: Dictionary) -> int:
+	var e := int(choice.get("enerji", 0))
+	if choice.has("_day") and choice.has("yer"):
+		e += CityMap.travel_energy(String(choice["_day"].get("yer", "")), String(choice["yer"]), has_car())
+	return e
+
+
+## Araban (ya da ailenin yanındaysan ailenin arabası) var mı? Varsa uzak yerler ek enerji istemez.
+func has_car() -> bool:
+	return int(GameState.shown_asset("araba")["tier"]) > 0
 
 
 func _clear_day_flags() -> void:
@@ -312,7 +327,7 @@ func get_cost(choice: Dictionary) -> int:
 
 ## Seçeneğin `requires` şartları ve maliyeti karşılanıyor mu?
 func is_choice_available(choice: Dictionary) -> bool:
-	if choice.has("enerji") and choice.has("_day") and int(choice["_day"]["energy"]) < int(choice["enerji"]):
+	if choice.has("_day") and int(choice["_day"]["energy"]) < energy_cost(choice):
 		return false
 	var cost := get_cost(choice)
 	if cost > 0 and GameState.money < cost:
@@ -355,6 +370,10 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 		return ""
 	var choice: Dictionary = choices[choice_index]
 	var result := _apply_outcome(choice)
+	if event.has("day"):
+		var went := String(choice.get("yer", event.get("yer", "")))
+		if CityMap.has_place(went):
+			event["day"]["yer"] = went
 
 	if choice.has("check"):
 		var check: Dictionary = choice["check"]
@@ -372,9 +391,9 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 func _apply_outcome(choice: Dictionary) -> String:
 	var s := GameState
 	var result := ""
-	if choice.has("enerji") and choice.has("_day"):
+	if choice.has("_day") and energy_cost(choice) > 0:
 		var day: Dictionary = choice["_day"]
-		day["energy"] = clampi(int(day["energy"]) - int(choice["enerji"]), 0, int(day["max"]))
+		day["energy"] = clampi(int(day["energy"]) - energy_cost(choice), 0, int(day.get("max", day["energy"])))
 	if (choice.get("set_flags", []) as Array).has("memur") and not s.memur_admitted():
 		choice = choice.duplicate(true)
 		choice.erase("set_job")

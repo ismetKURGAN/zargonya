@@ -447,6 +447,7 @@
     "critical_day": {
       "title": "KPSS Günü",
       "energy": 3,
+      "yer": "okul",
       "sabah": {
         "description": "Alarm çaldı. Kalemler, kimlik, giriş belgesi masanın üstünde. Midende bir düğüm var.",
         "choices": [
@@ -492,10 +493,11 @@
         ]
       },
       "aksam": {
-        "description": "Sınav bitti. Telefon susmuyor; herkes cevapları karşılaştırıyor.",
+        "description": "Sınav bitti, okulun kapısındasın. Telefon susmuyor; herkes cevapları karşılaştırıyor. Şehir önünde: nereye gideceksin?",
         "choices": [
           {
             "text": "Cevap anahtarına bak",
+            "yer": "okul",
             "enerji": 1,
             "check": {
               "stat": "ruh",
@@ -516,6 +518,7 @@
           },
           {
             "text": "Arkadaşlarınla dışarı çık, kafanı dağıt",
+            "yer": "carsi",
             "enerji": 1,
             "effects": {
               "sosyallik": 2,
@@ -523,7 +526,25 @@
             }
           },
           {
+            "text": "Sahile in, kağıttan bir kayık yap, suya bırak",
+            "yer": "sahil",
+            "enerji": 1,
+            "effects": {
+              "ruh": 4,
+              "saglik": 1
+            }
+          },
+          {
+            "text": "Parkta bir banka otur, anneni ara",
+            "yer": "park",
+            "effects": {
+              "rel:anne": 2,
+              "ruh": 1
+            }
+          },
+          {
             "text": "Eve git, erkenden uyu",
+            "yer": "ev",
             "effects": {
               "saglik": 2
             }
