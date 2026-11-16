@@ -700,6 +700,7 @@ func _set_event_visible(v: bool) -> void:
 	event_panel.visible = v
 	if not v:
 		map_open = false
+		_log_squeezed = false
 	_apply_tab()
 
 
