@@ -26,6 +26,7 @@ const MAX_WIDTH := 640.0
 var states: Dictionary = {}
 ## yer -> yol için ek enerji (0 ise yakın)
 var extra: Dictionary = {}
+var max_height := 360.0
 var current := "ev"
 var selected := "":
 	set(v):
@@ -52,7 +53,7 @@ func _ready() -> void:
 
 
 func _fit_height() -> void:
-	var h := clampf(minf(size.x, MAX_WIDTH) * ASPECT, 250.0, 360.0)
+	var h := clampf(minf(size.x, MAX_WIDTH) * ASPECT, 250.0, max_height)
 	if absf(custom_minimum_size.y - h) > 1.0:
 		custom_minimum_size.y = h
 	queue_redraw()

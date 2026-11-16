@@ -30,7 +30,7 @@ const CARD := "MenuOverlay/Center/Row/CharCard/VBox/"
 @onready var plan_hint: Label = get_node(MAIN + "WeekPanel/VBox/PlanHint")
 @onready var advance_button: Button = get_node(MAIN + "WeekPanel/VBox/AdvanceRow/AdvanceButton")
 @onready var skip_button: Button = get_node(MAIN + "WeekPanel/VBox/AdvanceRow/SkipButton")
-@onready var log_label: RichTextLabel = get_node(MAIN + "LogScroll/LogLabel")
+@onready var log_label: RichTextLabel = get_node(MAIN + "LogPanel/VBox/LogScroll/LogLabel")
 @onready var menu_overlay: Control = $MenuOverlay
 @onready var continue_button: Button = get_node(MENU + "ContinueButton")
 @onready var continue_info: Label = get_node(MENU + "ContinueInfo")
@@ -74,6 +74,33 @@ const PORTRAIT_PATH := "res://assets/characters/%s_%s.svg"
 const POSITIVE := Color(0.2, 0.5, 0.2)
 const NEGATIVE := Color(0.7, 0.22, 0.15)
 
+# Kağıt paleti (menüyle ortak)
+const NAVY := Color("#2E3B55")
+const BURGUNDY := Color("#8E3B3B")
+const MUSTARD := Color("#D2A03A")
+const OCHRE := Color("#A9781F")
+const TEAL := Color("#4E8C88")
+const TERRA := Color("#B8674A")
+const SAGE := Color("#5E7C5A")
+const PLUM := Color("#6B4E71")
+const CREAM := Color("#F3E7CC")
+const SHEET := Color("#FBF4E2")
+const STRIP := Color("#EFDFBB")
+const LIGHT := Color("#FBF3E1")
+const INK := Color("#2B2622")
+const MUTED := Color("#8A7458")
+const BAND_COLORS := [BURGUNDY, TEAL, OCHRE, NAVY, SAGE, PLUM, TERRA]
+## Olay başlığının kağıt şeridi olay türüne göre renk değiştirir.
+const EVENT_COLORS := { "random": TEAL, "decision": BURGUNDY, "scheduled": NAVY, "milestone": OCHRE, "manual": PLUM }
+
+var money_row: HBoxContainer
+var money_tag: Label
+var money_paper: TornPaper
+var money_week: RichTextLabel
+var title_paper: TornPaper
+var _log_squeezed := false
+var _fit_pending := false
+
 var focus_keys: Array = []
 var event_queue: Array = []
 var stat_bars := {}
@@ -89,7 +116,7 @@ var tab_bar: HBoxContainer
 var props_row: HBoxContainer
 ## Süren sınav bulmacası: ev, choice, exam, questions, i, correct, seconds, tween, done
 var quiz := {}
-var quiz_bar: ProgressBar
+var quiz_bar: PaperBar
 var quiz_rng := RandomNumberGenerator.new()
 ## Süren pazarlık: ev, choice, st (Haggle durumu), lines, done
 var haggle := {}
@@ -142,6 +169,7 @@ func _ready() -> void:
 	difficulty_option.item_selected.connect(func(_i): _update_difficulty_info())
 	gender_option.item_selected.connect(func(_i): _fill_character_option())
 	character_option.item_selected.connect(func(_i): _update_char_card())
+	_build_paper_game()
 	_build_paper_menu()
 	_fill_character_option()
 	GameState.stats_changed.connect(_update_ui)
@@ -259,6 +287,245 @@ func _build_paper_menu() -> void:
 	_update_char_card()
 
 
+# --- Kağıt oyun ekranı -------------------------------------------------------
+
+## Oyun ekranındaki her panel üst üste konmuş yırtık kağıt yapraklarıdır; düğmeler kağıt şerit,
+## ayraçlar origami kat çizgisi, göstergeler katlanan kağıt şerittir.
+func _build_paper_game() -> void:
+	var sidebar: PanelContainer = $Margin/Root/Sidebar
+	var top := _sheet_panel(sidebar, Vector4(22, 18, 16, 18), [
+		[NAVY, 1.3, Vector2(6, 7), 101], [TEAL, -1.1, Vector2(-5, 4), 103], [SHEET, -0.2, Vector2.ZERO, 105]])
+	top.dog_ear = 28.0
+	top.fold = 0.04
+	var scroll: ScrollContainer = $Margin/Root/Sidebar/Scroll
+	var grab := StyleBoxFlat.new()
+	grab.bg_color = Color("#C4B38A")
+	grab.set_corner_radius_all(3)
+	grab.content_margin_left = 3
+	grab.content_margin_right = 3
+	for st in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		scroll.get_v_scroll_bar().add_theme_stylebox_override(st, grab)
+	scroll.get_v_scroll_bar().add_theme_stylebox_override("scroll", StyleBoxEmpty.new())
+
+	var title: Label = get_node(SIDE + "TitleLabel")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", CREAM)
+	_label_pad(title, 12, 5)
+	_paper_behind(title, BURGUNDY, 107, -0.9, Vector2(-3, 0), 4.0)
+	var crane := OrigamiDeco.new()
+	crane.kind = "crane"
+	crane.color = CREAM
+	title.add_child(crane)
+	crane.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
+	crane.position = Vector2(12, 1)
+	crane.size = Vector2(38, 32)
+
+	name_label.add_theme_color_override("font_color", NAVY)
+	name_label.add_theme_font_size_override("font_size", 21)
+	stage_label.add_theme_color_override("font_color", MUTED)
+	for i in range(1, 5):
+		_fold_separator(get_node(SIDE + "Sep%d" % i), i % 2 == 0)
+	var rel_title: Label = get_node(SIDE + "RelTitle")
+	rel_title.add_theme_color_override("font_color", BURGUNDY)
+
+	# Nakit: hardal renkli fiyat etiketi + geçen haftanın geliri/gideri
+	money_row = HBoxContainer.new()
+	money_row.add_theme_constant_override("separation", 12)
+	money_tag = Label.new()
+	money_tag.add_theme_font_size_override("font_size", 24)
+	money_tag.add_theme_color_override("font_color", INK)
+	money_tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_label_pad(money_tag, 14, 4)
+	money_paper = _paper_behind(money_tag, MUSTARD, 109, -1.6, Vector2(0, 0), 3.0)
+	money_paper.fold = 0.1
+	money_week = RichTextLabel.new()
+	money_week.bbcode_enabled = true
+	money_week.fit_content = true
+	money_week.scroll_active = false
+	money_week.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	money_week.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	money_week.add_theme_font_size_override("normal_font_size", 14)
+	money_row.add_child(money_tag)
+	money_row.add_child(money_week)
+	var vbox := get_node(SIDE.trim_suffix("/"))
+	vbox.add_child(money_row)
+	vbox.move_child(money_row, money_label.get_index())
+	money_label.add_theme_font_size_override("normal_font_size", 15)
+
+	zargonya_label.add_theme_color_override("font_color", Color("#3F3A34"))
+	zargonya_label.add_theme_font_size_override("font_size", 13)
+	_label_pad(zargonya_label, 12, 8)
+	_paper_behind(zargonya_label, Color("#DAD5C9"), 111, 0.5, Vector2(-3, 0), 3.0)
+
+	# Olay kağıdı
+	top = _sheet_panel(event_panel, Vector4(28, 20, 28, 24), [
+		[NAVY, -0.9, Vector2(-6, 6), 121], [MUSTARD, 0.8, Vector2(6, 4), 123], [SHEET, 0.0, Vector2.ZERO, 125]])
+	top.dog_ear = 30.0
+	top.fold = 0.035
+	event_title_label.add_theme_color_override("font_color", LIGHT)
+	event_title_label.add_theme_font_size_override("font_size", 23)
+	event_title_label.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	event_title_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_label_pad(event_title_label, 18, 5)
+	title_paper = _paper_behind(event_title_label, BURGUNDY, 127, -0.7, Vector2(6, 0), 4.5)
+	event_desc_label.add_theme_color_override("default_color", INK)
+	voice_label.add_theme_color_override("default_color", Color("#4F3A5E"))
+	var vsb := StyleBoxEmpty.new()
+	vsb.content_margin_left = 14
+	vsb.content_margin_right = 14
+	vsb.content_margin_top = 7
+	vsb.content_margin_bottom = 8
+	voice_label.add_theme_stylebox_override("normal", vsb)
+	var slip := _paper_behind(voice_label, Color("#E7DDF0"), 129, -0.35, Vector2(0, 0), 3.0)
+	slip.shadow = Vector2(2, 3)
+	slip.shadow_alpha = 0.22
+	choices_container.add_theme_constant_override("separation", 9)
+	event_panel.minimum_size_changed.connect(_queue_fit)
+
+	# Haftalık plan
+	_sheet_panel(week_panel, Vector4(26, 16, 26, 20), [
+		[TEAL, 0.9, Vector2(5, 6), 131], [SHEET, -0.15, Vector2.ZERO, 133]])
+	var plan_title: Label = get_node(MAIN + "WeekPanel/VBox/PlanTitle")
+	plan_title.add_theme_color_override("font_color", NAVY)
+	plan_title.add_theme_font_size_override("font_size", 19)
+	var plane := OrigamiDeco.new()
+	plane.kind = "plane"
+	plane.color = TERRA
+	plan_title.add_child(plane)
+	plane.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	plane.position = Vector2(plan_title.size.x - 52, -6)
+	plane.size = Vector2(46, 34)
+	plan_title.resized.connect(func(): plane.position = Vector2(plan_title.size.x - 52, -6))
+	_paper_field(evening_option, 135, -0.3)
+	_paper_field(weekend_option, 137, 0.35)
+	for b in [advance_button, skip_button]:
+		b.add_theme_font_size_override("font_size", 18)
+		b.add_theme_color_override("font_disabled_color", Color("#8C857A"))
+	_paper_button(advance_button, TERRA, LIGHT, 139, -0.5)
+	_paper_button(skip_button, TEAL, LIGHT, 141, 0.45)
+	plan_hint.add_theme_color_override("font_color", MUTED)
+
+	# Üst şerit: renkli kağıt etiketler
+	var tags := [[leave_button, SAGE, -1.0], [invest_button, OCHRE, 0.8], [achievements_button, PLUM, -0.7],
+		[torpil_button, BURGUNDY, 0.9], [save_button, TEAL, -0.8], [menu_button, NAVY, 0.6]]
+	for i in range(tags.size()):
+		var b: Button = tags[i][0]
+		b.add_theme_color_override("font_disabled_color", Color("#8C857A"))
+		_paper_button(b, tags[i][1], LIGHT, 150 + i * 2, tags[i][2])
+		var tag_sb := b.get_theme_stylebox("normal") as StyleBoxEmpty
+		tag_sb.content_margin_left = 11
+		tag_sb.content_margin_right = 11
+		tag_sb.content_margin_top = 7
+		tag_sb.content_margin_bottom = 8
+	(get_node(MAIN + "TopBar") as HFlowContainer).add_theme_constant_override("h_separation", 12)
+	(get_node(MAIN.trim_suffix("/")) as VBoxContainer).add_theme_constant_override("separation", 16)
+
+	# Hayat Defteri: çizgili defter yaprağı
+	var log_panel: PanelContainer = get_node(MAIN + "LogPanel")
+	top = _sheet_panel(log_panel, Vector4(46, 12, 20, 14), [
+		[Color("#D6D2C8"), -0.7, Vector2(-4, 5), 161], [Color("#FFFDF4"), 0.25, Vector2.ZERO, 163]])
+	top.ruled = 20.0
+	top.tear = 3.0
+	var log_title: Label = get_node(MAIN + "LogPanel/VBox/LogTitle")
+	log_title.add_theme_color_override("font_color", BURGUNDY)
+	log_label.add_theme_color_override("default_color", Color("#3A3340"))
+	var boat := OrigamiDeco.new()
+	boat.kind = "boat"
+	boat.color = Color("#7FA7B8")
+	log_title.add_child(boat)
+	boat.size = Vector2(34, 28)
+	boat.position = Vector2(log_title.size.x - 40, -4)
+	log_title.resized.connect(func(): boat.position = Vector2(log_title.size.x - 40, -4))
+
+
+## PanelContainer'ı üst üste kağıt yapraklarına çevirir. margin: içerik boşluğu (sol, üst, sağ, alt).
+## sheets: [renk, eğim, kaydırma, tohum] — sonuncusu en üstteki yapraktır ve döndürülür.
+func _sheet_panel(panel: PanelContainer, margin: Vector4, sheets: Array) -> TornPaper:
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = margin.x
+	sb.content_margin_top = margin.y
+	sb.content_margin_right = margin.z
+	sb.content_margin_bottom = margin.w
+	panel.add_theme_stylebox_override("panel", sb)
+	var holder := Control.new()
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(holder)
+	panel.move_child(holder, 0)
+	var top: TornPaper
+	for sh in sheets:
+		var p := TornPaper.new()
+		p.paper_color = sh[0]
+		p.tilt_degrees = sh[1]
+		p.paper_seed = sh[3]
+		p.tear = 5.0
+		p.shadow = Vector2(5, 7)
+		holder.add_child(p)
+		p.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var shift: Vector2 = sh[2]
+		p.offset_left = -margin.x + shift.x
+		p.offset_top = -margin.y + shift.y
+		p.offset_right = margin.z + shift.x
+		p.offset_bottom = margin.w + shift.y
+		top = p
+	return top
+
+
+## Etikete iç boşluk verir (arkasına konan kağıt, yazıdan taşsın diye).
+func _label_pad(lbl: Label, h: int, v: int) -> void:
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = h
+	sb.content_margin_right = h
+	sb.content_margin_top = v
+	sb.content_margin_bottom = v
+	lbl.add_theme_stylebox_override("normal", sb)
+
+
+## Düz ayraç çizgisini origami kat çizgisine çevirir.
+func _fold_separator(sep: Control, mountain: bool) -> void:
+	sep.add_theme_stylebox_override("separator", StyleBoxEmpty.new())
+	sep.custom_minimum_size.y = 12
+	var line := FoldLine.new()
+	line.mountain = mountain
+	sep.add_child(line)
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## Seçeneğin sağına küçük kağıt etiketler (zar şansı, bedel, enerji, kilit) dizer.
+func _add_chips(btn: Button, chips: Array) -> void:
+	if chips.is_empty():
+		return
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 6)
+	var font := get_theme_default_font()
+	var total := 0.0
+	for c in chips:
+		var l := Label.new()
+		l.text = c[0]
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", LIGHT)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = c[1]
+		sb.skew = Vector2(0.22, 0)
+		sb.content_margin_left = 9
+		sb.content_margin_right = 9
+		sb.content_margin_top = 2
+		sb.content_margin_bottom = 3
+		sb.shadow_color = Color(0, 0, 0, 0.18)
+		sb.shadow_size = 1
+		sb.shadow_offset = Vector2(1, 2)
+		l.add_theme_stylebox_override("normal", sb)
+		row.add_child(l)
+		total += font.get_string_size(c[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18 + 6
+	btn.add_child(row)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.offset_right = -12
+	(btn.get_theme_stylebox("normal") as StyleBoxEmpty).content_margin_right = total + 16
+
+
 func _add_sheets(container: Control, sheets: Array) -> void:
 	var holder := Control.new()
 	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -346,6 +613,9 @@ func _layout_screen() -> void:
 	if tab_bar == null:
 		_build_tab_bar()
 	tab_bar.visible = portrait_mode
+	for b in [leave_button, invest_button, achievements_button, torpil_button, save_button, menu_button]:
+		b.add_theme_font_size_override("font_size", 14 if portrait_mode else 15)
+	(get_node(MAIN + "TopBar") as HFlowContainer).add_theme_constant_override("h_separation", 6 if portrait_mode else 12)
 	_apply_tab()
 
 
@@ -443,9 +713,9 @@ func _apply_tab() -> void:
 	var sidebar: Control = $Margin/Root/Sidebar
 	var scroll: ScrollContainer = $Margin/Root/Sidebar/Scroll
 	var main_col: Control = $Margin/Root/MainCol
-	var side_extra: Array = [get_node(SIDE + "TitleLabel"), get_node(SIDE + "Sep2"), money_label,
+	var side_extra: Array = [get_node(SIDE + "TitleLabel"), get_node(SIDE + "Sep2"), money_row, money_label,
 		props_row, get_node(SIDE + "Sep3"), get_node(SIDE + "RelTitle"), rel_grid, get_node(SIDE + "Sep4"), zargonya_label]
-	var log_nodes: Array = [get_node(MAIN + "LogTitle"), get_node(MAIN + "LogScroll")]
+	var log_nodes: Array = [get_node(MAIN + "LogPanel")]
 	var compact_nodes: Array = [get_node(SIDE + "StageLabel"), get_node(SIDE + "Sep1"), get_node(SIDE + "StatsGrid")]
 	if current_tab != "defter" or not portrait_mode:
 		if _event_hidden_by_tab:
@@ -457,14 +727,16 @@ func _apply_tab() -> void:
 	if not portrait_mode:
 		sidebar.visible = true
 		main_col.visible = true
-		sidebar.custom_minimum_size = Vector2(360, 0)
+		sidebar.custom_minimum_size = Vector2(376, 0)
 		sidebar.size_flags_vertical = Control.SIZE_FILL
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 		main_col.size_flags_vertical = Control.SIZE_FILL
 		portrait.custom_minimum_size.y = 230.0
 		for n in side_extra + log_nodes + compact_nodes:
 			n.visible = true
-		week_panel.visible = not map_busy
+		# Olay kağıdı masadayken haftalık plan kaldırılır; harita açıkken defter de (ekrana sığsın diye).
+		week_panel.visible = not event_panel.visible
+		log_nodes[0].visible = not map_busy and not _log_squeezed
 		return
 	for id in tab_buttons.keys():
 		tab_buttons[id].set_pressed_no_signal(id == current_tab)
@@ -664,13 +936,14 @@ func _show_event(ev: Dictionary) -> void:
 		_set_tab("hayat")
 	_set_event_visible(true)
 	event_title_label.text = EventEngine.format_text(ev.get("title", ""))
+	title_paper.paper_color = TERRA if ev.has("day") else EVENT_COLORS.get(String(ev.get("type", "")), BURGUNDY)
 	var desc := EventEngine.format_text(ev.get("description", ""))
 	if ev.get("id", "") == "yatirim_menusu":
 		desc += "\n\nPortföyün: %s\nNakit: ₺%d" % [Economy.portfolio_text(), GameState.money]
 	if ev.has("day"):
 		var day: Dictionary = ev["day"]
 		event_title_label.text += "   " + "●".repeat(int(day["energy"])) + "○".repeat(int(day["max"]) - int(day["energy"]))
-		desc = "KRİTİK GÜN · %s · Enerji %d/%d\n\n%s" % [ev.get("phase", ""), int(day["energy"]), int(day["max"]), desc]
+		desc = "Kritik gün · enerji %d/%d\n%s" % [int(day["energy"]), int(day["max"]), desc]
 	event_desc_label.text = desc
 
 	var voices: Array = Chronicle.get_inner_voices(ev)
@@ -697,26 +970,28 @@ func _add_choice_buttons(ev: Dictionary, indices: Array, shown: int = 0, tag: St
 		var choice: Dictionary = choices[i]
 		if choice.get("hide_locked", false) and not EventEngine.is_choice_available(choice):
 			continue
-		var prefix := ""
+		var chips: Array = []
+		var open := EventEngine.is_choice_available(choice)
+		if not open:
+			chips.append(["Kilitli", Color("#8C857A")])
+		var energy := EventEngine.energy_cost(choice)
+		if energy > 0:
+			chips.append(["Enerji %d" % energy, TERRA if open else Color("#A9A398")])
+		var cost := EventEngine.get_cost(choice)
+		if cost > 0:
+			chips.append(["₺%d" % cost, NAVY if open else Color("#A9A398")])
 		var chance := EventEngine.get_check_chance(choice)
 		if chance >= 0:
 			var stat_key: String = choice["check"].get("stat", "")
 			var stat_label: String = STAT_NAMES.get(stat_key, Chronicle.STAT_VOICE_NAMES.get(stat_key, stat_key.capitalize()))
 			if stat_key.begins_with("rel:"):
-				stat_label = "%s ile bağ" % GameState.get_rel_name(stat_key.substr(4))
-			prefix = "[%s - %%%d] " % [stat_label, chance]
-		var cost := EventEngine.get_cost(choice)
-		if cost > 0:
-			prefix = "(₺%d) " % cost + prefix
-		var energy := EventEngine.energy_cost(choice)
-		if energy > 0:
-			prefix = "(Enerji %d) " % energy + prefix
-		var text := prefix + EventEngine.format_text(choice.get("text", "Devam et"))
-		if not EventEngine.is_choice_available(choice):
-			text = "[KİLİTLİ] " + text
-		var btn := _choice_button(text, shown)
+				stat_label = "%s ile bağ" % GameState.get_rel_name(GameState.resolve_rel(stat_key.substr(4)))
+			var chance_color: Color = SAGE if chance >= 65 else (OCHRE if chance >= 40 else BURGUNDY)
+			chips.append(["%s %%%d" % [stat_label, chance], chance_color if open else Color("#A9A398")])
+		var btn := _choice_button(EventEngine.format_text(choice.get("text", "Devam et")), shown)
+		_add_chips(btn, chips)
 		shown += 1
-		btn.disabled = not EventEngine.is_choice_available(choice)
+		btn.disabled = not open
 		btn.pressed.connect(_on_choice_selected.bind(ev, i))
 		if tag != "":
 			btn.set_meta(tag, true)
@@ -732,6 +1007,7 @@ func _map_setup(ev: Dictionary) -> void:
 	var choices: Array = ev["choices"]
 	var day: Dictionary = ev["day"]
 	map_view = CityMapView.new()
+	map_view.max_height = 360.0 if portrait_mode else 300.0
 	map_open = true
 	_apply_tab()
 	map_view.current = String(day.get("yer", CityMap.HOME))
@@ -784,17 +1060,72 @@ func _map_pick(place: String, ev: Dictionary) -> void:
 
 func _choice_button(text: String, index: int) -> Button:
 	var btn := Button.new()
-	btn.text = ("%d. " % (index + 1) if index < 9 else "") + text
+	var numbered := index < 9
+	btn.text = text
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	btn.focus_mode = Control.FOCUS_NONE
 	btn.add_theme_font_size_override("font_size", 17)
+	var sb := StyleBoxEmpty.new()
+	sb.content_margin_left = 54 if numbered else 16
+	sb.content_margin_right = 16
+	sb.content_margin_top = 9
+	sb.content_margin_bottom = 10
+	for st in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
+		btn.add_theme_stylebox_override(st, sb)
+	for c in ["font_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		btn.add_theme_color_override(c, INK)
+	btn.add_theme_color_override("font_hover_color", Color("#6E2A22"))
+	btn.add_theme_color_override("font_disabled_color", Color("#8C857A"))
+	var slot := choices_container.get_child_count()
+	var p := _paper_behind(btn, STRIP, 200 + slot * 7 + index, [-0.22, 0.18, -0.12, 0.26][(slot + index) % 4], Vector2(0, 0), 2.5)
+	p.shadow = Vector2(2, 3)
+	p.shadow_alpha = 0.24
+	p.hover_color = Color("#FFF8E4")
+	if numbered:
+		p.band = 42.0
+		p.band_color = BAND_COLORS[index % BAND_COLORS.size()]
+		p.band_text = str(index + 1)
 	return btn
 
 
 func _clear_choices() -> void:
+	_log_squeezed = false
+	event_desc_label.fit_content = true
+	event_desc_label.scroll_active = false
+	event_desc_label.custom_minimum_size.y = 0
+	_queue_fit()
 	for child in choices_container.get_children():
 		child.queue_free()
+
+
+func _queue_fit() -> void:
+	if _fit_pending:
+		return
+	_fit_pending = true
+	_fit_event.call_deferred()
+
+
+## Olay kağıdı ekrana sığmıyorsa önce defteri kaldırır, yetmezse uzun metni kaydırılır yapar.
+func _fit_event() -> void:
+	await get_tree().process_frame
+	_fit_pending = false
+	if not event_panel.visible:
+		return
+	var overflow: float = ($Margin as Control).get_combined_minimum_size().y - size.y
+	if overflow <= 0.0:
+		return
+	var log_panel: Control = get_node(MAIN + "LogPanel")
+	if not portrait_mode and log_panel.visible:
+		_log_squeezed = true
+		log_panel.visible = false
+		_queue_fit()
+		return
+	if event_desc_label.fit_content:
+		var h := event_desc_label.size.y
+		event_desc_label.fit_content = false
+		event_desc_label.scroll_active = true
+		event_desc_label.custom_minimum_size.y = maxf(110.0, h - overflow - 4.0)
 
 
 ## Panel kağıt gibi yukarıdan aşağı açılır.
@@ -891,15 +1222,10 @@ func _quiz_next() -> void:
 	_clear_choices()
 	event_desc_label.text = "Soru %d / %d   ·   Doğru: %d\n\n%s" % [i + 1, quiz["questions"].size(), quiz["correct"], q["text"]]
 	if quiz_bar == null or not is_instance_valid(quiz_bar):
-		quiz_bar = ProgressBar.new()
-		quiz_bar.show_percentage = false
-		quiz_bar.custom_minimum_size = Vector2(0, 10)
-		var fill := StyleBoxFlat.new()
-		fill.bg_color = Color("#B8674A")
-		var bg := StyleBoxFlat.new()
-		bg.bg_color = Color("#E3D6BA")
-		quiz_bar.add_theme_stylebox_override("fill", fill)
-		quiz_bar.add_theme_stylebox_override("background", bg)
+		quiz_bar = PaperBar.new()
+		quiz_bar.color = TERRA
+		quiz_bar.custom_minimum_size = Vector2(0, 12)
+		quiz_bar.size_flags_vertical = Control.SIZE_FILL
 	quiz_bar.max_value = quiz["seconds"]
 	quiz_bar.value = quiz["seconds"]
 	choices_container.add_child(quiz_bar)
@@ -1053,15 +1379,10 @@ func _count_next() -> void:
 	var view := BallotView.new()
 	view.ballot = ballots[i]
 	choices_container.add_child(view)
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 10)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color("#B8674A")
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color("#E3D6BA")
-	bar.add_theme_stylebox_override("fill", fill)
-	bar.add_theme_stylebox_override("background", bg)
+	var bar := PaperBar.new()
+	bar.color = TERRA
+	bar.custom_minimum_size = Vector2(0, 12)
+	bar.size_flags_vertical = Control.SIZE_FILL
 	bar.max_value = ElectionCount.SECONDS
 	bar.value = ElectionCount.SECONDS
 	choices_container.add_child(bar)
@@ -1363,21 +1684,9 @@ func _build_stat_rows() -> void:
 		stat_values[key] = val
 
 
-func _make_bar(color: Color) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.max_value = 100
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 14)
-	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.86, 0.81, 0.7)
-	bg.border_color = Color(0.45, 0.36, 0.24)
-	bg.set_border_width_all(1)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	bar.add_theme_stylebox_override("background", bg)
-	bar.add_theme_stylebox_override("fill", fill)
+func _make_bar(color: Color) -> PaperBar:
+	var bar := PaperBar.new()
+	bar.color = color
 	return bar
 
 
@@ -1418,25 +1727,28 @@ func _update_ui() -> void:
 	var job_text := "İşsiz" if not s.has_job() else "%s (₺%d/hf)" % [s.job["title"], int(s.job["salary"])]
 	if s.pension > 0 and not s.has_job():
 		job_text = "Emekli (₺%d/hf aylık)" % s.pension
-	var money_color := NEGATIVE if s.money < 0 else Color(0.22, 0.16, 0.1)
+	money_tag.text = "₺%d" % s.money
+	money_tag.add_theme_color_override("font_color", LIGHT if s.money < 0 else INK)
+	money_paper.paper_color = BURGUNDY if s.money < 0 else MUSTARD
+	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+₺%d[/color]  [color=#%s]-₺%d[/color]" % [
+		MUTED.to_html(false), POSITIVE.to_html(false), s.last_income, NEGATIVE.to_html(false), s.last_expense]
+	var key := "[color=#%s]%%s[/color]  %%s" % MUTED.to_html(false)
 	var lines: Array = [
-		"[font_size=20][color=#%s]₺%d[/color][/font_size]  nakit" % [money_color.to_html(false), s.money],
-		"Geçen hafta: [color=#%s]+₺%d[/color] / [color=#%s]-₺%d[/color]" % [POSITIVE.to_html(false), s.last_income, NEGATIVE.to_html(false), s.last_expense],
-		"Aile: " + s.family_text(),
-		"İş: " + job_text,
-		"Yaşam: " + String(s.LIVING_COSTS[s.living]["label"]),
+		key % ["Aile", s.family_text()],
+		key % ["Aile evi", s.family_home_text()],
+		key % ["İş", job_text],
+		key % ["Yaşam", String(s.LIVING_COSTS[s.living]["label"])],
 	]
 	if s.portfolio_value() > 0:
-		lines.append("Yatırım: ₺%d" % s.portfolio_value())
+		lines.append(key % ["Yatırım", "₺%d" % s.portfolio_value()])
 	if not s.loans.is_empty():
-		lines.append("Kredi: ₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()])
-	lines.insert(3, "Aile evi: " + s.family_home_text())
+		lines.append(key % ["Kredi", "₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()]])
 	var yoz := s.get_value("yozlasma")
-	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else Color(0.35, 0.3, 0.25)
-	lines.append("Bağlantılar: %d · [color=#%s]Yozlaşmışlık: %d[/color]" % [s.get_value("baglanti"), yoz_color.to_html(false), yoz])
+	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else INK
+	lines.append((key % ["Bağlantılar", str(s.get_value("baglanti"))]) + "   " + (key % ["Yozlaşmışlık", "[color=#%s]%d[/color]" % [yoz_color.to_html(false), yoz]]))
 	if s.kayirma + s.reddetme > 0:
-		lines.append("Senden torpil isteyenler: %d kayırdın · %d geri çevirdin" % [s.kayirma, s.reddetme])
-	lines.append("Fiyatlar x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)])
+		lines.append(key % ["Torpil isteyenler", "%d kayırdın · %d geri çevirdin" % [s.kayirma, s.reddetme]])
+	lines.append(key % ["Fiyatlar", "x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)]])
 	money_label.text = "\n".join(lines)
 
 	for child in rel_grid.get_children():

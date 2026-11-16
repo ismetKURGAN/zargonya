@@ -51,6 +51,10 @@ themes/paper_theme.tres           # Kağıt teması (butonlar, paneller)
 shaders/paper.gdshader            # Lifli, katlanma izli kağıt arka plan
 scripts/minigames/CityMap.gd      # Kağıt şehir haritası: yerler, mesafe, yol enerjisi
 scripts/ui/CityMapView.gd         # Haritanın çizimi ve dokunma
+scripts/ui/TornPaper.gd           # Yırtık kağıt yaprağı (kulak kıvrığı, defter çizgisi, numara bandı)
+scripts/ui/PaperBar.gd            # Katlanan kağıt şerit gösterge
+scripts/ui/FoldLine.gd            # Origami kat çizgisi (ayraç)
+scripts/ui/OrigamiDeco.gd         # Turna / kayık / uçak süsleri
 tools/simulate.gd                 # Denge botu (headless)
 tools/test_*.gd                   # Headless testler (CI her PR'da çalıştırır)
 design/                           # Tasarım notları
