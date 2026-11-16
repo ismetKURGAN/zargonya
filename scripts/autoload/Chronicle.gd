@@ -34,6 +34,8 @@ const FLAG_VOICES := [
 	{ "flag": "kopya_tutanagi", "stats": ["sicil", "sans", "zeka"], "text": "[Sicil] Lisedeki o kopya tutanağı hâlâ bir dosyada duruyor." },
 	{ "flag": "gozalti", "stats": ["sicil", "sans"], "text": "[Sicil] Nezarethanedeki o geceyi unutmadın. Onlar da unutmadı." },
 	{ "flag": "torpilli_akademisyen", "stats": ["sicil", "sosyallik", "itibar"], "text": "[İtibar] Kadroya nasıl girdiğini herkes biliyor, kimse söylemiyor." },
+	{ "flag": "kayirdi", "stats": ["sicil", "itibar"], "text": "[Sicil] O imzaların altında başkalarının çocukları var. Bir gün biri dosyayı açar." },
+	{ "flag": "eyvallahsiz", "stats": ["itibar", "sosyallik"], "text": "[İtibar] Kimseye eyvallahın yok. Bunu herkes biliyor; sevenler de, sevmeyenler de." },
 	{ "flag": "cemaat_baglantisi", "stats": ["sicil", "sosyallik"], "text": "[Sicil] O ücretsiz yurt aslında hiç ücretsiz değildi." },
 	{ "flag": "proje_odulu", "stats": ["zeka", "itibar"], "text": "[Zeka] Gazetedeki o fotoğrafı hatırla. Yapabildiğini biliyorsun." },
 	{ "flag": "icralik", "stats": ["para", "sicil", "finans"], "text": "[Cüzdan] İcra memurunun kapıyı çaldığı sabahı hatırlıyor musun?" },
@@ -63,6 +65,9 @@ const FLAG_STORIES := {
 	"mala_el_konuldu": "İhale parasıyla aldığı mülke, iktidar değişince el konuldu.",
 	"varlik_kacirildi": "Ailenin mallarını akrabaların üstüne geçirdi.",
 	"sicil_lekeli": "Adı bir soruşturma listesinde geçti.",
+	"dayi": "Makamını eşe dosta kapı yaptı; kapısında kuyruk eksik olmadı.",
+	"eyvallahsiz": "Koltuğundayken kimseye torpil yapmadı; bedelini bayram sofralarında ödedi.",
+	"teftis_yedi": "Kayırdığı biri yüzünden müfettişe hesap verdi.",
 	"icralik": "İcralık oldu.",
 	"gozalti": "Öğrencilikte bir gece nezarette kaldı.",
 	"kopya_tutanagi": "Lisede kopya tutanağı yedi.",
@@ -124,6 +129,10 @@ func life_title() -> String:
 		return "Listede Adı Geçen"
 	if s.get_value("yozlasma") >= 60:
 		return "Zarf Ustası"
+	if s.kayirma >= 4:
+		return "Herkesin Dayısı"
+	if f.has("eyvallahsiz"):
+		return "Eyvallahsız"
 	if f.has("torpil_kullandi") and s.get_value("yozlasma") <= s.YOZLASMA_ESIGI:
 		return "Vicdanı Sızlayan Torpilli"
 	if s.money < 0 or f.has("icralik"):
@@ -208,6 +217,9 @@ func build_summary() -> Dictionary:
 	var anne := s.get_rel_bond("anne")
 	if anne >= 0:
 		lines.append("Annesiyle arası %s." % ("çok iyi" if anne >= 70 else ("idare eder" if anne >= 40 else "soğuk")))
+
+	if s.kayirma + s.reddetme > 0:
+		lines.append("Makamındayken kapısını çalan yakınlarından %d kişiyi kayırdı, %d kişiyi geri çevirdi." % [s.kayirma, s.reddetme])
 
 	var stories: Array = []
 	for flag in FLAG_STORIES.keys():

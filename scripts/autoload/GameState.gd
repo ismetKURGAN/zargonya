@@ -45,6 +45,14 @@ const TORPIL_MIN_BAG := 55
 const TORPIL_COOLDOWN := 26
 const TORPIL_REL_TYPES := ["aile", "arkadas", "partner", "es"]
 
+## Ters torpil: makamın olunca yakınların senden torpil ister.
+## Makam türleri ve cümle içinde kullanılan adları ("... işe başladığın duyulmuş").
+const MAKAM_NAMES := {
+	"daire": "devlet dairesinde", "okul": "okulda", "akademi": "üniversitede",
+	"hastane": "hastanede", "adliye": "adliyede", "isyeri": "kendi iş yerinde",
+}
+const MAKAM_REQUESTER_TYPES := ["aile", "arkadas", "partner", "es"]
+
 ## Doğduğun ailenin serveti "finans" (Aile Serveti) statıdır; beş kademeye ayrılır.
 const WEALTH_TIERS := [[80, "Zengin"], [60, "Varlıklı"], [40, "Orta halli"], [20, "Dar gelirli"], [0, "Yoksul"]]
 ## Doğuş kademeleri: [olasılık, başlangıç serveti, cep harçlığı]
@@ -73,6 +81,10 @@ var gender := "male" # "male" | "female"
 var character_id := "" # kağıt karakter (ayse, mehmet, ...)
 var torpil_patron := "" # son torpil istenen yakının ilişki id'si
 var torpil_ready_week := 0
+var torpil_isteyen := "" # senden torpil isteyen yakının ilişki id'si (olay gösterilirken ayarlanır)
+var kayirma := 0 # makamını kullanıp araya girdiğin (kayırdığın) kişi sayısı
+var reddetme := 0 # geri çevirdiğin torpil talebi sayısı
+var makam_week := -1 # şimdiki makamına geldiğin hafta (makamın yoksa -1)
 ## stance: yandas | tarafsiz | muhalif (o anki iktidara göre); closeness: iktidar/muhalefetle iç içelik (0-100); origin: doğuş kademesi (0 Yoksul - 4 Zengin)
 var family := { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
 
@@ -144,13 +156,13 @@ const LIVING_COSTS := {
 }
 
 const SAVE_FIELDS := [
-	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "current_week", "life_stage", "exam_system",
+	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "current_week", "life_stage", "exam_system",
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
 	"government_changes", "ruling_party_years", "game_over", "ending_reason", "death_pending", "pension", "family",
 ]
-const INT_FIELDS := ["torpil_ready_week", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years", "pension"]
+const INT_FIELDS := ["torpil_ready_week", "kayirma", "reddetme", "makam_week", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years", "pension"]
 const FLOAT_FIELDS := ["price_index", "inflation_rate"]
 
 const FEMALE_NAMES := ["Ayşe", "Nehir", "Duru", "Leyla", "Asya", "Zeynep", "Elif", "Defne", "Selin", "Ceren", "İrem", "Melis", "Ayça", "Ece", "Derya", "Sude", "Ela", "Yasemin", "Gül", "Nil"]
@@ -362,6 +374,56 @@ func use_torpil(amount: int) -> String:
 	return text + corrupt(amount)
 
 
+## Elinde başkasının işini görecek bir yetki var mı? Makam türünü döndürür (yoksa "").
+func makam() -> String:
+	if not has_job():
+		return ""
+	var title := String(job.get("title", ""))
+	if flags.has("akademisyen") or flags.has("torpilli_akademisyen") or title.contains("Araştırma Görevlisi"):
+		return "akademi"
+	if title.contains("Hakim"):
+		return "adliye"
+	if title.contains("hekim"):
+		return "hastane"
+	if title == "Öğretmen":
+		return "okul"
+	if flags.has("memur"):
+		return "daire"
+	if title.contains("Kafe sahibi") or flags.has("ortaklik_buyuk"):
+		return "isyeri"
+	return ""
+
+
+func makam_name() -> String:
+	return String(MAKAM_NAMES.get(makam(), "iş yerinde"))
+
+
+## Makamda geçen hafta sayısı (makam yoksa -1). Haftada bir update_makam() ile güncellenir.
+func makam_weeks() -> int:
+	return current_week - makam_week if makam_week >= 0 and makam() != "" else -1
+
+
+func update_makam() -> void:
+	if makam() == "":
+		makam_week = -1
+	elif makam_week < 0:
+		makam_week = current_week
+
+
+## Senden torpil isteyebilecek yakınlar (çocuklar hariç).
+func requester_pool() -> Array:
+	var pool: Array = []
+	for id in relationships.keys():
+		if MAKAM_REQUESTER_TYPES.has(relationships[id]["type"]):
+			pool.append(id)
+	return pool
+
+
+## "isteyen" takma adını o anki torpil isteyen yakının ilişki id'sine çevirir.
+func resolve_rel(id: String) -> String:
+	return torpil_isteyen if id == "isteyen" else id
+
+
 func scaled(amount) -> int:
 	return int(round(float(amount) * price_index))
 
@@ -522,7 +584,11 @@ func get_value(key: String) -> int:
 	if key == "ev" or key == "araba":
 		return asset_tier(key)
 	if key.begins_with("rel:"):
-		return get_rel_bond(key.substr(4))
+		return get_rel_bond(resolve_rel(key.substr(4)))
+	if key == "kayirma":
+		return kayirma
+	if key == "reddetme":
+		return reddetme
 	if stats.has(key):
 		return int(stats[key])
 	if hidden_stats.has(key):
@@ -660,6 +726,10 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	character_id = selected_character if roster.has(selected_character) else roster[randi() % roster.size()]
 	torpil_patron = ""
 	torpil_ready_week = 0
+	torpil_isteyen = ""
+	kayirma = 0
+	reddetme = 0
+	makam_week = -1
 	stats = { "zeka": 50, "sosyallik": 50, "saglik": 60, "ruh": 65, "finans": int(diff()["finans"]) }
 	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40, "baglanti": 20, "yozlasma": 0 }
 	current_week = WEEKS_PER_YEAR * 7 # oyun 7 yaşında başlıyor
