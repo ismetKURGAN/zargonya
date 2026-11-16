@@ -203,9 +203,11 @@ theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
 theme_override_font_sizes/font_size = 18
 text = "Bu haftanın planı"
 
-[node name="PlanRow" type="HFlowContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+[node name="PlanRow" type="GridContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 4
 
 [node name="EveningLabel" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2

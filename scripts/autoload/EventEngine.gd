@@ -383,7 +383,39 @@ func format_text(text: String) -> String:
 	if text.contains("{patron}"):
 		var p := GameState.torpil_patron if GameState.relationships.has(GameState.torpil_patron) else GameState.best_patron()
 		text = text.replace("{patron}", GameState.get_rel_name(p) if p != "" else "bir tanıdığın")
+	# Hayatından çıkmış biri anılıyorsa yer tutucu çıplak kalmasın.
+	for id in GameState.REL_FALLBACK_NAMES.keys():
+		var token: String = "{" + id + "}"
+		if not text.contains(token):
+			continue
+		var fallback: String = GameState.REL_FALLBACK_NAMES[id]
+		for lead in ["", ". ", "! ", "? ", "\n", "'", ": '"]:
+			if lead == "":
+				if text.begins_with(token):
+					text = fallback.capitalize().substr(0, 1) + fallback.substr(1) + text.substr(token.length())
+			else:
+				text = text.replace(lead + token, lead + fallback.substr(0, 1).to_upper() + fallback.substr(1))
+		text = text.replace(token, fallback)
 	return text
+
+
+## Hiçbir seçeneği seçilemeyen olay ekranı kilitler (ör. her seçenek para ister, cebinde yok).
+## Böyle bir olayın kopyasına bedelsiz bir "kabullen" seçeneği ekler; sorun yoksa olayı aynen döndürür.
+const FALLBACK_CHOICE := { "text": "Elinden bir şey gelmiyor; olanı kabullen", "effects": { "ruh": -2 }, "fallback": true }
+
+func playable(ev: Dictionary) -> Dictionary:
+	var choices: Array = ev.get("choices", [])
+	if choices.is_empty():
+		return ev
+	for c in choices:
+		if is_choice_available(c):
+			return ev
+	var out := ev.duplicate()
+	var extra := FALLBACK_CHOICE.duplicate(true)
+	if ev.has("day"):
+		extra["_day"] = ev["day"]
+	out["choices"] = choices + [extra]
+	return out
 
 
 ## Disco Elysium tarzı stat-check başarı olasılığı (0-100). Check yoksa -1.
@@ -526,12 +558,12 @@ func _apply_outcome(choice: Dictionary) -> String:
 				parts.append("%s %+d" % [s.get_rel_name(rid), delta])
 		elif s.stats.has(stat_key):
 			s.modify_stat(stat_key, delta)
-			parts.append("%s %+d" % [stat_key, delta])
+			parts.append("%s %+d" % [s.STAT_LABELS.get(stat_key, stat_key), delta])
 		elif s.hidden_stats.has(stat_key):
 			s.modify_stat(stat_key, delta)
 		elif s.zargonya.has(stat_key):
 			s.modify_zargonya(stat_key, delta)
-			parts.append("%s %+d" % [stat_key, delta])
+			parts.append("%s %+d" % [s.STAT_LABELS.get(stat_key, stat_key), delta])
 	if not parts.is_empty():
 		result += "(" + ", ".join(parts) + ") "
 

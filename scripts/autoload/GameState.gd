@@ -53,6 +53,16 @@ const MAKAM_NAMES := {
 }
 const MAKAM_REQUESTER_TYPES := ["aile", "arkadas", "partner", "es"]
 
+## Sonuç metinlerinde görünen stat adları.
+const STAT_LABELS := {
+	"zeka": "Zeka", "sosyallik": "Sosyallik", "saglik": "Sağlık", "ruh": "Ruh", "finans": "Aile serveti",
+	"ekonomi": "Ülke ekonomisi", "egitim_kalitesi": "Eğitim kalitesi", "siyasi_iklim": "Siyasi iklim", "issizlik": "İşsizlik",
+}
+## Hayatından çıkmış biri metinde anılırsa kullanılacak ad.
+const REL_FALLBACK_NAMES := {
+	"partner": "eski sevgilin", "arkadas": "eski arkadaşın", "kardes": "kardeşin", "anne": "annen", "baba": "baban", "cocuk": "çocuğun",
+}
+
 ## Doğduğun ailenin serveti "finans" (Aile Serveti) statıdır; beş kademeye ayrılır.
 const WEALTH_TIERS := [[80, "Zengin"], [60, "Varlıklı"], [40, "Orta halli"], [20, "Dar gelirli"], [0, "Yoksul"]]
 ## Doğuş kademeleri: [olasılık, başlangıç serveti, cep harçlığı]
@@ -541,6 +551,18 @@ func _lose_parent(parent: String, parent_age: int) -> void:
 	if not relationships.has("anne") and not relationships.has("baba") and home >= 2 and asset_tier("ev") < home:
 		set_asset("ev", home)
 		message("Baba evi sana kaldı: artık bir %s sahibisin." % asset_name("ev").to_lower())
+	# Anne baba gidince "ailenin yanında" yaşamak da biter: ev sana kaldıysa orada, kalmadıysa kirada.
+	if not has_parents() and living == "aile" and get_age() >= 18:
+		if asset_tier("ev") > 0:
+			set_living("kendi_ev")
+			message("Aile evinde artık tek başınasın; faturalar da mutfak da senin.")
+		else:
+			set_living("ev")
+			message("Ailenin evi elden çıktı. Artık kirada oturuyorsun; kira ve mutfak senin cebinden.")
+
+
+func has_parents() -> bool:
+	return relationships.has("anne") or relationships.has("baba")
 
 
 ## İşten emekli olur: maaşın %60'ı kadar emekli aylığı (hiç çalışmadıysa küçük bir yaşlılık aylığı).
@@ -642,8 +664,13 @@ func advance_week() -> void:
 	week_advanced.emit(current_week)
 
 
+## Kayıt dosyası her hafta yazılır; defterin yalnızca son LOG_LIMIT satırı saklanır.
+const LOG_LIMIT := 300
+
 func add_log(text: String) -> void:
 	event_log.append(text)
+	if event_log.size() > LOG_LIMIT:
+		event_log = event_log.slice(event_log.size() - LOG_LIMIT)
 
 
 func to_dict() -> Dictionary:
