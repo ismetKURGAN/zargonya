@@ -38,7 +38,9 @@ func _run() -> void:
 	var flag_counts := {}
 	var stage_counts := {}
 	var sums := { "zeka": 0.0, "sosyallik": 0.0, "saglik": 0.0, "ruh": 0.0, "real_money": 0.0, "events": 0.0, "score": 0.0 }
-	var counters := { "debt": 0, "job": 0, "married": 0, "child": 0, "house": 0, "house_lux": 0, "car": 0, "car_lux": 0, "seized": 0, "partner": 0, "memur": 0, "gov_change": 0, "emigrated": 0, "low_ruh": 0, "torpil": 0, "yozlasmis": 0 }
+	var counters := { "debt": 0, "job": 0, "married": 0, "child": 0, "house": 0, "house_lux": 0, "car": 0, "car_lux": 0, "seized": 0, "partner": 0, "memur": 0, "gov_change": 0, "emigrated": 0, "low_ruh": 0, "torpil": 0, "yozlasmis": 0, "makam": 0, "dayi": 0, "eyvallahsiz": 0 }
+	var favor_sum := 0.0
+	var refuse_sum := 0.0
 	var start_time := Time.get_ticks_msec()
 	var yoz_sum := 0.0
 	var death_ages := {}
@@ -89,6 +91,11 @@ func _run() -> void:
 		counters["low_ruh"] += 1 if gs.get_value("ruh") < 25 else 0
 		counters["yozlasmis"] += 1 if gs.get_value("yozlasma") > gs.YOZLASMA_ESIGI else 0
 		yoz_sum += gs.get_value("yozlasma")
+		counters["makam"] += 1 if gs.kayirma + gs.reddetme > 0 else 0
+		counters["dayi"] += 1 if gs.flags.has("dayi") else 0
+		counters["eyvallahsiz"] += 1 if gs.flags.has("eyvallahsiz") else 0
+		favor_sum += gs.kayirma
+		refuse_sum += gs.reddetme
 		if gs.ending_reason != "olum":
 			continue
 		age_sum += gs.get_age()
@@ -102,6 +109,7 @@ func _run() -> void:
 	print("Ortalama statlar: zeka %.1f | sosyallik %.1f | sağlık %.1f | ruh %.1f" % [sums["zeka"] / n, sums["sosyallik"] / n, sums["saglik"] / n, sums["ruh"] / n])
 	print("Ortalama reel servet (7 yaş fiyatlarıyla): ₺%.0f | hayat başına olay: %.1f | hayat puanı: %.1f" % [sums["real_money"] / n, sums["events"] / n, sums["score"] / n])
 	print("Ortalama yozlaşmışlık: %.1f (torpil sayısı hayat başına x100)" % [yoz_sum / n])
+	print("Ters torpil (hayat başına): %.2f kayırma | %.2f geri çevirme" % [favor_sum / n, refuse_sum / n])
 	for k in counters.keys():
 		print("  %-11s %%%5.1f" % [k, counters[k] * 100.0 / n])
 	var died := maxi(1, int(counters.get("died", 0)))
@@ -133,6 +141,7 @@ func _run() -> void:
 func _resolve(engine, ev: Dictionary, rng: RandomNumberGenerator, counts: Dictionary) -> int:
 	if ev.has("day") and ev["day"].get("ended", false):
 		return 0
+	engine.focus(ev)
 	var choices: Array = ev.get("choices", [])
 	var available: Array = []
 	for i in range(choices.size()):

@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -48,6 +48,7 @@ func check_events() -> Array:
 	var age := GameState.get_age()
 	var week := GameState.current_week
 
+	GameState.update_makam()
 	_apply_weekly_plan(age)
 	Economy.weekly(age)
 	_apply_relationship_drift()
@@ -70,8 +71,31 @@ func check_events() -> Array:
 
 	var expanded: Array = []
 	for ev in triggered:
-		expanded.append_array(expand_day(ev))
+		var with_requester := _assign_requester(ev)
+		if not with_requester.is_empty():
+			expanded.append_array(expand_day(with_requester))
 	return expanded
+
+
+## "isteyen": true olan olaylara torpil isteyen yakını atar (olayın kopyasına `_isteyen` yazılır).
+## Zamanlanmış olay kendi isteyenini taşır; o kişi artık hayatında yoksa olay düşer ({} döner).
+func _assign_requester(ev: Dictionary) -> Dictionary:
+	if not ev.get("isteyen", false):
+		return ev
+	if ev.has("_isteyen"):
+		return ev if GameState.relationships.has(String(ev["_isteyen"])) else {}
+	var pool: Array = GameState.requester_pool()
+	if pool.is_empty():
+		return {}
+	var out := ev.duplicate()
+	out["_isteyen"] = pool[_rng.randi_range(0, pool.size() - 1)]
+	return out
+
+
+## Olay gösterilmeden / uygulanmadan önce çağrılır: {isteyen} ve "rel:isteyen" bu olayın kişisine bakar.
+func focus(ev: Dictionary) -> void:
+	if ev.has("_isteyen"):
+		GameState.torpil_isteyen = String(ev["_isteyen"])
 
 
 ## Kritik gün: olay sabah / öğle / akşam diye üç karara bölünür. Asıl olay öğleye düşer;
@@ -179,7 +203,11 @@ func _check_scheduled(week: int) -> Array:
 		if week >= int(sched.get("trigger_week", 0)):
 			var eid = sched.get("event_id", "")
 			if events.has(eid):
-				triggered.append(events[eid])
+				var sev: Dictionary = events[eid]
+				if sched.has("isteyen"):
+					sev = sev.duplicate()
+					sev["_isteyen"] = String(sched["isteyen"])
+				triggered.append(sev)
 		else:
 			remaining.append(sched)
 	GameState.scheduled_events = remaining
@@ -216,6 +244,8 @@ func _check_random(age: int) -> Array:
 			continue
 		if not _conditions_match(ev.get("conditions", {}), age):
 			continue
+		if ev.get("isteyen", false) and GameState.requester_pool().is_empty():
+			continue
 		if _rng.randf() < float(ev.get("probability", 0.0)):
 			candidates.append(ev)
 	if candidates.is_empty():
@@ -248,6 +278,12 @@ func _conditions_match(cond: Dictionary, age: int) -> bool:
 	if cond.has("election_within") and GameState.next_election_week - GameState.current_week > int(cond["election_within"]):
 		return false
 	if cond.has("can_torpil") and bool(cond["can_torpil"]) != GameState.can_request_torpil():
+		return false
+	if cond.has("makam") and bool(cond["makam"]) != (GameState.makam() != ""):
+		return false
+	if cond.has("makams") and not (cond["makams"] as Array).has(GameState.makam()):
+		return false
+	if cond.has("min_makam_weeks") and GameState.makam_weeks() < int(cond["min_makam_weeks"]):
 		return false
 	for key in cond.get("min", {}).keys():
 		if GameState.get_value(key) < int(cond["min"][key]):
@@ -326,6 +362,9 @@ func is_choice_available(choice: Dictionary) -> bool:
 func format_text(text: String) -> String:
 	for id in GameState.relationships.keys():
 		text = text.replace("{" + id + "}", GameState.get_rel_name(id))
+	if text.contains("{isteyen}"):
+		text = text.replace("{isteyen}", GameState.get_rel_name(GameState.torpil_isteyen) if GameState.relationships.has(GameState.torpil_isteyen) else "Bir tanıdığın")
+	text = text.replace("{makam}", GameState.makam_name())
 	if text.contains("{patron}"):
 		var p := GameState.torpil_patron if GameState.relationships.has(GameState.torpil_patron) else GameState.best_patron()
 		text = text.replace("{patron}", GameState.get_rel_name(p) if p != "" else "bir tanıdığın")
@@ -354,6 +393,7 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 	if choice_index < 0 or choice_index >= choices.size():
 		return ""
 	var choice: Dictionary = choices[choice_index]
+	focus(event)
 	var result := _apply_outcome(choice)
 
 	if choice.has("check"):
@@ -435,6 +475,17 @@ func _apply_outcome(choice: Dictionary) -> String:
 		result += "[Rüşvet verdin] " + s.corrupt(int(choice["rusvet"]))
 	if choice.has("yozlas"):
 		result += s.corrupt(int(choice["yozlas"]))
+	if choice.has("kayir"):
+		s.kayirma += int(choice["kayir"])
+		s.add_flag("kayirdi")
+		if s.kayirma >= 3:
+			s.add_flag("dayi")
+		result += "[Araya girdin: bugüne dek kayırdıkların %d] " % s.kayirma
+	if choice.has("reddet"):
+		s.reddetme += int(choice["reddet"])
+		if s.reddetme >= 3 and s.kayirma == 0:
+			s.add_flag("eyvallahsiz")
+		result += "[Torpil talebini geri çevirdin] "
 	if choice.has("family_closeness"):
 		s.family["closeness"] = clampi(int(s.family.get("closeness", 0)) + int(choice["family_closeness"]), 0, 100)
 	if choice.has("baglanti"):
@@ -450,7 +501,7 @@ func _apply_outcome(choice: Dictionary) -> String:
 			s.add_money(amount)
 			parts.append("₺%+d" % amount)
 		elif String(stat_key).begins_with("rel:"):
-			var rid: String = String(stat_key).substr(4)
+			var rid: String = s.resolve_rel(String(stat_key).substr(4))
 			if s.relationships.has(rid):
 				s.modify_rel(rid, delta)
 				parts.append("%s %+d" % [s.get_rel_name(rid), delta])
@@ -501,10 +552,13 @@ func _apply_outcome(choice: Dictionary) -> String:
 
 	if choice.has("schedule"):
 		var sched: Dictionary = choice["schedule"]
-		GameState.scheduled_events.append({
+		var entry := {
 			"trigger_week": GameState.current_week + int(sched.get("weeks", 0)),
 			"event_id": sched.get("event_id", ""),
-		})
+		}
+		if sched.get("isteyen", false) and GameState.torpil_isteyen != "":
+			entry["isteyen"] = GameState.torpil_isteyen
+		GameState.scheduled_events.append(entry)
 
 	for f in choice.get("set_flags", []):
 		GameState.add_flag(f)

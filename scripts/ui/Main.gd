@@ -645,6 +645,7 @@ func _process_next_event() -> void:
 # --- Olay paneli -------------------------------------------------------------
 
 func _show_event(ev: Dictionary) -> void:
+	EventEngine.focus(ev)
 	_quiz_reset()
 	_count_reset()
 	ballot = {}
@@ -1351,6 +1352,8 @@ func _update_ui() -> void:
 	var yoz := s.get_value("yozlasma")
 	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else Color(0.35, 0.3, 0.25)
 	lines.append("Bağlantılar: %d · [color=#%s]Yozlaşmışlık: %d[/color]" % [s.get_value("baglanti"), yoz_color.to_html(false), yoz])
+	if s.kayirma + s.reddetme > 0:
+		lines.append("Senden torpil isteyenler: %d kayırdın · %d geri çevirdin" % [s.kayirma, s.reddetme])
 	lines.append("Fiyatlar x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)])
 	money_label.text = "\n".join(lines)
 

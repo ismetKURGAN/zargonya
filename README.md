@@ -25,6 +25,9 @@ geliştiriliyor.
 - **Evden Ayrıl / Yatırım Masası** butonları (17 / 16 yaşından itibaren).
 - **Ölüm (ya da göç) ile son**: yaşla ve kötü sağlıkla artan yıllık ölüm riski (ortalama ~70-80 yaş, en fazla 105); "Hayat Gazetesi" özeti, unvan ve hayat puanı.
 - **Emeklilik ve yaşlılık**: 60 yaşında emeklilik kararı, 65 yaşında zorunlu emeklilik (maaşın %60'ı kadar aylık), yaşa bağlı sağlık kaybı, anne-babanın vefatı ve miras.
+- **Ters torpil**: Bir makama geldiğinde (memur, öğretmen, akademisyen, hekim, hakim, iş yeri sahibi) bu kez
+  yakınların senden torpil ister. Araya girersen bağınız güçlenir ama sicilin ve vicdanın yıpranır; kayırdığın
+  kişi yıllar sonra yüzünü ağartabilir ya da müfettişi kapına getirebilir. Geri çevirirsen bayram sofraları soğur.
 - **Başarımlar**: Hayatlar arası kalıcı (`user://zargonya_achievements.json`), ID'ler Steam'e eşlenebilir.
 - **Kayıt**: `user://zargonya_save.json`, sürüm numaralı (`SAVE_VERSION`); eski kayıtlar otomatik taşınır.
 
@@ -82,6 +85,10 @@ Ek alanlar:
 - **İlişkiler**: `effects["rel:anne"]`, `add_rel {id, type, bond}`, `remove_rel`, `set_rel_type`;
   koşullarda `has_rel`, `no_rel`, `min/max {"rel:partner": 60}`; zar statı olarak `"rel:baba"`.
   Metinlerde `{partner}`, `{kardes}`, `{arkadas}` isimle değiştirilir.
+- **Ters torpil**: Olayda `"isteyen": true` varsa torpil isteyen bir yakın atanır; metinlerde `{isteyen}` ve `{makam}`,
+  etkilerde/zarlarda `"rel:isteyen"` kullanılır. Koşullar: `makam` (true/false), `makams` (`daire|okul|akademi|hastane|adliye|isyeri`),
+  `min_makam_weeks`, `min/max {"kayirma": n, "reddetme": n}`. Sonuçlar: `kayir: n`, `reddet: n`;
+  `schedule {…, "isteyen": true}` sonuç olayını aynı yakınla zamanlar (o kişi hayatından çıktıysa olay düşer).
 - **Diğer koşullar**: `living`, `livings`, `not_living`, `has_job`, `flags_any`, `has_asset`, `no_asset`.
 - **Yeni sonuç alanları**: `cost_policy` (politikayla değişen fiyat, ör. bedelli), `add_loan {name, weekly, weeks}`,
   `set_asset {ev|araba}`, `invest {altin|doviz|borsa|kripto: tutar}`, `sell_all`, `exam: "kpss"`.

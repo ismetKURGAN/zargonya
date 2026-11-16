@@ -167,6 +167,9 @@ func run_election(vote: String) -> String:
 	if s.flags.has("torpilli_akademisyen"):
 		_reschedule("academic_shortcut_consequence", 12)
 	_reschedule("hukumet_dustu_gunu", 1)
+	# Yeni iktidar eski atamaları inceler: makamındayken kayırdıkların dosya olur.
+	if s.kayirma > 0 and s.makam() != "" and s.makam() != "isyeri":
+		_reschedule("tt_teftis", 8)
 	if s.flags.has("memur") and s.get_value("siyasi_egilim") >= POLITICAL_SIDE_THRESHOLD:
 		s.scheduled_events.append({ "trigger_week": s.current_week + 10, "event_id": "surgun" })
 	if s.flags.has("memur") and s.get_value("siyasi_egilim") <= -POLITICAL_SIDE_THRESHOLD:
