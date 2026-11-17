@@ -48,7 +48,7 @@ jobs:
             echo "::error title=Sunucu kurulumu::$SERVER_HOST:22 adresine ulaşılamadı (SSH kapalı ya da güvenlik duvarı engelliyor)."
             exit 1
           fi
-          echo "::notice title=Sunucu SSH anahtarı::$(cat ~/.ssh/known_hosts)"
+          echo "::notice title=Sunucu SSH anahtarı::$(grep -v '^#' ~/.ssh/known_hosts | paste -sd '¦' -)"
           set +e
           SSHPASS="$SERVER_PASSWORD" sshpass -e ssh -o StrictHostKeyChecking=yes \
             -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
