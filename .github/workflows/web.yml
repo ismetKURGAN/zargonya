@@ -5,6 +5,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      deploy:
+        description: Derlenen sürümü sunucuya yükle
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,6 +23,8 @@ concurrency:
 
 env:
   GODOT_VERSION: 4.7.2
+  SERVER_HOST: 185.217.126.234
+  DOMAIN: zargonya.bytno.com
 
 jobs:
   build:
@@ -85,3 +93,56 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Kendi sunucumuza yayın: main'e her birleştirmede (ve sunucu kurulumundan sonra) çalışır.
+  # DEPLOY_KEY yalnızca /var/www/zargonya içine rsync yapabilen kısıtlı bir anahtardır (deploy/sunucu-kurulum.sh).
+  sunucu:
+    if: inputs.deploy || (github.ref == 'refs/heads/main' && github.event_name == 'push')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: deploy
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: zargonya-web
+          path: web
+
+      - name: Sunucuya yükle
+        id: yukle
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "::warning title=Yayın::DEPLOY_KEY gizli değişkeni tanımlı değil; sunucuya yayın atlandı."
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          if [ -s deploy/known_hosts ]; then
+            cp deploy/known_hosts ~/.ssh/known_hosts
+            check=yes
+          else
+            check=accept-new
+          fi
+          ssh_cmd="ssh -i $HOME/.ssh/id_ed25519 -o StrictHostKeyChecking=$check -o ConnectTimeout=20"
+          # Önce büyük dosyalar, en son index.html: yükleme sürerken açan oyuncu yarım sürüm görmesin.
+          rsync -rltz --delete --omit-dir-times --exclude index.html -e "$ssh_cmd" web/ "zargonya@$SERVER_HOST:./"
+          rsync -ltz -e "$ssh_cmd" web/index.html "zargonya@$SERVER_HOST:./"
+          echo "yuklendi=true" >> "$GITHUB_OUTPUT"
+
+      - name: Yayını doğrula
+        if: steps.yukle.outputs.yuklendi == 'true'
+        run: |
+          want=$(stat -c %s web/index.pck)
+          for url in "https://$DOMAIN" "http://$DOMAIN"; do
+            got=$(curl -fsSIL --max-time 20 "$url/index.pck" | tr -d '\r' | awk 'tolower($1)=="content-length:"{v=$2} END{print v}' || true)
+            if [ "$got" = "$want" ]; then
+              echo "::notice title=Yayında::$url ($(du -sh web | cut -f1), commit ${GITHUB_SHA::7})"
+              exit 0
+            fi
+          done
+          echo "::warning title=Yayın::Dosyalar yüklendi ama $DOMAIN üzerinden doğrulanamadı (DNS ya da HTTPS henüz hazır olmayabilir)."

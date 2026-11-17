@@ -1,0 +1,76 @@
+name: Sunucu kurulumu
+
+# Sunucuyu web sürümü için hazırlar (nginx, HTTPS, kısıtlı yayın hesabı) ve ardından oyunu yayınlar.
+# Bir kez çalıştırmak yeterli; sonraki yayınları "Web sürümü" iş akışı main'e her birleştirmede yapar.
+# Gerekli gizli değişkenler (Settings → Secrets and variables → Actions):
+#   SERVER_PASSWORD  sunucunun root parolası (yalnızca bu kurulum için; kurulumdan sonra silinebilir)
+#   DEPLOY_KEY       yayın anahtarının özel kısmı (açık kısmı: deploy/zargonya_deploy.pub)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/web-yayin]
+    paths:
+      - deploy/**
+      - .github/workflows/sunucu-kurulum.yml
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  SERVER_HOST: 185.217.126.234
+  DOMAIN: zargonya.bytno.com
+
+jobs:
+  kurulum:
+    runs-on: ubuntu-latest
+    outputs:
+      hazir: ${{ steps.kur.outputs.hazir }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sunucuyu kur
+        id: kur
+        env:
+          SERVER_PASSWORD: ${{ secrets.SERVER_PASSWORD }}
+        run: |
+          if [ -z "$SERVER_PASSWORD" ]; then
+            echo "::warning title=Sunucu kurulumu::SERVER_PASSWORD gizli değişkeni tanımlı değil; kurulum atlandı."
+            echo "hazir=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          sudo apt-get install -y -qq sshpass >/dev/null
+          install -m 700 -d ~/.ssh
+          ssh-keyscan -T 20 -t ed25519 "$SERVER_HOST" > ~/.ssh/known_hosts 2>/dev/null || true
+          if [ ! -s ~/.ssh/known_hosts ]; then
+            echo "::error title=Sunucu kurulumu::$SERVER_HOST:22 adresine ulaşılamadı (SSH kapalı ya da güvenlik duvarı engelliyor)."
+            exit 1
+          fi
+          echo "::notice title=Sunucu SSH anahtarı::$(cat ~/.ssh/known_hosts)"
+          set +e
+          SSHPASS="$SERVER_PASSWORD" sshpass -e ssh -o StrictHostKeyChecking=yes \
+            -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
+            -o ConnectTimeout=20 "root@$SERVER_HOST" \
+            "DOMAIN='$DOMAIN' DEPLOY_PUBKEY='$(cat deploy/zargonya_deploy.pub)' bash -s" \
+            < deploy/sunucu-kurulum.sh > out.txt 2>&1
+          rc=$?
+          set -e
+          cat out.txt
+          rapor=$(grep '^RAPOR: ' out.txt | sed 's/^RAPOR: //' | paste -sd '¦' - || true)
+          [ -n "$rapor" ] && echo "::notice title=Sunucu raporu::$rapor"
+          if [ $rc -ne 0 ]; then
+            durdu=$(grep '^DURDU: ' out.txt | sed 's/^DURDU: //' || true)
+            echo "::error title=Sunucu kurulumu::${durdu:-çıkış kodu $rc} ¦ $(tail -4 out.txt | paste -sd '¦' -)"
+            exit 1
+          fi
+          echo "hazir=true" >> "$GITHUB_OUTPUT"
+
+  yayin:
+    needs: kurulum
+    if: needs.kurulum.outputs.hazir == 'true'
+    uses: ./.github/workflows/web.yml
+    with:
+      deploy: true
+    secrets: inherit
