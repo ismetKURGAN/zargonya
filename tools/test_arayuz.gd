@@ -94,6 +94,14 @@ func _step(gs) -> bool:
 			var r: Rect2 = view.paper_rect()
 			view.stamped.emit(r.position + Vector2(_rng.randf(), _rng.randf()) * r.size)
 			return true
+		# Kağıt uçak: açıyı ve gücü rastgele bir anda kilitle
+		var pv = _main.plane.get("view")
+		if is_instance_valid(pv) and pv.phase in ["aci", "guc"]:
+			_seen["kağıt uçak"] = true
+			if _rng.randf() < 0.3:
+				pv.press()
+				_last_progress = Time.get_ticks_msec()
+			return false
 		if not _main.quiz.is_empty():
 			_seen["sınav bulmacası"] = true
 		if not _main.count.is_empty():

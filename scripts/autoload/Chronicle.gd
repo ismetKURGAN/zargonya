@@ -227,6 +227,9 @@ func build_summary() -> Dictionary:
 	if anne >= 0:
 		lines.append("Annesiyle arası %s." % ("çok iyi" if anne >= 70 else ("idare eder" if anne >= 40 else "soğuk")))
 
+	if s.hayal != "":
+		lines.append("Çocukken hayali %s idi; %s. Hayatı boyunca %d yıldız topladı, %d yıllık hedef tutturdu." % [
+			Goals.dream_title().to_lower(), "o hayal gerçek oldu" if Goals.dream_done() else "hayal yarım kaldı", s.yildiz, s.hedefler_tamam])
 	if s.kayirma + s.reddetme > 0:
 		lines.append("Makamındayken kapısını çalan yakınlarından %d kişiyi kayırdı, %d kişiyi geri çevirdi." % [s.kayirma, s.reddetme])
 

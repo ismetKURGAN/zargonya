@@ -100,6 +100,20 @@ var money_week: RichTextLabel
 var title_paper: TornPaper
 var _log_squeezed := false
 var new_game_armed := false
+# --- Efektler ve hedefler
+var fx: PaperFx
+var plane := {} # kağıt uçak mini oyunu durumu
+var _shown := {} # sidebar'da en son gösterilen değerler (değişince etiket uçar)
+var _fx_hold := false # true iken sidebar güncellenmez (zar sonucu ve hızlı ilerleme bitene dek)
+var _fx_live := false # false iken değişimler animasyonsuz uygulanır (yükleme, yeni hayat)
+var _flow := 0 # yeni hayat başlayınca artar; bekleyen animasyon sonrası kodu iptal eder
+var _goal_notes: Array = []
+var dream_box: VBoxContainer
+var dream_label: RichTextLabel
+var goal_box: VBoxContainer
+var goal_label: RichTextLabel
+var goal_bar: PaperBar
+var goal_paper: TornPaper
 var new_game_label := ""
 var _fit_pending := false
 
@@ -172,10 +186,19 @@ func _ready() -> void:
 	gender_option.item_selected.connect(func(_i): _fill_character_option())
 	character_option.item_selected.connect(func(_i): _update_char_card())
 	_build_paper_game()
+	_build_goal_ui()
 	_build_paper_menu()
+	var drift := CraneDrift.new()
+	add_child(drift)
+	move_child(drift, 1)
+	fx = PaperFx.new()
+	add_child(fx)
 	_fill_character_option()
 	GameState.stats_changed.connect(_update_ui)
-	Achievements.unlocked.connect(func(n): _log("[color=#8a5a10]★ Başarım açıldı: %s[/color]" % n))
+	Achievements.unlocked.connect(func(n):
+		_log("[color=#8a5a10]★ Başarım açıldı: %s[/color]" % n)
+		if fx and _fx_live:
+			fx.chip(Vector2(size.x / 2.0, 70), "★ Başarım: %s" % n, PLUM, true))
 
 	var has_save := GameState.load_game()
 	if not has_save:
@@ -186,7 +209,7 @@ func _ready() -> void:
 	_reset_baseline()
 	_sync_selectors()
 	_set_controls_enabled(true)
-	_update_ui()
+	_sync_shown()
 	if GameState.game_over:
 		_show_ending()
 	_open_menu(has_save)
@@ -203,10 +226,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key == KEY_ESCAPE:
 		_open_menu()
-	elif key == KEY_SPACE and not advance_button.disabled:
-		_on_advance_pressed()
-	elif (key == KEY_ENTER or key == KEY_KP_ENTER) and not skip_button.disabled:
+	elif key == KEY_SPACE and is_instance_valid(plane.get("view")) and event_panel.visible:
+		(plane["view"] as PaperPlaneView).press()
+	elif key == KEY_SPACE and not skip_button.disabled:
 		_on_skip_pressed()
+	elif (key == KEY_ENTER or key == KEY_KP_ENTER) and not advance_button.disabled:
+		_on_advance_pressed()
 	elif key >= KEY_1 and key <= KEY_9 and event_panel.visible:
 		# Sınav şıkları ve sayım düğmeleri iç içe kutularda durur; onlar da 1-9 ile seçilebilsin.
 		var buttons := choices_container.find_children("*", "Button", true, false).filter(
@@ -414,8 +439,15 @@ func _build_paper_game() -> void:
 	for b in [advance_button, skip_button]:
 		b.add_theme_font_size_override("font_size", 18)
 		b.add_theme_color_override("font_disabled_color", Color("#8C857A"))
-	_paper_button(advance_button, TERRA, LIGHT, 139, -0.5)
-	_paper_button(skip_button, TEAL, LIGHT, 141, 0.45)
+	# Ana düğme: bir şey olana kadar ilerle (boş haftalarda tıklayıp durmak sıkıcı).
+	skip_button.text = "İlerle ▸"
+	skip_button.tooltip_text = "Bir şey olana kadar haftaları geçir (Boşluk)"
+	advance_button.text = "Tek hafta"
+	advance_button.tooltip_text = "Yalnızca bir hafta geçir (Enter)"
+	advance_button.get_parent().move_child(skip_button, 0)
+	skip_button.size_flags_stretch_ratio = 1.6
+	_paper_button(skip_button, TERRA, LIGHT, 139, -0.5)
+	_paper_button(advance_button, TEAL, LIGHT, 141, 0.45)
 	plan_hint.add_theme_color_override("font_color", MUTED)
 
 	# Üst şerit: renkli kağıt etiketler
@@ -449,6 +481,238 @@ func _build_paper_game() -> void:
 	boat.size = Vector2(34, 28)
 	boat.position = Vector2(log_title.size.x - 40, -4)
 	log_title.resized.connect(func(): boat.position = Vector2(log_title.size.x - 40, -4))
+
+
+# --- Hayal ve yıllık hedef notları -----------------------------------------
+
+## Kenar çubuğunda hayal kartı (sarı yapışkan not), haftalık planda yıllık hedef notu.
+func _build_goal_ui() -> void:
+	var side := get_node(SIDE.trim_suffix("/"))
+	dream_box = VBoxContainer.new()
+	dream_box.add_theme_constant_override("separation", 2)
+	dream_label = _note_label(14)
+	dream_box.add_child(dream_label)
+	var note_margin := MarginContainer.new()
+	for m in ["left", "right"]:
+		note_margin.add_theme_constant_override("margin_" + m, 12)
+	note_margin.add_theme_constant_override("margin_top", 8)
+	note_margin.add_theme_constant_override("margin_bottom", 10)
+	note_margin.add_child(dream_box)
+	var dp := _paper_behind(note_margin, Color("#F6E27F"), 171, -1.2, Vector2.ZERO, 3.0)
+	dp.shadow = Vector2(3, 4)
+	dp.dog_ear = 14.0
+	side.add_child(note_margin)
+	side.move_child(note_margin, stage_label.get_index() + 1)
+	dream_box.set_meta("holder", note_margin)
+
+	var vbox := get_node(MAIN + "WeekPanel/VBox")
+	goal_box = VBoxContainer.new()
+	goal_box.add_theme_constant_override("separation", 5)
+	goal_label = _note_label(15)
+	goal_box.add_child(goal_label)
+	goal_bar = PaperBar.new()
+	goal_bar.color = OCHRE
+	goal_bar.track = Color("#E9D27A")
+	goal_bar.custom_minimum_size = Vector2(0, 12)
+	goal_box.add_child(goal_bar)
+	var gm := MarginContainer.new()
+	for m in ["left", "right"]:
+		gm.add_theme_constant_override("margin_" + m, 14)
+	gm.add_theme_constant_override("margin_top", 9)
+	gm.add_theme_constant_override("margin_bottom", 11)
+	gm.add_child(goal_box)
+	goal_paper = _paper_behind(gm, Color("#F6E27F"), 173, 0.8, Vector2.ZERO, 3.0)
+	goal_paper.shadow = Vector2(3, 4)
+	goal_paper.dog_ear = 14.0
+	vbox.add_child(gm)
+	vbox.move_child(gm, 1)
+	goal_box.set_meta("holder", gm)
+
+
+func _note_label(fs: int) -> RichTextLabel:
+	var l := RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.fit_content = true
+	l.scroll_active = false
+	l.add_theme_font_size_override("normal_font_size", fs)
+	l.add_theme_font_size_override("bold_font_size", fs)
+	l.add_theme_color_override("default_color", Color("#3A3020"))
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+func _update_goal_ui() -> void:
+	if dream_box == null:
+		return
+	var s := GameState
+	var dholder: Control = dream_box.get_meta("holder")
+	dholder.visible = s.hayal != "" or s.yildiz > 0
+	if s.hayal != "":
+		var lines: Array = ["[b]Hayalin: %s[/b]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), s.yildiz]]
+		var first_open := true
+		for st in Goals.dream_steps():
+			if st["done"]:
+				lines.append("[color=#3F7A3A]✓[/color] [s]%s[/s]" % st["label"])
+			elif first_open:
+				lines.append("➜ [b]%s[/b]" % st["label"])
+				first_open = false
+			else:
+				lines.append("[color=#8C7F60]○ %s[/color]" % st["label"])
+		if Goals.dream_done():
+			lines[0] = "[b]Hayalin gerçek oldu: %s[/b]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), s.yildiz]
+		dream_label.text = "\n".join(lines)
+	else:
+		dream_label.text = "[b]Yıldızların[/b]   [color=#8a5a10]★ %d[/color]" % s.yildiz
+	var gholder: Control = goal_box.get_meta("holder")
+	var g: Dictionary = s.hedef
+	gholder.visible = not g.is_empty()
+	if g.is_empty():
+		return
+	var done: bool = g.get("done", false)
+	goal_label.text = ("[b]%s[/b]  [color=#3F7A3A]✓ tamam[/color]" if done else "[b]Bu yılın hedefi:[/b] %s") % String(g["text"])
+	if not done:
+		goal_label.text += "\n[color=#6B5B45]%s · ipucu: %s[/color]" % [Goals.goal_value_text(), String(g.get("hint", ""))]
+	var p := 1.0 if done else Goals.goal_progress()
+	if absf(goal_bar.value - p * 100.0) > 0.5:
+		if _fx_live:
+			goal_bar.create_tween().tween_property(goal_bar, "value", p * 100.0, 0.5).set_trans(Tween.TRANS_QUAD)
+		else:
+			goal_bar.value = p * 100.0
+	goal_paper.paper_color = Color("#CFE3B0") if done else Color("#F6E27F")
+
+
+## Hedef ve hayal gelişmelerini deftere yazar; tamamlananları mühür ve konfetiyle kutlar.
+func _show_goal_notes() -> void:
+	var notes := _goal_notes.duplicate()
+	_goal_notes.clear()
+	var i := 0
+	for n in notes:
+		var kind := String(n["kind"])
+		var col: String = { "hedef": "#3F7A3A", "adim": "#8a5a10", "hayal": "#8a5a10", "kacti": "#8E3B3B", "yeni": "#2E3B55" }.get(kind, "#2B2622")
+		_log("[color=%s]%s %s[/color]" % [col, "★" if kind in ["hedef", "adim", "hayal"] else "•", n["text"]])
+		if not fx or not _fx_live:
+			continue
+		var center := Vector2(size.x / 2.0, size.y * 0.42)
+		match kind:
+			"hedef":
+				var gh: Control = goal_box.get_meta("holder")
+				var at := _fx_point(gh.get_global_rect().get_center()) if gh.is_visible_in_tree() else center
+				get_tree().create_timer(0.3 + i * 0.5).timeout.connect(func():
+					fx.stamp(at, "HEDEF TAMAM!", Color("#3F7A3A"))
+					fx.confetti(at, 30))
+			"adim":
+				get_tree().create_timer(0.3 + i * 0.5).timeout.connect(func():
+					fx.chip(center, "★ Hayaline bir adım daha!", OCHRE, true)
+					fx.confetti(center, 24))
+			"hayal":
+				get_tree().create_timer(0.3 + i * 0.5).timeout.connect(func():
+					fx.stamp(center, "HAYALİN GERÇEK OLDU!", OCHRE, 1.6)
+					fx.confetti(center, 80, 1.4))
+			"yeni":
+				var gh2: Control = goal_box.get_meta("holder")
+				if gh2.is_visible_in_tree():
+					gh2.pivot_offset = gh2.size / 2.0
+					gh2.scale = Vector2(1.0, 0.1)
+					gh2.create_tween().tween_property(gh2, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		i += 1
+
+
+## Ekrandaki bir noktayı efekt katmanının koordinatına çevirir.
+func _fx_point(global: Vector2) -> Vector2:
+	return fx.get_global_transform_with_canvas().affine_inverse() * (get_viewport().get_canvas_transform() * global) if fx else global
+
+
+## Sidebar'daki gösterilen değerleri animasyonsuz eşitler (yükleme, yeni hayat).
+func _sync_shown() -> void:
+	_fx_live = false
+	_shown.clear()
+	_update_ui()
+	_fx_live = true
+
+
+# --- Kağıt uçak yarışı -----------------------------------------------------
+
+const PLANE_RIVALS := ["Mert", "Ece", "Can", "Zeynep", "Kaan", "Defne", "Emir", "Elif"]
+
+func _plane_intro(ev: Dictionary, choice_index: int) -> void:
+	var names := PLANE_RIVALS.duplicate()
+	names.shuffle()
+	var wind := snappedf(quiz_rng.randf_range(-1.0, 1.0), 0.1)
+	plane = { "ev": ev, "choice": choice_index, "wind": wind, "throws": [], "design": "",
+		"rivals": PaperPlane.rivals(quiz_rng, names, GameState.get_age()) }
+	_clear_choices()
+	voice_label.visible = false
+	event_desc_label.text = "Kağıt Uçak Yarışı · %s\n\nRakipler: %s. Önce uçağını katla; sonra %d atış hakkın var, en iyisi sayılır." % [
+		PaperPlane.wind_text(wind), ", ".join(plane["rivals"].map(func(r): return "%s %.1f m" % [r["name"], r["distance"]])), PaperPlane.THROWS]
+	var i := 0
+	for id in PaperPlane.DESIGNS.keys():
+		var d: Dictionary = PaperPlane.DESIGNS[id]
+		var btn := _choice_button("%s katla (%s)" % [d["name"], d["desc"]], i)
+		btn.pressed.connect(_plane_start.bind(id))
+		choices_container.add_child(btn)
+		i += 1
+	_stagger_choices()
+
+
+func _plane_start(design: String) -> void:
+	plane["design"] = design
+	_clear_choices()
+	var view := PaperPlaneView.new()
+	view.design = design
+	view.wind = float(plane["wind"])
+	view.rivals = plane["rivals"]
+	view.rng = quiz_rng
+	view.thrown.connect(_plane_thrown)
+	view.phase_changed.connect(func(_p): _plane_text())
+	choices_container.add_child(view)
+	plane["view"] = view
+	view.start_throw()
+	_plane_text()
+
+
+func _plane_text() -> void:
+	var throws: Array = plane.get("throws", [])
+	var view: PaperPlaneView = plane.get("view")
+	var tip := "Açı ibresi sallanıyor: doğru anda tıkla (ya da Boşluk). Yeşil bölge bu uçak için en iyi açı."
+	if view and view.phase == "guc":
+		tip = "Şimdi güç çubuğu: en dolu anında tıkla!"
+	elif view and view.phase == "ucus":
+		tip = "Uçuyor…"
+	event_desc_label.text = "%s · %s · Atış %d/%d\n\n%s" % [PaperPlane.DESIGNS[plane["design"]]["name"], PaperPlane.wind_text(float(plane["wind"])),
+		mini(throws.size() + 1, PaperPlane.THROWS), PaperPlane.THROWS, tip]
+
+
+func _plane_thrown(distance: float) -> void:
+	var throws: Array = plane["throws"]
+	throws.append(distance)
+	var view: PaperPlaneView = plane["view"]
+	var best: float = throws.max()
+	var place := PaperPlane.placement(best, plane["rivals"])
+	if fx:
+		fx.chip(_fx_point(view.get_global_rect().get_center() + Vector2(0, -60)), "%.1f m" % distance, NAVY, true)
+	if throws.size() < PaperPlane.THROWS:
+		event_desc_label.text = "İlk atış: %.1f m (şimdilik %d. sıradasın).\n\nBir hakkın daha var." % [distance, place]
+		var again := _choice_button("İkinci atış", 0)
+		again.pressed.connect(func():
+			again.queue_free()
+			view.start_throw())
+		choices_container.add_child(again)
+		return
+	var ev: Dictionary = plane["ev"]
+	var outcomes: Dictionary = ev["choices"][plane["choice"]].get("ucak_sonuc", {})
+	plane["outcome"] = outcomes.get(str(place), outcomes.get("4", {}))
+	plane["done"] = true
+	if fx:
+		var c := _fx_point(view.get_global_rect().get_center())
+		if place == 1:
+			fx.stamp(c, "BİRİNCİ!", Color("#3F7A3A"), 1.0)
+			fx.confetti(c, 50)
+		else:
+			fx.stamp(c, "%d." % place, NAVY, 0.8)
+	event_desc_label.text = "En iyi atışın %.1f m: %d. oldun." % [best, place]
+	var cont := _choice_button("Sonucu gör", 0)
+	cont.pressed.connect(func(): _on_choice_selected(ev, plane["choice"]))
+	choices_container.add_child(cont)
 
 
 ## PanelContainer'ı üst üste kağıt yapraklarına çevirir. margin: içerik boşluğu (sol, üst, sağ, alt).
@@ -888,6 +1152,7 @@ func _advance_one_week() -> Array:
 	GameState.advance_week()
 	var triggered: Array = EventEngine.check_events()
 	_drain_messages()
+	_goal_notes.append_array(Goals.update(GameState.current_week % GameState.WEEKS_PER_YEAR == 0))
 	return triggered
 
 
@@ -895,8 +1160,10 @@ func _on_advance_pressed() -> void:
 	if GameState.game_over:
 		return
 	_reset_baseline()
+	var before := _week_snapshot()
+	_fx_hold = true
 	event_queue.append_array(_advance_one_week())
-	_update_ui()
+	_after_weeks(before)
 	_process_next_event()
 
 
@@ -905,6 +1172,8 @@ func _on_skip_pressed() -> void:
 	if GameState.game_over:
 		return
 	_reset_baseline()
+	var before := _week_snapshot()
+	_fx_hold = true
 	for i in range(GameState.WEEKS_PER_YEAR):
 		var triggered := _advance_one_week()
 		if not triggered.is_empty():
@@ -912,12 +1181,39 @@ func _on_skip_pressed() -> void:
 			break
 		if Chronicle.check_ending() != "":
 			break
-	_update_ui()
+	_after_weeks(before)
 	_process_next_event()
+
+
+func _week_snapshot() -> Dictionary:
+	return { "week": GameState.current_week, "age": GameState.get_age() }
+
+
+## Haftalar geçtikten sonra: takvim yaprakları kopar, doğum günü kutlanır, stat etiketleri uçar,
+## hedef gelişmeleri gösterilir.
+func _after_weeks(before: Dictionary) -> void:
+	_fx_hold = false
+	var weeks := GameState.current_week - int(before["week"])
+	var at := _fx_point(portrait.get_global_rect().position + Vector2(portrait.size.x - 84, 10)) if portrait.is_visible_in_tree() else Vector2(size.x - 120, 60)
+	var flips := mini(weeks, 7)
+	for i in range(flips):
+		var wk := int(before["week"]) + weeks - flips + i + 1
+		fx.page_flip(at, "%d. hafta" % (wk % GameState.WEEKS_PER_YEAR + 1), i * 0.09)
+	if GameState.get_age() > int(before["age"]):
+		var c := _fx_point(portrait.get_global_rect().get_center()) if portrait.is_visible_in_tree() else Vector2(size.x / 2.0, 140)
+		fx.confetti(c, 46)
+		fx.chip(c, "%d yaşına girdin!" % GameState.get_age(), BURGUNDY, true)
+	_update_ui()
+	_show_goal_notes()
 
 
 func _process_next_event() -> void:
 	if event_queue.is_empty():
+		if event_panel.visible and fx:
+			var log_panel: Control = get_node(MAIN + "LogPanel")
+			var target := _fx_point(log_panel.get_global_rect().position + Vector2(120, 20)) if log_panel.is_visible_in_tree() \
+				else Vector2(size.x / 2.0, size.y - 60)
+			fx.fold_away(Rect2(_fx_point(event_panel.global_position), event_panel.size), target)
 		_set_event_visible(false)
 		if return_to_menu:
 			return_to_menu = false
@@ -1145,13 +1441,35 @@ func _fit_event() -> void:
 
 
 ## Panel kağıt gibi yukarıdan aşağı açılır.
+## Olay kağıdı origami gibi açılır: önce yana, sonra aşağı doğru; seçenekler tek tek belirir.
 func _animate_unfold() -> void:
-	event_panel.pivot_offset = Vector2(event_panel.size.x / 2.0, 0.0)
-	event_panel.scale = Vector2(1.0, 0.05)
+	event_panel.pivot_offset = event_panel.size / 2.0
+	event_panel.scale = Vector2(0.25, 0.06)
+	event_panel.rotation = deg_to_rad(-2.5)
 	event_panel.modulate.a = 0.0
-	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(event_panel, "scale", Vector2.ONE, 0.35)
-	tw.parallel().tween_property(event_panel, "modulate:a", 1.0, 0.2)
+	var tw := create_tween()
+	tw.tween_property(event_panel, "modulate:a", 1.0, 0.1)
+	tw.parallel().tween_property(event_panel, "scale", Vector2(1.0, 0.06), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(event_panel, "scale", Vector2.ONE, 0.26).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(event_panel, "rotation", 0.0, 0.26)
+	_stagger_choices(0.3)
+
+
+## Seçenek şeritleri yukarıdan sırayla, hafif yaylanarak belirir.
+func _stagger_choices(delay := 0.0) -> void:
+	var i := 0
+	for c in choices_container.get_children():
+		if not (c is Button) or c.is_queued_for_deletion():
+			continue
+		var b: Control = c
+		b.modulate.a = 0.0
+		b.pivot_offset = Vector2(0, b.size.y / 2.0)
+		b.scale = Vector2(0.92, 0.6)
+		var tw := b.create_tween()
+		tw.tween_interval(delay + i * 0.06)
+		tw.tween_property(b, "modulate:a", 1.0, 0.12)
+		tw.parallel().tween_property(b, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		i += 1
 
 
 func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
@@ -1171,6 +1489,9 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 		_ballot_intro(ev, choice_index)
 		return
 	ballot = {}
+	if choice.get("ucak", false) and not plane.get("done", false):
+		_plane_intro(ev, choice_index)
+		return
 	if not haggle.get("done", false) and not ev.has("day") and not (is_same(haggle_burn.get("ev"), ev) and choice_index in haggle_burn["idx"]) \
 			and Haggle.applies(choice, int(choice.get("cost", 0))):
 		_haggle_intro(ev, choice_index)
@@ -1179,15 +1500,35 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	_reset_baseline()
 	var choice_text: String = EventEngine.format_text(choice.get("text", ""))
 	var title: String = EventEngine.format_text(ev.get("title", ""))
+	_fx_hold = true
 	var result := EventEngine.apply_choice(ev, choice_index)
+	var plane_result: Dictionary = plane.get("outcome", {}) if plane.get("done", false) else {}
+	if not plane_result.is_empty():
+		result = (result + " " + EventEngine.apply_extra(plane_result)).strip_edges()
+	plane = {}
 	if not ev.get("no_log", false):
 		_log("[b]Yaş %d — %s[/b] → %s %s" % [GameState.get_age(), title, choice_text, result])
 	_drain_messages()
+	_goal_notes.append_array(Goals.update(false))
 	Achievements.check()
-	_update_ui()
 
 	_clear_choices()
 	voice_label.visible = false
+	var lc: Dictionary = EventEngine.last_check
+	if not lc.is_empty() and fx:
+		var flow := _flow
+		var stat: String = STAT_NAMES.get(lc["stat"], GameState.STAT_LABELS.get(lc["stat"], String(lc["stat"]).capitalize()))
+		if String(lc["stat"]).begins_with("rel:"):
+			stat = "%s ile bağ" % GameState.get_rel_name(GameState.resolve_rel(String(lc["stat"]).substr(4)))
+		event_desc_label.text = "» " + choice_text + "\n\nZar atılıyor…"
+		fx.dice(_fx_point(event_panel.get_global_rect().get_center()), "Zar: %s · şansın %%%d" % [stat, int(lc["chance"])],
+			int(lc["chance"]), int(lc["roll"]), bool(lc["success"]))
+		await fx.dice_done
+		if flow != _flow:
+			return
+	_fx_hold = false
+	_update_ui()
+	_show_goal_notes()
 	event_desc_label.text = "» " + choice_text + "\n\n" + (result if result != "" else "Hayat devam ediyor.")
 	var idx := 0
 	if ev.get("id", "") == "yatirim_menusu" and choice_index < ev["choices"].size() - 1:
@@ -1200,6 +1541,7 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	var cont := _choice_button("Devam", idx)
 	cont.pressed.connect(_process_next_event)
 	choices_container.add_child(cont)
+	_stagger_choices()
 
 
 # --- Sınav bulmacası -------------------------------------------------------
@@ -1672,6 +2014,7 @@ func _on_new_game_button() -> void:
 
 func _on_new_game_pressed() -> void:
 	_disarm_new_game()
+	_fx_live = false # eski hayatın değerlerinden yenisine geçerken etiket uçmasın
 	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text, _selected_character())
 	name_edit.text = ""
 	event_queue.clear()
@@ -1683,7 +2026,10 @@ func _on_new_game_pressed() -> void:
 	_set_controls_enabled(true)
 	_log("[b]Yeni hayat: %s — zorluk: %s[/b]" % [GameState.character_name, GameState.diff()["label"]])
 	_log("[i]%s[/i]" % GameState.family_intro())
-	_update_ui()
+	_flow += 1
+	_fx_hold = false
+	plane = {}
+	_sync_shown()
 	GameState.save_game()
 
 
@@ -1729,6 +2075,8 @@ func _stage_name() -> String:
 
 
 func _update_ui() -> void:
+	if _fx_hold:
+		return
 	var s := GameState
 	var age := s.get_age()
 	name_label.text = "%s, %d yaşında" % [s.character_name, age]
@@ -1744,9 +2092,24 @@ func _update_ui() -> void:
 		Politics.EXAM_SYSTEM_NAMES.get(s.exam_system, s.exam_system), s.diff()["label"]
 	]
 
+	var chip_i := 0
 	for key in STAT_ORDER:
 		var v := s.get_value(key)
-		stat_bars[key].value = v
+		var old := int(_shown.get(key, v))
+		if v != old and _fx_live and fx:
+			var bar: PaperBar = stat_bars[key]
+			var tw := bar.create_tween()
+			bar.value = old
+			tw.tween_property(bar, "value", float(v), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			var label := "%+d %s" % [v - old, STAT_NAMES[key]]
+			if bar.is_visible_in_tree():
+				fx.chip(_fx_point(bar.get_global_rect().position + Vector2(bar.size.x * 0.75, 4)), label, STAT_COLORS[key])
+			else:
+				fx.chip(Vector2(size.x / 2.0 + (chip_i % 3 - 1) * 130, 120 + int(chip_i / 3.0) * 40), label, STAT_COLORS[key])
+			chip_i += 1
+		else:
+			stat_bars[key].value = v
+		_shown[key] = v
 		var delta: int = v - int(baseline.get(key, v))
 		var txt := "%d" % v
 		if delta != 0:
@@ -1757,6 +2120,15 @@ func _update_ui() -> void:
 	if s.pension > 0 and not s.has_job():
 		job_text = "Emekli (₺%d/hf aylık)" % s.pension
 	money_tag.text = "₺%d" % s.money
+	var old_money := int(_shown.get("para", s.money))
+	if s.money != old_money and _fx_live and fx and money_tag.is_visible_in_tree():
+		var dm := s.money - old_money
+		fx.chip(_fx_point(money_tag.get_global_rect().get_center() + Vector2(0, -18)), ("+₺%d" if dm > 0 else "-₺%d") % absi(dm), SAGE if dm > 0 else BURGUNDY)
+		money_tag.pivot_offset = money_tag.size / 2.0
+		var mt := money_tag.create_tween()
+		mt.tween_property(money_tag, "scale", Vector2(1.12, 1.12), 0.08)
+		mt.tween_property(money_tag, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
+	_shown["para"] = s.money
 	money_tag.add_theme_color_override("font_color", LIGHT if s.money < 0 else INK)
 	money_paper.paper_color = BURGUNDY if s.money < 0 else MUSTARD
 	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+₺%d[/color]  [color=#%s]-₺%d[/color]" % [
@@ -1798,6 +2170,7 @@ func _update_ui() -> void:
 		val.add_theme_font_size_override("font_size", 14)
 		rel_grid.add_child(val)
 
+	_update_goal_ui()
 	var z := s.zargonya
 	zargonya_label.text = "Zargonya: Ekonomi %d · Eğitim %d · Siyasi iklim %d · İşsizlik %d\nİktidar %d yıldır görevde · Sonraki seçim: %d yaşında" % [
 		int(z["ekonomi"]), int(z["egitim_kalitesi"]), int(z["siyasi_iklim"]), int(z["issizlik"]),

@@ -29,6 +29,13 @@ geliştiriliyor.
 - **Evden Ayrıl / Yatırım Masası** butonları (17 / 16 yaşından itibaren).
 - **Ölüm (ya da göç) ile son**: yaşla ve kötü sağlıkla artan yıllık ölüm riski (ortalama ~70-80 yaş, en fazla 105); "Hayat Gazetesi" özeti, unvan ve hayat puanı.
 - **Emeklilik ve yaşlılık**: 60 yaşında emeklilik kararı, 65 yaşında zorunlu emeklilik (maaşın %60'ı kadar aylık), yaşa bağlı sağlık kaybı, anne-babanın vefatı ve miras.
+- **Hayal ve yıllık hedefler**: 7 yaşında "Büyüyünce ne olacaksın?" sorusuyla bir hayal seçersin (doktor, öğretmen,
+  hakim, mühendis, zengin, aile, ünlü); kenar çubuğundaki sarı not adımları gösterir. Her doğum gününde haftalık
+  planla ulaşılabilecek küçük bir hedef gelir; tutturursan yıldız ve küçük bir ödül kazanırsın.
+- **Kağıt Uçak Yarışı**: Çocuklukta sık çıkan mini oyun. Uçağı katla (sivri burun / geniş kanat), rüzgâra bak,
+  açıyı ve gücü doğru anda kilitle; iki atışın en iyisi mahallenin çocuklarıyla yarışır.
+- **Animasyonlar**: Olaylar kağıt gibi açılır, kapanınca kağıt uçak olup deftere uçar; zarlı seçimlerde zar döner
+  ve mühür basılır; stat değişimleri etiket olarak uçar; haftalar takvim yaprağı gibi kopar; doğum günü konfetisi.
 - **Ters torpil**: Bir makama geldiğinde (memur, öğretmen, akademisyen, hekim, hakim, iş yeri sahibi) bu kez
   yakınların senden torpil ister. Araya girersen bağınız güçlenir ama sicilin ve vicdanın yıpranır; kayırdığın
   kişi yıllar sonra yüzünü ağartabilir ya da müfettişi kapına getirebilir. Geri çevirirsen bayram sofraları soğur.
