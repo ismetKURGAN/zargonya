@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zargonya web sürümü için sunucu kurulumu. Sunucuda root olarak çalışır; tekrar çalıştırmak güvenlidir.
+# Zargonya web sürümü için sunucu kurulumu (zargonya.bytno.com). Sunucuda root olarak çalışır; tekrar çalıştırmak güvenlidir.
 #
 #   DOMAIN=zargonya.bytno.com DEPLOY_PUBKEY="ssh-ed25519 ..." bash sunucu-kurulum.sh
 #
