@@ -142,6 +142,10 @@
           "success": { "text": "Memur gülümsedi, 'iyi yolculuklar' dedi." },
           "fail": { "text": "Yanlış memur. Hem ceza hem tutanak.", "cost": 200, "effects": { "sicil": -12 } }
         }
+      },
+      {
+        "text": "'Üstümde para yok' de; makbuzu al, sonra ödersin",
+        "effects": { "para": -150, "ruh": -1 }
       }
     ]
   },

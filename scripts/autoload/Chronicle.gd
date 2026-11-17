@@ -80,6 +80,15 @@ const FLAG_STORIES := {
 	"viral": "Bir dönem sosyal medyada ünlü oldu.",
 	"tukenmislik": "Tükenmişlikle boğuştu.",
 	"terapi": "Terapiye gitti ve bundan utanmadı.",
+	"zanaat": "Bir ustanın yanında çıraklıktan yetişti.",
+	"acikogretim": "Kasada çalışırken açıköğretim okudu.",
+	"kyk_borcu": "Öğrenim kredisiyle okudu; borcu yıllarca peşinden geldi.",
+	"staj_yapti": "İlk 'stajını' babasının tanıdığının yanında yaptı.",
+	"torpilli_is": "İlk işine bir tanıdığın telefonuyla girdi.",
+	"kedi": "Bir kediye ev oldu.",
+	"torun": "Torununu şımartmayı ihmal etmedi.",
+	"vasiyet_cocuk": "Nesi varsa çocuğuna bıraktı.",
+	"vasiyet_vakif": "Mirasını bir burs vakfına bağışladı.",
 }
 
 var _rng := RandomNumberGenerator.new()

@@ -99,6 +99,8 @@ var money_paper: TornPaper
 var money_week: RichTextLabel
 var title_paper: TornPaper
 var _log_squeezed := false
+var new_game_armed := false
+var new_game_label := ""
 var _fit_pending := false
 
 var focus_keys: Array = []
@@ -159,7 +161,7 @@ func _ready() -> void:
 	evening_option.item_selected.connect(_on_plan_changed)
 	weekend_option.item_selected.connect(_on_plan_changed)
 	continue_button.pressed.connect(_close_menu)
-	new_game_button.pressed.connect(_on_new_game_pressed)
+	new_game_button.pressed.connect(_on_new_game_button)
 	menu_achievements_button.pressed.connect(func():
 		return_to_menu = true
 		menu_overlay.visible = false
@@ -206,7 +208,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif (key == KEY_ENTER or key == KEY_KP_ENTER) and not skip_button.disabled:
 		_on_skip_pressed()
 	elif key >= KEY_1 and key <= KEY_9 and event_panel.visible:
-		var buttons := choices_container.get_children().filter(func(c): return c is Button and not c.is_queued_for_deletion())
+		# Sınav şıkları ve sayım düğmeleri iç içe kutularda durur; onlar da 1-9 ile seçilebilsin.
+		var buttons := choices_container.find_children("*", "Button", true, false).filter(
+			func(c): return not c.is_queued_for_deletion() and not c.get_parent().is_queued_for_deletion())
 		var idx: int = key - KEY_1
 		if idx < buttons.size() and not buttons[idx].disabled:
 			buttons[idx].pressed.emit()
@@ -218,6 +222,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # --- Ana menü ----------------------------------------------------------------
 
 func _open_menu(can_continue: bool = true) -> void:
+	_disarm_new_game()
 	_sync_selectors()
 	_update_difficulty_info()
 	continue_button.visible = can_continue
@@ -234,6 +239,13 @@ func _open_menu(can_continue: bool = true) -> void:
 
 func _close_menu() -> void:
 	menu_overlay.visible = false
+	_disarm_new_game()
+
+
+func _disarm_new_game() -> void:
+	if new_game_armed:
+		new_game_armed = false
+		new_game_button.text = new_game_label
 
 
 ## Menüyü kat kat yırtık kağıttan kurar: panelin arkasında üç yaprak, başlık şeridi,
@@ -613,6 +625,8 @@ func _layout_screen() -> void:
 	if tab_bar == null:
 		_build_tab_bar()
 	tab_bar.visible = portrait_mode
+	# Dar ekranda plan seçimleri alt alta: "Akşamlar: [..]" / "Hafta sonu: [..]"
+	(get_node(MAIN + "WeekPanel/VBox/PlanRow") as GridContainer).columns = 2 if portrait_mode else 4
 	for b in [leave_button, invest_button, achievements_button, torpil_button, save_button, menu_button]:
 		b.add_theme_font_size_override("font_size", 14 if portrait_mode else 15)
 	(get_node(MAIN + "TopBar") as HFlowContainer).add_theme_constant_override("h_separation", 6 if portrait_mode else 12)
@@ -927,6 +941,7 @@ func _process_next_event() -> void:
 
 func _show_event(ev: Dictionary) -> void:
 	EventEngine.focus(ev)
+	ev = EventEngine.playable(ev)
 	_quiz_reset()
 	_count_reset()
 	ballot = {}
@@ -1222,11 +1237,11 @@ func _quiz_next() -> void:
 	var q: Dictionary = quiz["questions"][i]
 	_clear_choices()
 	event_desc_label.text = "Soru %d / %d   ·   Doğru: %d\n\n%s" % [i + 1, quiz["questions"].size(), quiz["correct"], q["text"]]
-	if quiz_bar == null or not is_instance_valid(quiz_bar):
-		quiz_bar = PaperBar.new()
-		quiz_bar.color = TERRA
-		quiz_bar.custom_minimum_size = Vector2(0, 12)
-		quiz_bar.size_flags_vertical = Control.SIZE_FILL
+	# Her soruda yeni çubuk: eskisi _clear_choices ile silinmek üzere sıraya girdi.
+	quiz_bar = PaperBar.new()
+	quiz_bar.color = TERRA
+	quiz_bar.custom_minimum_size = Vector2(0, 12)
+	quiz_bar.size_flags_vertical = Control.SIZE_FILL
 	quiz_bar.max_value = quiz["seconds"]
 	quiz_bar.value = quiz["seconds"]
 	choices_container.add_child(quiz_bar)
@@ -1608,6 +1623,8 @@ func _show_achievements() -> void:
 
 func _on_leave_pressed() -> void:
 	var eid := "evden_ayrilma" if GameState.living == "aile" else "eve_donus"
+	if eid == "eve_donus" and not GameState.has_parents():
+		return
 	if EventEngine.events.has(eid):
 		event_queue.append(EventEngine.events[eid])
 		_process_next_event()
@@ -1643,7 +1660,18 @@ func _selected_character() -> String:
 	return roster[i] if i >= 0 and i < roster.size() else ""
 
 
+## Süren bir hayat varken "Yeni hayat" ikinci bir tıklamayla onay ister (yanlışlıkla silinmesin).
+func _on_new_game_button() -> void:
+	if continue_button.visible and not GameState.game_over and not new_game_armed:
+		new_game_armed = true
+		new_game_label = new_game_button.text
+		new_game_button.text = "Emin misin? Süren hayat silinir"
+		return
+	_on_new_game_pressed()
+
+
 func _on_new_game_pressed() -> void:
+	_disarm_new_game()
 	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text, _selected_character())
 	name_edit.text = ""
 	event_queue.clear()
@@ -1776,7 +1804,7 @@ func _update_ui() -> void:
 		s.ruling_party_years, int(s.next_election_week / float(s.WEEKS_PER_YEAR))
 	]
 
-	leave_button.visible = age >= 17
+	leave_button.visible = age >= 17 and (s.living == "aile" or s.has_parents())
 	leave_button.text = "Evden Ayrıl" if s.living == "aile" else "Ailenin Yanına Dön"
 	invest_button.visible = age >= 16
 	torpil_button.visible = age >= 12

@@ -54,6 +54,9 @@ jobs:
             out=$(godot --headless --path . -s res://$t 2>&1)
             echo "$out" | tail -3
             echo "$out" | grep -q "SONUÇ: BAŞARILI"
+            if echo "$out" | grep -qE "SCRIPT ERROR|^ERROR"; then
+              echo "$t: motor hata satırı yazdı"; echo "$out" | grep -E "SCRIPT ERROR|^ERROR" -A4 | head -20; exit 1
+            fi
           done
 
       - name: Web export

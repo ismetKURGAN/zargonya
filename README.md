@@ -116,11 +116,21 @@ Her `choices[].effects` sözlüğü, `GameState.stats`, `GameState.hidden_stats`
 `GameState.zargonya` anahtarlarından birini değiştirir; `EventEngine.apply_choice()` hedefi
 otomatik bulur. Detaylar için `design/stats_matrix.md`.
 
-## Sırada Ne Var (Plan Dosyasına Göre)
-- **Faz 2 — İçerik genişletme**: Daha fazla kariyer dalı, global Zargonya değişkenlerinin
-  olaylara geri beslemesi, daha fazla rastgele/koşullu senaryo.
-- **Faz 3 — Sanat entegrasyonu**: El çizimi kağıt-origami karakter/UI illüstrasyonları, kağıt
-  doku/kenar shader'ları, sayfa çevirme/katlama geçiş animasyonları.
-- **Faz 4 — Steam hazırlığı**: GodotSteam entegrasyonu, playtest/dengeleme, mağaza varlıkları.
+## Sırada Ne Var
+- **Web sürümü**: CI her PR'da HTML5 çıktısını üretir (`zargonya-web` artefaktı); sunucuya yayın adımı eklenecek.
+- **İçerik**: Daha fazla kariyer dalı (özel sektörde terfi basamakları, serbest meslek), ülke
+  değişkenlerinin (ekonomi, işsizlik, eğitim kalitesi) olaylara daha çok geri beslenmesi.
+- **Ses**: Oyunda henüz ses ve müzik yok.
+- **Steam hazırlığı**: GodotSteam entegrasyonu, playtest / dengeleme, mağaza varlıkları.
 
-Tam plan: `~/.windsurf/plans/zargonya-life-sim-a5bf6c.md`
+## Testler
+`tools/test_*.gd` dosyaları headless çalışır ve CI'da her PR'da koşar:
+
+```bash
+for t in tools/test_*.gd; do godot --headless --path . -s res://$t; done
+```
+
+- `test_olay_verisi.gd` olay JSON'larını denetler (olmayan olaya zamanlama, tanınmayan etki / koşul anahtarı,
+  haritada olmayan yer, korumasız `{isim}` yer tutucusu).
+- `test_arayuz.gd` ana sahneyi açıp rastgele tıklayarak birkaç hayat oynar; mini oyunlar dahil
+  çıkışsız kalan ekranı yakalar.

@@ -142,6 +142,7 @@ func _resolve(engine, ev: Dictionary, rng: RandomNumberGenerator, counts: Dictio
 	if ev.has("day") and ev["day"].get("ended", false):
 		return 0
 	engine.focus(ev)
+	ev = engine.playable(ev)
 	var choices: Array = ev.get("choices", [])
 	var available: Array = []
 	for i in range(choices.size()):
