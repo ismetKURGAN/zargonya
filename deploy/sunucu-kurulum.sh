@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Zargonya web sürümü için sunucu kurulumu. Sunucuda root olarak çalışır; tekrar çalıştırmak güvenlidir.
+# Zargonya web sürümü için sunucu kurulumu (zargonya.bytno.com). Sunucuda root olarak çalışır; tekrar çalıştırmak güvenlidir.
 #
 #   DOMAIN=zargonya.bytno.com DEPLOY_PUBKEY="ssh-ed25519 ..." bash sunucu-kurulum.sh
 #
@@ -31,7 +31,7 @@ report "Sistem: ${PRETTY_NAME:-bilinmiyor}, $(nproc) çekirdek, $(free -m | awk 
 command -v apt-get >/dev/null || stop "apt-get yok; bu betik yalnızca Debian/Ubuntu için."
 
 listeners=$(ss -H -ltnp '( sport = :80 or sport = :443 )' 2>/dev/null || true)
-procs=$(echo "$listeners" | grep -o 'users:(("[^"]*"' | sed 's/users:(("//' | sort -u | tr '\n' ' ' || true)
+procs=$(echo "$listeners" | grep -o 'users:(("[^"]*"' | sed -e 's/users:(("//' -e 's/"$//' | sort -u | tr '\n' ' ' || true)
 report "80/443 portlarını dinleyen: ${procs:-hiçbiri}"
 for p in $procs; do
 	case "$p" in

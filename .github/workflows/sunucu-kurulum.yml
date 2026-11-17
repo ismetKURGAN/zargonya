@@ -11,7 +11,7 @@ on:
   push:
     branches: [claude/web-yayin]
     paths:
-      - deploy/**
+      - deploy/sunucu-kurulum.sh
       - .github/workflows/sunucu-kurulum.yml
 
 permissions:
@@ -43,12 +43,14 @@ jobs:
           fi
           sudo apt-get install -y -qq sshpass >/dev/null
           install -m 700 -d ~/.ssh
-          ssh-keyscan -T 20 -t ed25519 "$SERVER_HOST" > ~/.ssh/known_hosts 2>/dev/null || true
+          # Sunucunun anahtarı deploy/known_hosts'ta sabit; değişmişse (başka bir makine araya girmişse) bağlanılmaz.
+          if [ -s deploy/known_hosts ]; then cp deploy/known_hosts ~/.ssh/known_hosts
+          else ssh-keyscan -T 20 -t ed25519 "$SERVER_HOST" > ~/.ssh/known_hosts 2>/dev/null || true; fi
           if [ ! -s ~/.ssh/known_hosts ]; then
             echo "::error title=Sunucu kurulumu::$SERVER_HOST:22 adresine ulaşılamadı (SSH kapalı ya da güvenlik duvarı engelliyor)."
             exit 1
           fi
-          echo "::notice title=Sunucu SSH anahtarı::$(cat ~/.ssh/known_hosts)"
+          echo "::notice title=Sunucu SSH anahtarı::$(grep -v '^#' ~/.ssh/known_hosts | paste -sd '¦' -)"
           set +e
           SSHPASS="$SERVER_PASSWORD" sshpass -e ssh -o StrictHostKeyChecking=yes \
             -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
