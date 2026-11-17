@@ -117,11 +117,19 @@ Her `choices[].effects` sözlüğü, `GameState.stats`, `GameState.hidden_stats`
 otomatik bulur. Detaylar için `design/stats_matrix.md`.
 
 ## Sırada Ne Var
-- **Web sürümü**: CI her PR'da HTML5 çıktısını üretir (`zargonya-web` artefaktı); sunucuya yayın adımı eklenecek.
 - **İçerik**: Daha fazla kariyer dalı (özel sektörde terfi basamakları, serbest meslek), ülke
   değişkenlerinin (ekonomi, işsizlik, eğitim kalitesi) olaylara daha çok geri beslenmesi.
 - **Ses**: Oyunda henüz ses ve müzik yok.
 - **Steam hazırlığı**: GodotSteam entegrasyonu, playtest / dengeleme, mağaza varlıkları.
+
+## Web sürümü
+Oyun tarayıcıda **https://zargonya.bytno.com** adresinde yayınlanır.
+
+- `main`'e her birleştirmede "Web sürümü" iş akışı testleri çalıştırır, HTML5 çıktısını alır ve sunucuya yükler.
+- Yükleme, yalnızca `/var/www/zargonya` klasörüne rsync yapabilen kısıtlı `zargonya` hesabıyla yapılır
+  (`DEPLOY_KEY` gizli değişkeni; açık anahtarı `deploy/zargonya_deploy.pub`). Kabuk açamaz, başka dosyaya dokunamaz.
+- Sunucu bir kez `deploy/sunucu-kurulum.sh` ile hazırlanır ("Sunucu kurulumu" iş akışı): nginx sitesi, Let's Encrypt
+  sertifikası (otomatik yenilenir), yayın hesabı. Betik nginx dışında bir web sunucusu görürse hiçbir şeyi değiştirmeden durur.
 
 ## Testler
 `tools/test_*.gd` dosyaları headless çalışır ve CI'da her PR'da koşar:
