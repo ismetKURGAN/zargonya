@@ -30,17 +30,17 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 18
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 22
 
 [node name="Root" type="BoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 30
 
 [node name="Sidebar" type="PanelContainer" parent="Margin/Root"]
-custom_minimum_size = Vector2(360, 0)
+custom_minimum_size = Vector2(376, 0)
 layout_mode = 2
 
 [node name="Scroll" type="ScrollContainer" parent="Margin/Root/Sidebar"]
@@ -246,17 +246,28 @@ size_flags_horizontal = 3
 tooltip_text = "Kısayol: Enter"
 text = "Bir şey olana kadar ilerle"
 
-[node name="LogTitle" type="Label" parent="Margin/Root/MainCol"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
-text = "Hayat Defteri"
-
-[node name="LogScroll" type="ScrollContainer" parent="Margin/Root/MainCol"]
-custom_minimum_size = Vector2(0, 120)
+[node name="LogPanel" type="PanelContainer" parent="Margin/Root/MainCol"]
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="LogLabel" type="RichTextLabel" parent="Margin/Root/MainCol/LogScroll"]
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainCol/LogPanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="LogTitle" type="Label" parent="Margin/Root/MainCol/LogPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
+theme_override_font_sizes/font_size = 18
+text = "Hayat Defteri"
+
+[node name="LogScroll" type="ScrollContainer" parent="Margin/Root/MainCol/LogPanel/VBox"]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LogLabel" type="RichTextLabel" parent="Margin/Root/MainCol/LogPanel/VBox/LogScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
