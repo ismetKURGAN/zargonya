@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil", "oyunlar"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -13,6 +13,8 @@ var _rng := RandomNumberGenerator.new()
 var exam_bonus := 0
 ## Pazarlıkla anlaşılan fiyat oranı (bir sonraki maliyette kullanılıp 1'e döner).
 var price_factor := 1.0
+## Son zar atışı: { stat, chance, roll, success } (arayüz zar animasyonu için).
+var last_check: Dictionary = {}
 
 
 const DAY_PHASES := ["Sabah", "Öğle", "Akşam"]
@@ -436,6 +438,7 @@ func get_check_chance(choice: Dictionary) -> int:
 ## Oyuncunun bir olay için seçtiği seçeneği uygular: statları değiştirir,
 ## yaşam aşamasını/sınav sistemini günceller, gecikmeli olay varsa kuyruğa ekler.
 func apply_choice(event: Dictionary, choice_index: int) -> String:
+	last_check = {}
 	var choices: Array = event.get("choices", [])
 	if choice_index < 0 or choice_index >= choices.size():
 		return ""
@@ -450,7 +453,9 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 	if choice.has("check"):
 		var check: Dictionary = choice["check"]
 		var chance := get_check_chance(choice)
-		var success := _rng.randi_range(1, 100) <= chance
+		var roll := _rng.randi_range(1, 100)
+		var success := roll <= chance
+		last_check = { "stat": String(check.get("stat", "")), "chance": chance, "roll": roll, "success": success }
 		var outcome: Dictionary = check.get("success" if success else "fail", {})
 		var label := "BAŞARILI" if success else "BAŞARISIZ"
 		result += "[%s %%%d] %s " % [label, chance, outcome.get("text", "")]
@@ -460,9 +465,18 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 	return result.strip_edges()
 
 
+## Mini oyun sonucu gibi, bir seçeneğe bağlı olmayan ek sonucu uygular.
+func apply_extra(outcome: Dictionary) -> String:
+	var text := String(outcome.get("text", ""))
+	return (text + " " + _apply_outcome(outcome)).strip_edges()
+
+
 func _apply_outcome(choice: Dictionary) -> String:
 	var s := GameState
 	var result := ""
+	if choice.has("hayal"):
+		Goals.set_dream(String(choice["hayal"]))
+		result += "[Hayalin: %s] " % Goals.dream_title()
 	if choice.has("_day") and energy_cost(choice) > 0:
 		var day: Dictionary = choice["_day"]
 		day["energy"] = clampi(int(day["energy"]) - energy_cost(choice), 0, int(day.get("max", day["energy"])))

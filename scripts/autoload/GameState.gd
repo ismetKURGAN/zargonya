@@ -95,6 +95,11 @@ var torpil_isteyen := "" # senden torpil isteyen yakının ilişki id'si (olay g
 var kayirma := 0 # makamını kullanıp araya girdiğin (kayırdığın) kişi sayısı
 var reddetme := 0 # geri çevirdiğin torpil talebi sayısı
 var makam_week := -1 # şimdiki makamına geldiğin hafta (makamın yoksa -1)
+var hayal := "" # 7 yaşında seçilen hayal (Goals.DREAMS)
+var hayal_adim := 0 # hayalin kaç adımı tamamlandı
+var yildiz := 0 # tamamlanan hedeflerden ve hayal adımlarından kazanılan yıldızlar
+var hedefler_tamam := 0 # tutturulan yıllık hedef sayısı
+var hedef: Dictionary = {} # bu yılın hedefi
 ## stance: yandas | tarafsiz | muhalif (o anki iktidara göre); closeness: iktidar/muhalefetle iç içelik (0-100); origin: doğuş kademesi (0 Yoksul - 4 Zengin)
 var family := { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
 
@@ -166,13 +171,13 @@ const LIVING_COSTS := {
 }
 
 const SAVE_FIELDS := [
-	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "current_week", "life_stage", "exam_system",
+	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "hedef", "current_week", "life_stage", "exam_system",
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
 	"government_changes", "ruling_party_years", "game_over", "ending_reason", "death_pending", "pension", "family",
 ]
-const INT_FIELDS := ["torpil_ready_week", "kayirma", "reddetme", "makam_week", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years", "pension"]
+const INT_FIELDS := ["torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal_adim", "yildiz", "hedefler_tamam", "current_week", "money", "rent_extra", "peak_money", "next_election_week", "government_changes", "ruling_party_years", "pension"]
 const FLOAT_FIELDS := ["price_index", "inflation_rate"]
 
 const FEMALE_NAMES := ["Ayşe", "Nehir", "Duru", "Leyla", "Asya", "Zeynep", "Elif", "Defne", "Selin", "Ceren", "İrem", "Melis", "Ayça", "Ece", "Derya", "Sude", "Ela", "Yasemin", "Gül", "Nil"]
@@ -757,6 +762,11 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	kayirma = 0
 	reddetme = 0
 	makam_week = -1
+	hayal = ""
+	hayal_adim = 0
+	yildiz = 0
+	hedefler_tamam = 0
+	hedef = {}
 	stats = { "zeka": 50, "sosyallik": 50, "saglik": 60, "ruh": 65, "finans": int(diff()["finans"]) }
 	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40, "baglanti": 20, "yozlasma": 0 }
 	current_week = WEEKS_PER_YEAR * 7 # oyun 7 yaşında başlıyor

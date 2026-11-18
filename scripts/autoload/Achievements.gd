@@ -20,6 +20,9 @@ func _define() -> void:
 	_defs = [
 		{ "id": "bedelli", "name": "Parayla Askerlik", "desc": "Bedelli askerlik ücretini öde.", "ending": false, "check": func(): return s.flags.has("bedelli_odedi") },
 		{ "id": "torpil", "name": "Torpil Kralı", "desc": "Torpille akademisyen ol.", "ending": false, "check": func(): return s.flags.has("torpilli_akademisyen") },
+		{ "id": "hayal_gercek", "name": "Çocukluk Hayali", "desc": "7 yaşında seçtiğin hayali gerçekleştir.", "ending": false, "check": func(): return s.flags.has("hayal_gercek") },
+		{ "id": "yildiz_15", "name": "Yıldız Defteri", "desc": "Bir hayatta 15 yıldız topla.", "ending": false, "check": func(): return s.yildiz >= 15 },
+		{ "id": "ucak_kaptani", "name": "Kaptan", "desc": "Kağıt uçak yarışını kazan.", "ending": false, "check": func(): return s.flags.has("ucak_sampiyonu") },
 		{ "id": "dayi", "name": "Dayı", "desc": "Makamını kullanıp üç kişiyi kayır.", "ending": false, "check": func(): return s.kayirma >= 3 },
 		{ "id": "eyvallahsiz", "name": "Eyvallahsız", "desc": "Hiç kimseyi kayırmadan üç torpil talebini geri çevir.", "ending": false, "check": func(): return s.flags.has("eyvallahsiz") },
 		{ "id": "memur", "name": "Devlet Kapısı", "desc": "Memur ol.", "ending": false, "check": func(): return s.flags.has("memur") },

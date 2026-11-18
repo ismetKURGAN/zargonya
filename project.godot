@@ -27,6 +27,7 @@ Economy="*res://scripts/autoload/Economy.gd"
 Politics="*res://scripts/autoload/Politics.gd"
 Chronicle="*res://scripts/autoload/Chronicle.gd"
 Achievements="*res://scripts/autoload/Achievements.gd"
+Goals="*res://scripts/autoload/Goals.gd"
 
 [display]
 
