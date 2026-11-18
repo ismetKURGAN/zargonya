@@ -22,6 +22,7 @@ func _define() -> void:
 		{ "id": "torpil", "name": "Torpil Kralı", "desc": "Torpille akademisyen ol.", "ending": false, "check": func(): return s.flags.has("torpilli_akademisyen") },
 		{ "id": "hayal_gercek", "name": "Çocukluk Hayali", "desc": "7 yaşında seçtiğin hayali gerçekleştir.", "ending": false, "check": func(): return s.flags.has("hayal_gercek") },
 		{ "id": "yildiz_15", "name": "Yıldız Defteri", "desc": "Bir hayatta 15 yıldız topla.", "ending": false, "check": func(): return s.yildiz >= 15 },
+		{ "id": "kat_ustasi", "name": "Kat Ustası", "desc": "Bir hayatta 10 kat bulmacası çöz.", "ending": false, "check": func(): return s.bulmaca_cozulen >= 10 },
 		{ "id": "ucak_kaptani", "name": "Kaptan", "desc": "Kağıt uçak yarışını kazan.", "ending": false, "check": func(): return s.flags.has("ucak_sampiyonu") },
 		{ "id": "dayi", "name": "Dayı", "desc": "Makamını kullanıp üç kişiyi kayır.", "ending": false, "check": func(): return s.kayirma >= 3 },
 		{ "id": "eyvallahsiz", "name": "Eyvallahsız", "desc": "Hiç kimseyi kayırmadan üç torpil talebini geri çevir.", "ending": false, "check": func(): return s.flags.has("eyvallahsiz") },

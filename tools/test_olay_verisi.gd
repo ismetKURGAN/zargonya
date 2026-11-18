@@ -10,7 +10,7 @@ const OUTCOME_KEYS := ["text", "requires", "hide_locked", "check", "effects", "c
 	"sell_asset", "set_asset", "add_rel", "set_rel_type", "remove_rel", "torpil", "rusvet", "yozlas", "kayir", "reddet",
 	"family_closeness", "baglanti", "set_living", "set_job", "quit_job", "salary_raise", "rent_increase", "retire",
 	"set_life_stage", "set_exam_system", "schedule", "set_flags", "clear_flags", "exam", "result_text", "vote", "count",
-	"enerji", "yer", "end_day", "hayal", "ucak", "ucak_sonuc"]
+	"enerji", "yer", "end_day", "hayal", "ucak", "ucak_sonuc", "bulmaca"]
 const EVENT_KEYS := ["id", "type", "title", "description", "choices", "conditions", "probability", "cooldown_weeks", "once",
 	"trigger_age", "voices", "critical_day", "isteyen", "no_log"]
 const TYPES := ["random", "scheduled", "decision", "milestone", "manual"]
@@ -121,6 +121,15 @@ func _check_outcome(id: String, o: Dictionary) -> void:
 			_fail(id, "'%s' zamanlaması ile hedef olayın 'isteyen' ayarı uyuşmuyor" % target)
 	if o.has("hayal") and not root.get_node("Goals").DREAMS.has(String(o["hayal"])):
 		_fail(id, "tanınmayan hayal: '%s'" % o["hayal"])
+	if o.has("bulmaca"):
+		var b: Dictionary = o["bulmaca"]
+		if not ["kolay", "orta", "zor"].has(String(b.get("zorluk", ""))):
+			_fail(id, "bulmaca zorluğu tanınmıyor: '%s'" % b.get("zorluk", ""))
+		for branch in ["success", "fail"]:
+			if not b.has(branch):
+				_fail(id, "bulmacanın '%s' sonucu yok" % branch)
+			else:
+				_check_outcome(id, b[branch])
 	if o.has("ucak"):
 		var res: Dictionary = o.get("ucak_sonuc", {})
 		for place in ["1", "2", "3", "4"]:

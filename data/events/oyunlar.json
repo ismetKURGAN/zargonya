@@ -133,5 +133,48 @@
       { "text": "Sütü bırak, sadece ekmeği al", "effects": { "zeka": 1 } },
       { "text": "Harçlığınla tamamla", "cost": 10, "effects": { "rel:anne": 3, "ruh": 1 } }
     ]
+  },
+  {
+    "id": "pazar_bulmacasi",
+    "type": "random",
+    "conditions": { "min_age": 11, "max_age": 85 },
+    "probability": 0.014,
+    "cooldown_weeks": 40,
+    "title": "Pazar Bulmacası",
+    "description": "Pazar gazetesinin son sayfasında renkli bir kat bulmacası var: 'Doğru çözen ilk on okura kitap çeki!' Çay demlendi, kalem elinde.",
+    "choices": [
+      {
+        "text": "Kalemi al, bulmacayı çöz",
+        "bulmaca": {
+          "zorluk": "orta",
+          "success": { "text": "Çözümü postaladın; iki hafta sonra adın gazetede, kitap çeki elinde.", "effects": { "para": 150, "zeka": 2, "ruh": 2 } },
+          "fail": { "text": "Son hamlede tıkandın. Gazeteyi katlayıp sehpaya bıraktın; çözümü haftaya göreceksin.", "effects": { "ruh": -1, "zeka": 1 } }
+        }
+      },
+      { "text": "Sayfayı çevir, spor haberlerine geç", "effects": { "ruh": 1 } }
+    ]
+  },
+  {
+    "id": "origami_yarismasi",
+    "type": "random",
+    "once": true,
+    "conditions": { "min_age": 12, "max_age": 17 },
+    "probability": 0.03,
+    "title": "Okullar Arası Kat Yarışması",
+    "description": "Şehrin bütün okulları spor salonunda. Masalarda renkli kâğıtlar, jüride bir origami ustası. Final sorusu herkese aynı: zor bir kat bulmacası, süre yok, hamle sayısı sınırlı.",
+    "voices": [
+      { "if_flag": "turna", "text": "[Zeka] Origami kulübündeki o bin turna boşuna değildi." }
+    ],
+    "choices": [
+      {
+        "text": "Finale çık, bulmacayı çöz",
+        "bulmaca": {
+          "zorluk": "zor",
+          "success": { "text": "Jüri ayağa kalktı. Kupa okulunun vitrininde, adın kupanın üstünde.", "set_flags": ["kat_birincisi"], "effects": { "zeka": 3, "itibar": 3, "ruh": 4 } },
+          "fail": { "text": "Son hamle bir eksik kaldı. Usta omzuna dokundu: 'Kâğıt da sabır ister.'", "effects": { "zeka": 1, "sosyallik": 1 } }
+        }
+      },
+      { "text": "Seyirci sırasından takımını alkışla", "effects": { "sosyallik": 2 } }
+    ]
   }
 ]
