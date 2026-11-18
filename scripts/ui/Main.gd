@@ -103,6 +103,7 @@ var new_game_armed := false
 # --- Efektler ve hedefler
 var fx: PaperFx
 var plane := {} # kağıt uçak mini oyunu durumu
+var puzzle := {} # kat bulmacası durumu
 var _shown := {} # sidebar'da en son gösterilen değerler (değişince etiket uçar)
 var _fx_hold := false # true iken sidebar güncellenmez (zar sonucu ve hızlı ilerleme bitene dek)
 var _fx_live := false # false iken değişimler animasyonsuz uygulanır (yükleme, yeni hayat)
@@ -628,6 +629,103 @@ func _sync_shown() -> void:
 	_shown.clear()
 	_update_ui()
 	_fx_live = true
+
+
+# --- Kat bulmacası ---------------------------------------------------------
+
+## Zeka zarlı bir seçenekte: "Zarı at" ya da "Kafa yor: bulmacayı çöz".
+func _puzzle_offer(ev: Dictionary, choice_index: int) -> void:
+	var choice: Dictionary = ev["choices"][choice_index]
+	var diff := FoldPuzzle.difficulty_for(int(choice["check"].get("difficulty", 50)))
+	var chance := EventEngine.get_check_chance(choice)
+	_clear_choices()
+	voice_label.visible = false
+	event_desc_label.text = "» %s\n\nBu iş kafa ister. Şansına mı güveneceksin, kafana mı?" % EventEngine.format_text(choice.get("text", ""))
+	var dice_btn := _choice_button("Zarı at (Zeka · şansın %%%d)" % chance, 0)
+	dice_btn.pressed.connect(func():
+		puzzle = { "zar": true }
+		_on_choice_selected(ev, choice_index))
+	choices_container.add_child(dice_btn)
+	var pz := _choice_button("Kafa yor: kat bulmacasını çöz (%s) · çözersen kesin başarı" % diff, 1)
+	pz.pressed.connect(_puzzle_start.bind(ev, choice_index, diff, "zar"))
+	choices_container.add_child(pz)
+	_stagger_choices()
+
+
+func _puzzle_start(ev: Dictionary, choice_index: int, diff: String, mode: String) -> void:
+	var n := FoldPuzzle.level_count(diff)
+	if n == 0:
+		puzzle = { "zar": true }
+		_on_choice_selected(ev, choice_index)
+		return
+	var order: Dictionary = GameState.bulmaca_sira
+	var idx := int(order.get(diff, quiz_rng.randi_range(0, n - 1)))
+	order[diff] = (idx + 1 + quiz_rng.randi_range(0, 2)) % n
+	var p := FoldPuzzle.create(diff, idx)
+	puzzle = { "ev": ev, "choice": choice_index, "mode": mode, "p": p }
+	_clear_choices()
+	voice_label.visible = false
+	var view := FoldPuzzleView.new()
+	choices_container.add_child(view)
+	view.setup(p)
+	view.moved.connect(_puzzle_text)
+	view.finished.connect(_puzzle_finished)
+	puzzle["view"] = view
+	var reset := _choice_button("Baştan başla", 0)
+	reset.pressed.connect(func():
+		if view.busy():
+			return
+		p.reset()
+		view.queue_redraw()
+		_puzzle_text())
+	choices_container.add_child(reset)
+	var give := _choice_button("Vazgeç", 1)
+	give.pressed.connect(func():
+		if not view.busy():
+			_puzzle_finished(false))
+	choices_container.add_child(give)
+	_puzzle_text()
+
+
+func _puzzle_text() -> void:
+	var p: FoldPuzzle = puzzle.get("p")
+	if p == null:
+		return
+	event_desc_label.text = "Kat Bulmacası (%s) · Hamle %d/%d\n\nAlttan bir renk seç, sonra bir bölgeye dokun: bölge o renge katlanır. %d hamlede bütün kâğıdı tek renk yap." % [
+		p.difficulty, p.moves, p.par, p.par]
+
+
+func _puzzle_finished(ok: bool) -> void:
+	if puzzle.get("done", false) or not puzzle.has("ev"):
+		return
+	var ev: Dictionary = puzzle["ev"]
+	var idx: int = puzzle["choice"]
+	var p: FoldPuzzle = puzzle["p"]
+	var view: FoldPuzzleView = puzzle["view"]
+	if ok:
+		GameState.bulmaca_cozulen += 1
+	if fx and is_instance_valid(view):
+		var c := _fx_point(view.get_global_rect().get_center())
+		if ok:
+			fx.stamp(c, "ÇÖZÜLDÜ!", Color("#3F7A3A"), 0.8)
+			fx.confetti(c, 40)
+		else:
+			fx.stamp(c, "OLMADI", BURGUNDY, 0.7)
+	var choice: Dictionary = ev["choices"][idx]
+	var outcome: Dictionary = {}
+	if puzzle["mode"] == "olay":
+		outcome = choice["bulmaca"].get("success" if ok else "fail", {})
+	else:
+		EventEngine.force_check = 1 if ok else 0
+	puzzle = { "done": true, "outcome": outcome }
+	event_desc_label.text = ("Bulmacayı %d hamlede çözdün." % p.moves) if ok else "Bu sefer olmadı; kâğıt inatçı çıktı."
+	for c in choices_container.get_children():
+		if c is Button:
+			c.queue_free()
+	var cont := _choice_button("Devam", 0)
+	cont.pressed.connect(func(): _on_choice_selected(ev, idx))
+	choices_container.add_child(cont)
+	_stagger_choices(0.4)
 
 
 # --- Kağıt uçak yarışı -----------------------------------------------------
@@ -1492,6 +1590,14 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	if choice.get("ucak", false) and not plane.get("done", false):
 		_plane_intro(ev, choice_index)
 		return
+	if choice.has("bulmaca") and not puzzle.get("done", false):
+		_puzzle_start(ev, choice_index, String(choice["bulmaca"].get("zorluk", "orta")), "olay")
+		return
+	# Zeka zarı: zar atmak yerine kafa yorup bulmaca çözmek de mümkün.
+	if choice.has("check") and String(choice["check"].get("stat", "")) == "zeka" and not puzzle.get("done", false) \
+			and not puzzle.get("zar", false) and FoldPuzzle.level_count("kolay") > 0:
+		_puzzle_offer(ev, choice_index)
+		return
 	if not haggle.get("done", false) and not ev.has("day") and not (is_same(haggle_burn.get("ev"), ev) and choice_index in haggle_burn["idx"]) \
 			and Haggle.applies(choice, int(choice.get("cost", 0))):
 		_haggle_intro(ev, choice_index)
@@ -1506,6 +1612,10 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	if not plane_result.is_empty():
 		result = (result + " " + EventEngine.apply_extra(plane_result)).strip_edges()
 	plane = {}
+	var puzzle_result: Dictionary = puzzle.get("outcome", {}) if puzzle.get("done", false) else {}
+	if not puzzle_result.is_empty():
+		result = (result + " " + EventEngine.apply_extra(puzzle_result)).strip_edges()
+	puzzle = {}
 	if not ev.get("no_log", false):
 		_log("[b]Yaş %d — %s[/b] → %s %s" % [GameState.get_age(), title, choice_text, result])
 	_drain_messages()
@@ -2029,6 +2139,7 @@ func _on_new_game_pressed() -> void:
 	_flow += 1
 	_fx_hold = false
 	plane = {}
+	puzzle = {}
 	_sync_shown()
 	GameState.save_game()
 

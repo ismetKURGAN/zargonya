@@ -32,6 +32,10 @@ geliştiriliyor.
 - **Hayal ve yıllık hedefler**: 7 yaşında "Büyüyünce ne olacaksın?" sorusuyla bir hayal seçersin (doktor, öğretmen,
   hakim, mühendis, zengin, aile, ünlü); kenar çubuğundaki sarı not adımları gösterir. Her doğum gününde haftalık
   planla ulaşılabilecek küçük bir hedef gelir; tutturursan yıldız ve küçük bir ödül kazanırsın.
+- **Kat Bulmacası**: Üçgenlerden oluşan kağıt tahtada bir renk seç, bir bölgeye dokun; bölge o renge katlanır.
+  Verilen hamlede bütün kâğıdı tek renk yap. Zeka zarlı kararlarda "zarı at" yerine bulmacayı çözmek seçilebilir
+  (çözersen kesin başarı); gazete bulmacası ve okullar arası yarışma gibi olaylar da bulmacaya dayanır. Bölümler
+  `tools/bulmaca_uret.py` ile üretilir ve her birinin en kısa çözümü hesaplanıp saklanır (`data/bulmacalar.json`).
 - **Kağıt Uçak Yarışı**: Çocuklukta sık çıkan mini oyun. Uçağı katla (sivri burun / geniş kanat), rüzgâra bak,
   açıyı ve gücü doğru anda kilitle; iki atışın en iyisi mahallenin çocuklarıyla yarışır.
 - **Animasyonlar**: Olaylar kağıt gibi açılır, kapanınca kağıt uçak olup deftere uçar; zarlı seçimlerde zar döner

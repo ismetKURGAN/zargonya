@@ -15,6 +15,8 @@ var exam_bonus := 0
 var price_factor := 1.0
 ## Son zar atışı: { stat, chance, roll, success } (arayüz zar animasyonu için).
 var last_check: Dictionary = {}
+## Zar yerine bulmaca çözüldüyse sonucu buradan gelir: 1 başarı, 0 başarısızlık, -1 normal zar.
+var force_check := -1
 
 
 const DAY_PHASES := ["Sabah", "Öğle", "Akşam"]
@@ -456,9 +458,14 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 		var roll := _rng.randi_range(1, 100)
 		var success := roll <= chance
 		last_check = { "stat": String(check.get("stat", "")), "chance": chance, "roll": roll, "success": success }
+		var tag := "[%s %%%d]" % ["BAŞARILI" if success else "BAŞARISIZ", chance]
+		if force_check >= 0:
+			success = force_check == 1
+			last_check = {}
+			force_check = -1
+			tag = "[BULMACAYI ÇÖZDÜN]" if success else "[BULMACA OLMADI]"
 		var outcome: Dictionary = check.get("success" if success else "fail", {})
-		var label := "BAŞARILI" if success else "BAŞARISIZ"
-		result += "[%s %%%d] %s " % [label, chance, outcome.get("text", "")]
+		result += "%s %s " % [tag, outcome.get("text", "")]
 		result += _apply_outcome(outcome)
 	if event.has("day") and (event.get("day_end", false) or choice.get("end_day", false)):
 		_end_day(event["day"])
