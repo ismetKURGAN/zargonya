@@ -12,15 +12,15 @@ const FLAVOR_HEADLINES := [
 	"Zargonya Milli Takımı yine son dakikada elendi.",
 	"Uzmanlar: 'Kriz yok, sadece fiyatlar artıyor.'",
 	"Köprü ve otoyol garantileri için yine ödeme yapıldı.",
-	"Yeni bir 'dev proje'nin temeli atıldı; açılış seçimden önce yapılacak.",
+	"Yeni bir 'dev proje'nin temeli atıldı; açılış seçimden önce, bitiş seçimden sonra.",
 	"Beyin göçü rekor kırdı: Gençlerin %60'ı yurt dışına gitmek istiyor.",
 	"Sınav sorularında hata: Binlerce öğrenci mağdur.",
 	"Yerli otomobilin seri üretimi yine ertelendi.",
 	"Asgari ücrete ara zam tartışması alevlendi.",
 	"Kiralar son bir yılda ikiye katlandı.",
-	"Zargonya'da çay fiyatlarına zam: 'Vatandaş içmesin' önerisi tepki çekti.",
+	"Zargonya'da çay fiyatlarına zam: 'Vatandaş bir bardak az içsin' önerisi tepki çekti.",
 	"Ünlü sunucu: 'Ben de zamanında asgari ücretle geçindim.'",
-	"Yeni üniversiteler açıldı; bazılarının henüz binası yok.",
+	"Yeni üniversiteler açıldı; bazılarının henüz binası, bazılarının öğrencisi yok.",
 ]
 
 var _rng := RandomNumberGenerator.new()
@@ -31,14 +31,14 @@ const ELECTION_DAY := {
 	"energy": 3,
 	"yer": "okul",
 	"sabah": {
-		"description": "Seçim sabahı. Okulların önünde kuyruk, kahvehanelerde fısıltı. Evde kahvaltı sofrası bile siyasi.",
+		"description": "Seçim sabahı. Okulların önünde kuyruk, kahvehanelerde fısıltı. Evde kahvaltı sofrası bile siyasi; zeytinler iki gruba ayrılmış.",
 		"choices": [
 			{ "text": "Erkenden sandığa git, kuyruğa girmeden", "yer": "okul", "enerji": 1, "effects": { "ruh": 1 } },
-			{ "text": "Kahvaltıda ailenle siyaset tartış", "yer": "ev", "enerji": 1, "effects": { "sosyallik": 1, "rel:baba": -2 } },
+			{ "text": "Kahvaltıda ailenle siyaset tartış, peyniri paylaşma", "yer": "ev", "enerji": 1, "effects": { "sosyallik": 1, "rel:baba": -2 } },
 			{ "text": "Sandıktan önce mitinge git, kalabalığa karış", "yer": "meydan", "enerji": 2, "requires": { "min_age": 16 },
 				"set_flags": ["gun_miting"], "effects": { "sosyallik": 2, "saglik": -1 },
 				"check": { "stat": "sans", "difficulty": 35,
-					"success": { "text": "Sloganlar meydanı inletti; kararsız komşular bile alkışa katıldı.", "effects": { "ruh": 2 } },
+					"success": { "text": "Polis kalabalığı dağıttı; biber gazından gözlerin yandı, adın tutanağa geçti.", "effects": { "ruh": 2 } },
 					"fail": { "text": "Polis kalabalığı dağıttı; biber gazından gözlerin yandı, adın tutanağa geçti.", "effects": { "saglik": -3, "sicil": -2 } } } },
 			{ "text": "Kahvehanede sabah gazetelerini karıştır, nabız yokla", "yer": "kahve", "enerji": 1, "requires": { "min_age": 16 },
 				"baglanti": 1, "effects": { "sosyallik": 1 } },
@@ -46,16 +46,16 @@ const ELECTION_DAY := {
 		],
 	},
 	"aksam": {
-		"description": "Sandıklar kapandı. Sonuçlar ekranlarda akarken sokaktan korna sesleri geliyor.",
+		"description": "Sandıklar kapandı. Sonuçlar ekranlarda akarken sokaktan korna sesleri geliyor; iki taraf da kazandığını söylüyor.",
 		"choices": [
 			{ "text": "Sonuç gecesi meydana çık", "yer": "meydan", "enerji": 2, "effects": { "sosyallik": 3, "ruh": 2, "sicil": -2 } },
 			{ "text": "Sosyal medyada sert bir yorum yaz", "yer": "ev", "enerji": 1, "check": { "stat": "sans", "difficulty": 50,
-				"success": { "text": "Paylaşımın çok beğenildi.", "effects": { "itibar": 2 } },
+				"success": { "text": "Paylaşımının ekran görüntüsü alındı; bir yerlere not edildin.", "effects": { "itibar": 2 } },
 				"fail": { "text": "Paylaşımının ekran görüntüsü alındı; bir yerlere not edildin.", "effects": { "sicil": -5 } } } },
 			{ "text": "Kahvehanede sonuçları kalabalıkla izle", "yer": "kahve", "enerji": 1,
 				"baglanti": 1, "effects": { "sosyallik": 2, "ruh": 1 } },
 			{ "text": "Sahile in, telefonu kapat; sonucu yarın öğrenirsin", "yer": "sahil", "enerji": 1, "effects": { "ruh": 3 } },
-			{ "text": "Ekran başında sonuçları izle", "yer": "ev" },
+			{ "text": "Ekran başında sonuçları izle, yüzde yüz açılana kadar", "yer": "ev" },
 		],
 	},
 }
@@ -132,8 +132,8 @@ func build_election_event() -> Dictionary:
 		"choices": [
 			{ "text": "İktidara oy ver", "requires": { "min_age": 18 }, "vote": "iktidar", "effects": { "siyasi_egilim": 10 } },
 			{ "text": "Muhalefete oy ver", "requires": { "min_age": 18 }, "vote": "muhalefet", "effects": { "siyasi_egilim": -10 } },
-			{ "text": "Sandık görevlisi ol, oyları say", "requires": { "min_age": 18 }, "vote": "yok", "count": true, "effects": { "itibar": 2, "saglik": -2 } },
-			{ "text": "Sonuçları televizyondan izle", "vote": "yok" },
+			{ "text": "Sandık görevlisi ol, oyları say, çay iç", "requires": { "min_age": 18 }, "vote": "yok", "count": true, "effects": { "itibar": 2, "saglik": -2 } },
+			{ "text": "Sonuçları televizyondan izle, kanalları değiştir", "vote": "yok" },
 		],
 	}
 	if s.get_age() >= 16:

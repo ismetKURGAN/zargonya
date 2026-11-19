@@ -14,10 +14,10 @@
     },
     "probability": 0.012,
     "title": "{arkadas}'ın İş Fikri",
-    "description": "{arkadas} gözleri parlayarak anlatıyor: 'Kahve dükkanı + sahaf. Sen sermaye koy, ben işletirim. Kârı yarı yarıya bölüşürüz.'",
+    "description": "{arkadas} gözleri parlayarak anlatıyor: 'Kahve dükkânı + sahaf. Sen sermaye koy, ben işletirim. Kârı yarı yarıya bölüşürüz. Logoyu bile çizdim.'",
     "choices": [
       {
-        "text": "₺8000 ile ortak ol",
+        "text": "8.000 ZL ile ortak ol",
         "cost": 8000,
         "set_flags": [
           "ortaklik"
@@ -31,13 +31,13 @@
         }
       },
       {
-        "text": "Fikri beğendim ama param yok",
+        "text": "Fikri beğendim ama param yok de",
         "effects": {
           "rel:arkadas": -2
         }
       },
       {
-        "text": "Arkadaşlık ve para karışmaz",
+        "text": "Arkadaşlık ve para karışmaz de",
         "effects": {
           "rel:arkadas": -5
         }
@@ -48,7 +48,7 @@
     "id": "ortaklik_buyume",
     "type": "scheduled",
     "title": "İşler Büyüyor",
-    "description": "Dükkan dolup taşıyor. {arkadas} ikinci şubeyi açmak istiyor: 'Şimdi büyümezsek başkası büyür.'",
+    "description": "Dükkân dolup taşıyor; sahaf köşesinde öğrenciler bedava kitap okuyor. {arkadas} ikinci şubeyi açmak istiyor: 'Şimdi büyümezsek başkası büyür.'",
     "choices": [
       {
         "text": "Kâr payını al, sakin büyüyün",
@@ -62,7 +62,7 @@
         }
       },
       {
-        "text": "İkinci şubeye ₺10000 daha koy",
+        "text": "İkinci şubeye 10.000 ZL daha koy",
         "cost": 10000,
         "set_flags": [
           "ortaklik_buyuk"
@@ -91,7 +91,7 @@
     "id": "ortaklik_final",
     "type": "scheduled",
     "title": "Hesaplar",
-    "description": "Muhasebeci seni aradı: 'Kayıtlarda tuhaflıklar var. {arkadas} ile konuştunuz mu?'",
+    "description": "Muhasebeci seni aradı, sesi gergin: 'Kayıtlarda tuhaflıklar var. {arkadas} ile konuştunuz mu?'",
     "choices": [
       {
         "text": "{arkadas}'a güven",
@@ -110,7 +110,7 @@
             }
           },
           "fail": {
-            "text": "{arkadas} kasayla birlikte ortadan kayboldu.",
+            "text": "{arkadas} kasayla birlikte ortadan kayboldu. Logosu hâlâ duvarda.",
             "remove_rel": "arkadas",
             "clear_flags": [
               "ortaklik"
@@ -140,7 +140,7 @@
             }
           },
           "fail": {
-            "text": "Denetimden önce kasa boşaltılmıştı.",
+            "text": "Denetimden önce kasa boşaltılmıştı; muhasebeci de istifa etti.",
             "remove_rel": "arkadas",
             "clear_flags": [
               "ortaklik"
@@ -162,10 +162,10 @@
     },
     "probability": 0.0015,
     "title": "Videon Viral Oldu",
-    "description": "Mahalle kedisiyle çektiğin 15 saniyelik video bir gecede 2 milyon izlendi. Telefonun bildirimden ısındı.",
+    "description": "Mahalle kedisiyle çektiğin 15 saniyelik video bir gecede 2 milyon izlendi. Telefonun bildirimden ısındı; kedi umursamıyor.",
     "choices": [
       {
-        "text": "İçerik üretmeye devam et",
+        "text": "İçerik üretmeye devam et, kediyi de",
         "set_flags": [
           "viral"
         ],
@@ -191,7 +191,7 @@
     "id": "viral_sponsor",
     "type": "scheduled",
     "title": "Sponsor Teklifi",
-    "description": "İki teklif var: biri yasal gri alanda bir bahis sitesi (çok para), diğeri organik sabun yapan küçük bir marka (az para).",
+    "description": "İki teklif var: biri yasal gri alanda bir bahis sitesi (çok para), diğeri organik sabun yapan küçük bir marka (az para, çok köpük).",
     "choices": [
       {
         "text": "Bahis sitesiyle anlaş",
@@ -231,7 +231,7 @@
     "description": "Bahis reklamın gündem oldu; üstüne yıllar önce attığın bir tweet ortaya çıkarıldı. Bildirimler artık nefret dolu.",
     "choices": [
       {
-        "text": "Özür videosu çek",
+        "text": "Özür videosu çek, gri kazak giy",
         "check": {
           "stat": "sosyallik",
           "difficulty": 60,
@@ -242,7 +242,7 @@
             }
           },
           "fail": {
-            "text": "'Ezber özür' dediler. Takipçilerin yarıya indi.",
+            "text": "'Ezber özür' dediler; gri kazak da tutmadı. Takipçilerin yarıya indi.",
             "effects": {
               "itibar": -10,
               "ruh": -8
@@ -251,7 +251,7 @@
         }
       },
       {
-        "text": "Hesabı kapat",
+        "text": "Hesabı kapat, internetten çık",
         "clear_flags": [
           "bahis_reklam"
         ],
@@ -274,7 +274,7 @@
             }
           },
           "fail": {
-            "text": "Bahis reklamı nedeniyle ifadeye çağrıldın.",
+            "text": "Bahis reklamı yüzünden ifadeye çağrıldın.",
             "effects": {
               "sicil": -10,
               "ruh": -10

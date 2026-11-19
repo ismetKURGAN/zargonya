@@ -14,10 +14,10 @@
       ]
     },
     "title": "Tercih Dönemi",
-    "description": "Tercih kılavuzu masada, akrabalar telefonda. Puanın belli; şimdi hayatının yönünü seçeceksin.",
+    "description": "Tercih kılavuzu masada, akrabalar hoparlörde. Puanın belli; şimdi hayatının yönünü 24 satırlık bir listeye sığdıracaksın.",
     "voices": [
       {
-        "text": "[Aile Serveti] Annen 'doktor ol' diyor, baban 'mühendis'. Kimse sana ne istediğini sormuyor."
+        "text": "[Aile Serveti] Annen 'doktor ol' diyor, baban 'mühendis'. Halan 'öğretmenlik garantidir' diyor. Sana soran yok."
       },
       {
         "if_flag": "proje_odulu",
@@ -84,7 +84,7 @@
         }
       },
       {
-        "text": "İşletme (herkes okuyor, herkes mezun oluyor)",
+        "text": "İşletme (herkes okuyor, herkes mezun oluyor, herkes CV dağıtıyor)",
         "set_flags": [
           "bolum_isletme"
         ],
@@ -105,16 +105,16 @@
       ]
     },
     "title": "Hekim Oldun",
-    "description": "Altı yıl, sayısız nöbet ve bir beyaz önlük. Şimdi ne olacak?",
+    "description": "Altı yıl, sayısız nöbet ve bir beyaz önlük. Mahallede artık herkesin bir ağrısı var ve hepsi seni arıyor.",
     "choices": [
       {
-        "text": "TUS'a gir, uzmanlık kazan",
+        "text": "TUS'a gir, uzmanlık kazan (bir altı yıl daha)",
         "set_life_stage": "kariyer",
         "check": {
           "stat": "zeka",
           "difficulty": 65,
           "success": {
-            "text": "İstediğin branşı kazandın!",
+            "text": "İstediğin branşı kazandın! Annen bütün WhatsApp gruplarına yazdı.",
             "set_job": {
               "title": "Asistan hekim",
               "salary": 560
@@ -125,7 +125,7 @@
             }
           },
           "fail": {
-            "text": "Puanın yetmedi; mecburi hizmet seni bekliyor.",
+            "text": "Puanın yetmedi; mecburi hizmet seni haritada bile zor bulunan bir ilçede bekliyor.",
             "set_job": {
               "title": "Pratisyen hekim (mecburi hizmet)",
               "salary": 480
@@ -138,7 +138,7 @@
         }
       },
       {
-        "text": "Mecburi hizmete git, sonra düşünürsün",
+        "text": "Mecburi hizmete git, haritayı yanına al",
         "set_life_stage": "kariyer",
         "set_job": {
           "title": "Pratisyen hekim",
@@ -151,7 +151,7 @@
         }
       },
       {
-        "text": "Yurt dışı denklik sınavlarına hazırlan",
+        "text": "Yurt dışı denklik sınavlarına hazırlan, bavul hep hazır",
         "requires": {
           "min": {
             "zeka": 62
@@ -163,7 +163,7 @@
           "stat": "zeka",
           "difficulty": 70,
           "success": {
-            "text": "Denkliğin onaylandı. Bilet alındı.",
+            "text": "Denkliğin onaylandı. Bilet alındı, veda yemeği verildi, teyzen ağladı.",
             "set_job": {
               "title": "Yurt dışında doktor",
               "salary": 1800
@@ -173,7 +173,7 @@
             ]
           },
           "fail": {
-            "text": "Dil sınavında takıldın. Şimdilik buradasın.",
+            "text": "Dil sınavında takıldın. 'Şimdilik' buradasın; şimdilik uzun sürebilir.",
             "set_job": {
               "title": "Pratisyen hekim",
               "salary": 480
@@ -198,22 +198,22 @@
     "probability": 0.02,
     "cooldown_weeks": 52,
     "title": "Acil Serviste Gece",
-    "description": "Sırası gelmediği için sinirlenen bir hasta yakını üzerine yürüdü. Güvenlik görevlisi yoktu.",
+    "description": "Sırası gelmediği için sinirlenen bir hasta yakını üzerine yürüdü. Güvenlik görevlisi çay molasındaydı; kamera da yine bozuktu.",
     "choices": [
       {
-        "text": "Şikayetçi ol",
+        "text": "Şikayetçi ol, sonuna kadar git",
         "check": {
           "stat": "sans",
           "difficulty": 50,
           "success": {
-            "text": "Dava açıldı, saldırgan ceza aldı.",
+            "text": "Dava açıldı, saldırgan ceza aldı. Basın bir gün yazdı, sonra unuttu.",
             "effects": {
               "ruh": -2,
               "itibar": 2
             }
           },
           "fail": {
-            "text": "Ertesi gün serbest bırakıldı, seni tehdit etti.",
+            "text": "Ertesi gün serbest bırakıldı, hastane otoparkında seni bekledi.",
             "effects": {
               "ruh": -8
             }
@@ -221,26 +221,26 @@
         }
       },
       {
-        "text": "Sus, nöbete devam et",
+        "text": "Sus, nöbete devam et; daha 40 hasta var",
         "effects": {
           "ruh": -6,
           "saglik": -2
         }
       },
       {
-        "text": "Özel hastaneye geç",
+        "text": "Özel hastaneye geç, beyaz önlüğü markalısıyla değiştir",
         "check": {
           "stat": "sosyallik",
           "difficulty": 55,
           "success": {
-            "text": "Daha iyi maaş, daha az şiddet.",
+            "text": "Daha iyi maaş, daha az şiddet, daha çok 'paket' satışı.",
             "salary_raise": 25,
             "effects": {
               "ruh": 3
             }
           },
           "fail": {
-            "text": "Kadro yokmuş.",
+            "text": "Kadro yokmuş; 'sizi ararız' dediler.",
             "effects": {
               "ruh": -3
             }
@@ -253,10 +253,10 @@
     "id": "avukat_ruhsat",
     "type": "scheduled",
     "title": "Avukatlık Ruhsatı",
-    "description": "Bir yıllık staj bitti. Cüppen hazır, ruhsatın elinde.",
+    "description": "Bir yıllık staj bitti. Cüppen hazır, ruhsatın elinde; ilk müvekkilin büyük ihtimalle bir akraban olacak.",
     "choices": [
       {
-        "text": "Büyük bir büroda maaşlı avukat ol",
+        "text": "Büyük bir büroda maaşlı avukat ol, dosya taşı",
         "set_job": {
           "title": "Avukat",
           "salary": 420
@@ -266,13 +266,13 @@
         }
       },
       {
-        "text": "Kendi büronu aç",
+        "text": "Kendi büronu aç, kapıya pirinç tabela as",
         "cost": 3000,
         "check": {
           "stat": "sosyallik",
           "difficulty": 55,
           "success": {
-            "text": "Müvekkiller kapıda sıra oldu.",
+            "text": "Müvekkiller kapıda sıra oldu; çoğu taksitle ödüyor ama olsun.",
             "set_job": {
               "title": "Serbest avukat",
               "salary": 650
@@ -282,7 +282,7 @@
             }
           },
           "fail": {
-            "text": "Aylarca tek bir dosya gelmedi.",
+            "text": "Aylarca tek bir dosya gelmedi; tabela bile parlamayı bıraktı.",
             "set_job": {
               "title": "Serbest avukat (müvekkilsiz)",
               "salary": 150
@@ -299,15 +299,15 @@
     "id": "hakimlik_mulakat",
     "type": "scheduled",
     "title": "Hakimlik Mülakatı",
-    "description": "Yazılıyı geçtin. Şimdi komisyonun karşısındasın. Sorulardan biri: 'Hangi derneklere üyesiniz?'",
+    "description": "Yazılıyı geçtin. Şimdi üç kişilik komisyonun karşısındasın. İlk soru hukukla ilgili değil: 'Hangi derneklere üyesiniz?'",
     "choices": [
       {
-        "text": "Bilginle ve dürüstçe cevap ver",
+        "text": "Bildiğini ve doğruyu anlat",
         "check": {
           "stat": "zeka",
           "difficulty": 70,
           "success": {
-            "text": "Liyakatle kazandın.",
+            "text": "Liyakatle kazandın. Komisyondan biri sana şaşkınlıkla baktı.",
             "set_job": {
               "title": "Hakim adayı",
               "salary": 520
@@ -320,7 +320,7 @@
             }
           },
           "fail": {
-            "text": "'Mülakatta yetersiz.' Gerekçe yok.",
+            "text": "'Mülakatta yetersiz.' Gerekçe yok, itiraz yeri de yok.",
             "effects": {
               "ruh": -6
             }
@@ -328,7 +328,7 @@
         }
       },
       {
-        "text": "Bir milletvekili referansı bul",
+        "text": "Bir milletvekili referansı bul, cebine koy",
         "requires": {
           "min": {
             "sosyallik": 60
@@ -367,10 +367,10 @@
     "probability": 0.03,
     "cooldown_weeks": 52,
     "title": "Devlet Kapısı",
-    "description": "Annen her telefonda aynı şeyi söylüyor: 'Devlet memuru ol oğlum/kızım, garantisi var.' KPSS başvuruları açıldı.",
+    "description": "Annen her telefonda aynı şeyi söylüyor: 'Devlet memuru ol, garantisi var, emekliliği var.' KPSS başvuruları açıldı; başvuru ücreti de açıldı.",
     "choices": [
       {
-        "text": "Kursa yazıl ve hazırlan",
+        "text": "Kursa yazıl, ikinci bir lise hayatına başla",
         "cost": 1500,
         "set_flags": [
           "kpss_kurs",
@@ -385,7 +385,7 @@
         }
       },
       {
-        "text": "Evde kendi başına çalış",
+        "text": "Evde kendi başına çalış, mutfak masasını kütüphane yap",
         "set_flags": [
           "kpss_bekliyor"
         ],
@@ -399,7 +399,7 @@
         }
       },
       {
-        "text": "Devlet bana göre değil",
+        "text": "Devlet bana göre değil, özel sektörde ezileceğim",
         "effects": {
           "rel:anne": -3
         }
@@ -410,17 +410,17 @@
     "id": "kpss_sinav",
     "type": "scheduled",
     "title": "KPSS Günü",
-    "description": "Sabah 7'de sınav binasının önünde binlerce kişi. Herkesin elinde aynı yeşil kapaklı kitap.",
+    "description": "Sabah 7'de sınav binasının önünde binlerce kişi. Herkesin elinde aynı yeşil kapaklı kitap, herkesin yüzünde aynı yorgunluk.",
     "choices": [
       {
-        "text": "Sınava gir",
+        "text": "Sınava gir, kaderini optik forma emanet et",
         "exam": "kpss",
         "clear_flags": [
           "kpss_bekliyor"
         ]
       },
       {
-        "text": "Kaygını yönetmeye çalış, nefes egzersizi yap",
+        "text": "Kaygını yönet: dört say, nefes al, dört say, nefes ver",
         "clear_flags": [
           "kpss_bekliyor"
         ],
@@ -428,14 +428,14 @@
           "stat": "ruh",
           "difficulty": 50,
           "success": {
-            "text": "Sakin ve odaklıydın.",
+            "text": "Sakin ve odaklıydın; bir an kendini yoga hocası sandın.",
             "effects": {
               "zeka": 3
             },
             "exam": "kpss"
           },
           "fail": {
-            "text": "Elin titredi, optik formu kaydırdın.",
+            "text": "Elin titredi, optik formda bir satır kaydırdın.",
             "effects": {
               "zeka": -3
             },
@@ -449,7 +449,7 @@
       "energy": 3,
       "yer": "okul",
       "sabah": {
-        "description": "Alarm çaldı. Kalemler, kimlik, giriş belgesi masanın üstünde. Midende bir düğüm var.",
+        "description": "Alarm çaldı. Kimlik, giriş belgesi masanın üstünde. Bu sınava üçüncü kez giriyorsun; annenin duası artık ezber.",
         "choices": [
           {
             "text": "Erken kalk, kahvaltını yap, yürüyerek git",
@@ -469,7 +469,7 @@
             ]
           },
           {
-            "text": "Beş dakika daha uyu",
+            "text": "Beş dakika daha uyu; yetişkinsin, kendi kararlarını ver",
             "check": {
               "stat": "sans",
               "difficulty": 45,
@@ -493,7 +493,7 @@
         ]
       },
       "aksam": {
-        "description": "Sınav bitti, okulun kapısındasın. Telefon susmuyor; herkes cevapları karşılaştırıyor. Şehir önünde: nereye gideceksin?",
+        "description": "Sınav bitti, binanın kapısındasın. Yanında biri 'Tarih soruları kimin yazdığı belli' diye söyleniyor. Nereye gideceksin?",
         "choices": [
           {
             "text": "Cevap anahtarına bak",
@@ -509,7 +509,7 @@
                 }
               },
               "fail": {
-                "text": "Üç soruyu yanlış kodladığını fark ettin. Gece uzun sürecek.",
+                "text": "Üç soruyu yanlış kodlamışsın; o üç soru bir kadroya bedel.",
                 "effects": {
                   "ruh": -4
                 }
@@ -543,7 +543,7 @@
             }
           },
           {
-            "text": "Eve git, erkenden uyu",
+            "text": "Eve git, erkenden uyu; sonuçlar iki ay sonra",
             "yer": "ev",
             "effects": {
               "saglik": 2
@@ -557,10 +557,10 @@
     "id": "surgun",
     "type": "scheduled",
     "title": "Sürgün",
-    "description": "Yeni iktidar 'kadro yenilemesi' başlattı. Eski yönetime yakın bilinen memurlar arasında senin de adın var: Doğuda bir ilçeye tayinin çıktı.",
+    "description": "Yeni iktidar 'kadro yenilemesi' başlattı. Eski yönetime yakın bilinen memurlar listesinde senin adın da var: haritada adını ilk kez duyduğun bir ilçeye tayinin çıktı.",
     "choices": [
       {
-        "text": "Git, kaderine razı ol",
+        "text": "Git, kaderine razı ol, kışlık mont al",
         "set_living": "ev",
         "effects": {
           "ruh": -6,
@@ -570,7 +570,7 @@
         }
       },
       {
-        "text": "İstifa et",
+        "text": "İstifa et, kapıyı çarp",
         "quit_job": true,
         "clear_flags": [
           "memur"
@@ -580,19 +580,19 @@
         }
       },
       {
-        "text": "Yeni iktidara yanaş, saf değiştir",
+        "text": "Yeni iktidara yanaş, profil fotoğrafını değiştir",
         "check": {
           "stat": "sosyallik",
           "difficulty": 65,
           "success": {
-            "text": "Tayinin iptal edildi. Eski arkadaşların seninle konuşmuyor.",
+            "text": "Tayinin iptal edildi. Eski arkadaşların seni artık selamlamıyor.",
             "effects": {
               "siyasi_egilim": -50,
               "itibar": -6
             }
           },
           "fail": {
-            "text": "Kimse seni ciddiye almadı; tayin kesinleşti.",
+            "text": "Kimse seni ciddiye almadı; tayin kesinleşti, üstüne bir de 'dönek' oldun.",
             "set_living": "ev",
             "effects": {
               "ruh": -8,
@@ -607,10 +607,10 @@
     "id": "terfi_yeni_iktidar",
     "type": "scheduled",
     "title": "Beklenmedik Terfi",
-    "description": "Yıllarca muhalif bilindiğin için kenarda kalmıştın. Yeni iktidar seni müdür yardımcılığına getirmek istiyor.",
+    "description": "Yıllarca muhalif bilindiğin için kenarda kalmıştın. Şimdi rüzgâr döndü; yeni iktidar seni müdür yardımcılığına getirmek istiyor.",
     "choices": [
       {
-        "text": "Kabul et",
+        "text": "Kabul et, sıra sende",
         "salary_raise": 40,
         "effects": {
           "itibar": 5,
@@ -618,7 +618,7 @@
         }
       },
       {
-        "text": "Liyakatsiz bulduğun için reddet",
+        "text": "Reddet: 'Ben de liyakatsiz olmak istemem'",
         "effects": {
           "itibar": 3,
           "ruh": 2,
@@ -642,21 +642,21 @@
     "probability": 0.03,
     "cooldown_weeks": 52,
     "title": "Şirket Küçülüyor",
-    "description": "Kriz derinleşti. İK herkesi tek tek odaya çağırıyor. Koridorda kimse konuşmuyor.",
+    "description": "Kriz derinleşti. İK herkesi tek tek odaya çağırıyor; koridorda kimse konuşmuyor, kahve makinesi bile sessiz.",
     "choices": [
       {
-        "text": "Performansına güven",
+        "text": "Performansına güven, masanı topla (her ihtimale karşı)",
         "check": {
           "stat": "zeka",
           "difficulty": 55,
           "success": {
-            "text": "Listede yoksun. Ama iş yükün ikiye katlandı.",
+            "text": "Listede yoksun. Ödülün: gidenlerin işleri.",
             "effects": {
               "ruh": -3
             }
           },
           "fail": {
-            "text": "Kartın iptal edildi; eşyaların bir koliye konmuş.",
+            "text": "Kartın iptal edildi; eşyaların bir koliye konmuş, saksı çiçeğin de içinde.",
             "quit_job": true,
             "effects": {
               "para": 1500,
@@ -666,7 +666,7 @@
         }
       },
       {
-        "text": "Gönüllü ayrılık paketini al",
+        "text": "Gönüllü ayrılık paketini al, kendi kolini kendin topla",
         "quit_job": true,
         "effects": {
           "para": 3000,

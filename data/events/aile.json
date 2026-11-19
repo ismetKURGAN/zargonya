@@ -13,10 +13,10 @@
     "probability": 0.06,
     "cooldown_weeks": 156,
     "title": "Evde Seçim Telaşı",
-    "description": "Anketler iktidarın geride olduğunu söylüyor. Baban gece yarısı telefonda: 'Bunlar gelirse ilk bizi bulurlar.' Tapular, şirket hisseleri masanın üstünde.",
+    "description": "Anketler iktidarın geride olduğunu söylüyor. Baban gece yarısı telefonda fısıldıyor: 'Bunlar gelirse ilk bizi bulurlar.' Tapular, şirket hisseleri ve bir kutu baklava masanın üstünde.",
     "choices": [
       {
-        "text": "Malları akrabaların üstüne geçirmesini öner",
+        "text": "Malları akrabaların üstüne geçirmesini öner (en güvenilir akraba hangisi?)",
         "rusvet": 4,
         "set_flags": [
           "varlik_kacirildi"
@@ -31,12 +31,12 @@
           "stat": "sosyallik",
           "difficulty": 55,
           "success": {
-            "text": "Baban birkaç yemeğe gitti; artık 'tarafsız işadamı' diye anılıyor.",
+            "text": "Baban birkaç yemeğe gitti; artık 'tarafsız işadamı' diye anılıyor. İki tarafın da bayramında el öpüyor.",
             "family_closeness": -30,
             "baglanti": 3
           },
           "fail": {
-            "text": "Eski dostlar duydu, yeni dostlar inanmadı.",
+            "text": "Eski dostlar duydu, yeni dostlar inanmadı; baban iki sandalye arasında kaldı.",
             "family_closeness": -10,
             "effects": {
               "rel:baba": -3
@@ -45,7 +45,7 @@
         }
       },
       {
-        "text": "'Siyaset babamın işi' de, karışma",
+        "text": "'Siyaset babamın işi' de, baklavayı al, odana git",
         "effects": {
           "ruh": -1
         }
@@ -66,10 +66,10 @@
     "probability": 0.06,
     "cooldown_weeks": 156,
     "title": "Bu Sefer Olacak",
-    "description": "Evde herkes umutlu. Baban miting afişlerini katlıyor: 'Bu sefer olacak, gel sen de katıl.'",
+    "description": "Evde herkes umutlu. Baban miting afişlerini katlıyor: 'Bu sefer olacak, kesin. Gel sen de katıl.' Bunu geçen seçimde de demişti.",
     "choices": [
       {
-        "text": "Ailenle mitinge git",
+        "text": "Ailenle mitinge git, bayrağı sen taşı",
         "family_closeness": 10,
         "baglanti": 3,
         "effects": {
@@ -80,7 +80,7 @@
         }
       },
       {
-        "text": "Sandık görevlisi olarak gönüllü yaz",
+        "text": "Sandık görevlisi olarak gönüllü yaz, çay termosunu hazırla",
         "requires": {
           "min_age": 18
         },
@@ -110,10 +110,10 @@
     "probability": 0.004,
     "cooldown_weeks": 520,
     "title": "Sabaha Karşı Kapı",
-    "description": "Saat 05.00. Kapı çalındı: babanı 'ifadesi alınacak' diye götürdüler. Annen avukat arıyor, komşular perdenin arkasından bakıyor.",
+    "description": "Saat 05.00. Kapı çalındı: babanı 'ifadesi alınacak' diye götürdüler. Annen avukat arıyor, komşular perdenin arkasından bakıyor; biri çoktan tweet atmış bile.",
     "choices": [
       {
-        "text": "İyi bir avukat tutun",
+        "text": "İyi bir avukat tutun, ne pahasına olursa",
         "cost": 800,
         "effects": {
           "ruh": -4,
@@ -133,18 +133,18 @@
         }
       },
       {
-        "text": "Bekle, kendiliğinden bırakılır",
+        "text": "Bekle, nasılsa akşam bırakırlar",
         "check": {
           "stat": "sans",
           "difficulty": 50,
           "success": {
-            "text": "Akşam serbest bırakıldı. Kimse ne olduğunu açıklamadı.",
+            "text": "Akşam serbest bırakıldı. Kimse ne olduğunu açıklamadı; baban da sormadı.",
             "effects": {
               "ruh": -3
             }
           },
           "fail": {
-            "text": "Tutuklandı. Dava aylar sürecek; aile işi sekteye uğradı.",
+            "text": "Tutuklandı. Dava aylar sürecek; aile işini sen ve annen ayakta tutmaya çalışıyorsunuz.",
             "effects": {
               "ruh": -10,
               "finans": -10,
@@ -169,10 +169,10 @@
     "probability": 0.006,
     "cooldown_weeks": 260,
     "title": "Babana İhale Çıktı",
-    "description": "Babanın şirketi, teklif bile vermeden büyük bir belediye ihalesini 'kazandı'. Evde kutlama var; sofrada bir kişi her şeyi soruyor: sen.",
+    "description": "Babanın şirketi teklif bile vermeden büyük bir belediye ihalesini 'kazandı'. Evde kutlama var; sofrada bir kişi soru soruyor: sen.",
     "choices": [
       {
-        "text": "Kutlamaya katıl, sorgulama",
+        "text": "Kutlamaya katıl, pastanın büyük dilimini al",
         "rusvet": 3,
         "effects": {
           "finans": 8,
@@ -180,7 +180,7 @@
         }
       },
       {
-        "text": "Bunun doğru olmadığını söyle",
+        "text": "'Bu doğru değil' de, sofrayı buz kesmeye hazırla",
         "effects": {
           "finans": 6,
           "rel:baba": -8,
@@ -203,17 +203,17 @@
     "probability": 0.01,
     "cooldown_weeks": 104,
     "title": "Okul Gezisi",
-    "description": "Sınıfça müzeye gidilecek. Ücret küçük ama evde 'bu ay olmaz' bakışı var. Annen sessizce cüzdanına bakıyor.",
+    "description": "Sınıfça müzeye gidilecek. Ücret küçük ama evde 'bu ay olmaz' bakışı var. Annen sessizce cüzdanını açıp kapatıyor.",
     "choices": [
       {
-        "text": "Gitmeyeceğim de, aileni sıkma",
+        "text": "'Zaten gitmek istemiyordum' de, aileni sıkma",
         "effects": {
           "ruh": -3,
           "rel:anne": 5
         }
       },
       {
-        "text": "Harçlığından biriktirdiğinle git",
+        "text": "Harçlığından biriktirdiğinle git, kumbara feda olsun",
         "cost": 30,
         "effects": {
           "zeka": 2,
@@ -221,7 +221,7 @@
         }
       },
       {
-        "text": "Hafta sonu pazarda çalışıp parayı çıkar",
+        "text": "Hafta sonu pazarda limon satıp parayı çıkar",
         "requires": {
           "min_age": 12
         },
@@ -247,10 +247,10 @@
     "probability": 0.01,
     "cooldown_weeks": 104,
     "title": "Yaz Okulu İsviçre'de",
-    "description": "Annen broşürü masaya bıraktı: İsviçre'de bir yaz okulu. Sınıfında kimse adını bile duymamış.",
+    "description": "Annen broşürü masaya bıraktı: İsviçre'de bir yaz okulu. Sınıfında kimse adını bile duymamış, sen de ilk kez duyuyorsun.",
     "choices": [
       {
-        "text": "Git",
+        "text": "Git, dönüşte herkese çikolata getir",
         "effects": {
           "zeka": 4,
           "sosyallik": 2,
@@ -259,7 +259,7 @@
         }
       },
       {
-        "text": "Yazı mahalledeki arkadaşlarınla geçir",
+        "text": "Yazı mahalledeki arkadaşlarınla geçir; İsviçre de dağ, mahalle de",
         "effects": {
           "sosyallik": 3,
           "ruh": 3,
@@ -288,7 +288,7 @@
         }
       },
       {
-        "text": "Eski iktidarı açıkça savun",
+        "text": "Eski iktidarı açıkça savun, cesaretini göster",
         "yer": "kahve",
         "enerji": 1,
         "effects": {
@@ -309,14 +309,14 @@
           "stat": "sans",
           "difficulty": 40,
           "success": {
-            "text": "Kalabalık neşeliydi; bir tanıdık seni çaya davet etti.",
+            "text": "Kalabalık neşeliydi; bir tanıdık seni çaya davet etti, çay da bedavaydı.",
             "baglanti": 2,
             "effects": {
               "ruh": 2
             }
           },
           "fail": {
-            "text": "İki grup birbirine girdi, arada kaldın.",
+            "text": "İki grup birbirine girdi, arada kaldın; gömleğin yırtıldı.",
             "effects": {
               "saglik": -2,
               "ruh": -1
@@ -325,13 +325,13 @@
         }
       },
       {
-        "text": "Sessiz kal, kimseyle tartışma"
+        "text": "Sessiz kal, kimseyle tartışma, havaya bak"
       }
     ],
     "critical_day": {
       "energy": 3,
       "sabah": {
-        "description": "Sabah haberleri: yeni hükümet ilk kararnamelerini açıklıyor. Döviz kurları oynak, bankaların önünde kuyruk var.",
+        "description": "Sabah haberleri: yeni hükümet ilk kararnamelerini okuyor. Döviz kuru tavana vuruyor, bankaların önünde kuyruk var, simitçi fiyatı şimdiden artırmış.",
         "choices": [
           {
             "text": "Bankaya koş, birikiminin bir kısmını dövize çevir",
@@ -363,10 +363,10 @@
         ]
       },
       "aksam": {
-        "description": "Akşam sofrası. Televizyonda aynı görüntüler dönüyor; kimse yemeğine dokunmuyor.",
+        "description": "Akşam sofrası. Televizyonda aynı görüntüler dönüyor; kimse yemeğine dokunmuyor, çorba soğuyor.",
         "choices": [
           {
-            "text": "Ailene moral ver",
+            "text": "Ailene moral ver: 'Her şey katlanır, düzelir'",
             "enerji": 1,
             "effects": {
               "rel:anne": 3,
@@ -375,7 +375,7 @@
             }
           },
           {
-            "text": "Geleceğini yeniden planla",
+            "text": "Geleceğini yeniden planla, defteri aç",
             "enerji": 1,
             "effects": {
               "zeka": 1,
@@ -383,7 +383,7 @@
             }
           },
           {
-            "text": "Erkenden yat",
+            "text": "Erkenden yat, yarın da bir gün",
             "effects": {
               "saglik": 1
             }

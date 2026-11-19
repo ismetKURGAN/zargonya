@@ -4,15 +4,15 @@
     "type": "milestone",
     "trigger_age": 7,
     "title": "Büyüyünce Ne Olacaksın?",
-    "description": "Öğretmen tahtaya kocaman harflerle yazdı: BÜYÜYÜNCE NE OLACAKSIN? Sıra sana geldi. Bütün sınıf sana bakıyor; arka sıradan biri kıkırdıyor.",
+    "description": "Öğretmen tahtaya kocaman harflerle yazdı: BÜYÜYÜNCE NE OLACAKSIN? Sıra sana geldi. Bütün sınıf sana bakıyor; arka sıradan biri 'futbolcu!' diye bağırıp kıkırdıyor.",
     "choices": [
       { "text": "Doktor! İnsanları iyileştireceğim", "hayal": "doktor", "effects": { "zeka": 1 } },
-      { "text": "Öğretmen, tıpkı sizin gibi", "hayal": "ogretmen", "effects": { "sosyallik": 1 } },
+      { "text": "Öğretmen, tıpkı sizin gibi (öğretmen duygulandı)", "hayal": "ogretmen", "effects": { "sosyallik": 1 } },
       { "text": "Hakim! Herkese adalet dağıtacağım", "hayal": "hakim", "effects": { "itibar": 1 } },
       { "text": "Mühendis, kocaman köprüler yapacağım", "hayal": "muhendis", "effects": { "zeka": 1 } },
-      { "text": "Zengin! Hem de çok zengin", "hayal": "zengin", "effects": { "sans": 1 } },
+      { "text": "Zengin! Hem de çok zengin (sınıf alkışladı)", "hayal": "zengin", "effects": { "sans": 1 } },
       { "text": "Kocaman, mutlu bir ailem olacak", "hayal": "aile", "effects": { "ruh": 1 } },
-      { "text": "Ünlü! Herkes beni tanıyacak", "hayal": "unlu", "effects": { "sosyallik": 1 } }
+      { "text": "Ünlü! Televizyona çıkacağım", "hayal": "unlu", "effects": { "sosyallik": 1 } }
     ]
   },
   {
@@ -22,7 +22,7 @@
     "probability": 0.035,
     "cooldown_weeks": 18,
     "title": "Kağıt Uçak Yarışı",
-    "description": "Mahallenin çocukları defter yapraklarından uçak katlamış. Tebeşirle bir başlangıç çizgisi çizildi; en uzağa uçuran bir hafta boyunca 'kaptan' olacak.",
+    "description": "Mahallenin çocukları defter yapraklarından uçak katlamış; matematik defterinin yarısı gitti. Tebeşirle bir başlangıç çizgisi çizildi; en uzağa uçuran bir hafta boyunca 'kaptan' olacak.",
     "voices": [
       { "if_flag": "ucak_sampiyonu", "text": "[Ruh] Geçen sefer kaptan sendin. Herkes seni yenmek için katlıyor." }
     ],
@@ -37,7 +37,7 @@
           "4": { "text": "Uçağın burnunun üstüne çakıldı. Herkes güldü; sen de güldün.", "effects": { "sosyallik": 1, "ruh": -1 } }
         }
       },
-      { "text": "Kenardan izle, kimin kazanacağını tahmin et", "effects": { "zeka": 1, "sosyallik": -1 } }
+      { "text": "Kenardan izle, kimin kazanacağına iddiaya gir (sakız)", "effects": { "zeka": 1, "sosyallik": -1 } }
     ]
   },
   {
@@ -47,7 +47,7 @@
     "conditions": { "min_age": 8, "max_age": 13 },
     "probability": 0.03,
     "title": "Origami Kulübü",
-    "description": "Okulda yeni bir kulüp açıldı: Origami. Öğretmen bin turna katlayanın bir dileğinin gerçek olacağını söylüyor. Masada renk renk kâğıtlar duruyor.",
+    "description": "Okulda yeni bir kulüp açıldı: Origami. Öğretmen bin turna katlayanın bir dileğinin gerçek olacağını söylüyor. Masada renk renk kâğıtlar duruyor; parasını veliler ödedi.",
     "choices": [
       { "text": "Bin turna için katlamaya başla", "set_flags": ["turna"], "effects": { "zeka": 2, "ruh": 3, "sosyallik": -1 } },
       { "text": "Hastanedeki arkadaşın için turna katla", "requires": { "has_rel": ["arkadas"] }, "effects": { "rel:arkadas": 8, "ruh": 3 } },
@@ -61,7 +61,7 @@
     "conditions": { "min_age": 7, "max_age": 11 },
     "probability": 0.03,
     "title": "Toprak Kumbara",
-    "description": "Babaannen pazardan bir toprak kumbara getirdi: 'Dolunca kırarsın, istediğini alırsın.' İçinde şimdiden birkaç bozukluk şıkırdıyor.",
+    "description": "Babaannen pazardan bir toprak kumbara getirdi: 'Dolunca kırarsın, istediğini alırsın.' İçinde şimdiden birkaç bozukluk şıkırdıyor; biri yabancı para.",
     "choices": [
       { "text": "Her hafta harçlığının yarısını at", "effects": { "para": 60, "zeka": 1, "ruh": 1 } },
       { "text": "Hemen kır, mahallenin en güzel topunu al", "effects": { "ruh": 3, "sosyallik": 2, "saglik": 1 } },
@@ -75,14 +75,14 @@
     "probability": 0.025,
     "cooldown_weeks": 60,
     "title": "Kayıp Kedi",
-    "description": "Apartmanın kapısına bir ilan asılmış: 'Pamuk kayboldu, bulana ödül.' Akşamüstü bodrum katından bir miyavlama geliyor.",
+    "description": "Apartmanın kapısına bir ilan asılmış: 'Pamuk kayboldu, bulana ödül.' Akşamüstü bodrum katından bir miyavlama geliyor; kapıcı 'ben inmem' diyor.",
     "choices": [
       {
         "text": "Bodruma in, Pamuk'u bul",
         "check": {
           "stat": "sans",
           "difficulty": 45,
-          "success": { "text": "Pamuk eski bir kolinin içindeydi! Sahibi seni sarıldı, eline harçlık sıkıştırdı.", "effects": { "para": 50, "ruh": 4, "itibar": 2 } },
+          "success": { "text": "Pamuk eski bir kolinin içindeydi! Sahibi sana sarıldı, eline harçlık sıkıştırdı.", "effects": { "para": 50, "ruh": 4, "itibar": 2 } },
           "fail": { "text": "Bodrum karanlıktı; miyavlayan Pamuk değil, kapıcının huysuz kedisiydi. Kolunda iki çizik.", "effects": { "saglik": -2, "ruh": -1 } }
         }
       },
@@ -95,7 +95,7 @@
           "fail": { "text": "Arama saklambaca döndü, Pamuk ertesi gün kendiliğinden geldi.", "effects": { "sosyallik": 1 } }
         }
       },
-      { "text": "Ödevin var, uğraşma", "effects": { "zeka": 1 } }
+      { "text": "Ödevin var, uğraşma (Pamuk anlayışla karşılar)", "effects": { "zeka": 1 } }
     ]
   },
   {
@@ -105,7 +105,7 @@
     "probability": 0.025,
     "cooldown_weeks": 70,
     "title": "Mahalle Kütüphanesi",
-    "description": "Kütüphaneci teyze yaz okuma yarışması düzenliyor: en çok kitap okuyan, adının yazılı olduğu bir ayracı kazanacak ve belediye gazetesine çıkacak.",
+    "description": "Kütüphaneci teyze yaz okuma yarışması düzenliyor: en çok kitap okuyan, adının yazılı olduğu bir ayracı kazanacak ve belediye gazetesine çıkacak. Belediye gazetesini kimse okumuyor ama olsun.",
     "choices": [
       {
         "text": "Yarışmaya katıl, yaz boyunca oku",
@@ -117,7 +117,7 @@
         }
       },
       { "text": "Sadece çizgi roman al", "effects": { "ruh": 2, "zeka": 1 } },
-      { "text": "Yaz yaz; sokakta oyna", "effects": { "saglik": 2, "sosyallik": 2 } }
+      { "text": "Yaz bu; sokakta oyna, dizini kanat", "effects": { "saglik": 2, "sosyallik": 2 } }
     ]
   },
   {
@@ -127,7 +127,7 @@
     "probability": 0.02,
     "cooldown_weeks": 80,
     "title": "Bakkal Amca'nın Defteri",
-    "description": "Annen seni ekmek ve süt almaya yolladı. Kasada fark ettin: para eksik. Bakkal Amca gözlüğünün üstünden bakıyor, arkada sıra var.",
+    "description": "Annen seni ekmek ve süt almaya yolladı. Kasada fark ettin: para eksik, enflasyon annenin hesabından hızlı. Bakkal Amca gözlüğünün üstünden bakıyor, arkada sıra var.",
     "choices": [
       { "text": "'Deftere yazar mısınız?' de", "effects": { "rel:anne": -1, "sosyallik": 1 } },
       { "text": "Sütü bırak, sadece ekmeği al", "effects": { "zeka": 1 } },
@@ -141,7 +141,7 @@
     "probability": 0.014,
     "cooldown_weeks": 40,
     "title": "Pazar Bulmacası",
-    "description": "Pazar gazetesinin son sayfasında renkli bir kat bulmacası var: 'Doğru çözen ilk on okura kitap çeki!' Çay demlendi, kalem elinde.",
+    "description": "Pazar gazetesinin son sayfasında renkli bir kat bulmacası var: 'Doğru çözen ilk on okura kitap çeki!' Çay demlendi, kalem elinde, kimse rahatsız etmesin.",
     "choices": [
       {
         "text": "Kalemi al, bulmacayı çöz",

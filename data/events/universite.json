@@ -10,7 +10,7 @@
     },
     "probability": 0.005,
     "title": "Bölümde Yığılma",
-    "description": "Kazandığın bölüm o yıl o kadar popülerdi ki mezunlar arasında ciddi bir yığılma oluştu. Mezun olduğunda iş bulman bekletilenden daha zor olacak.",
+    "description": "Kazandığın bölüm o yıl o kadar popülerdi ki tercih kılavuzunda bile kuyruk vardı. Mezun olduğunda senin gibi on bin kişi aynı ilana başvuracak.",
     "choices": [
       {
         "text": "Yine de devam et",
@@ -28,17 +28,17 @@
     "id": "post_graduation_unemployment",
     "type": "scheduled",
     "title": "Mezuniyet Sonrası İşsizlik",
-    "description": "Bölümündeki yığılma nedeniyle mezun olduktan sonra bir süre iş bulamadın.",
+    "description": "Bölümündeki yığılma yüzünden mezun olduktan sonra bir süre iş bulamadın. Diplomayı çerçeveletmek bile para.",
     "choices": [
       {
-        "text": "Sabırla iş aramaya devam et",
+        "text": "Sabırla başvurmaya devam et, 'deneyimli yeni mezun' ilanlarına da",
         "effects": {
           "ruh": -5
         },
         "quit_job": true
       },
       {
-        "text": "Ailenin yanına dön, masrafları kıs",
+        "text": "Ailenin yanına dön, odan hâlâ lise posterleriyle dolu",
         "effects": {
           "sosyallik": -2,
           "rel:baba": -4,
@@ -57,10 +57,10 @@
       "stage": "universite"
     },
     "title": "Nerede Kalacaksın?",
-    "description": "Üniversite başka bir şehirde. Devlet yurdunda yer çıkmadı, kiralar uçmuş. Bir 'abi' sana ücretsiz bir yurttan bahsediyor.",
+    "description": "Üniversite başka bir şehirde. Devlet yurdunda yer çıkmadı, kiralar da uçmuş: bir oda, bir maaş. Bir 'abi' sana yanında kalabileceğin ücretsiz bir yurttan bahsediyor; gülümsemesi biraz fazla sıcak.",
     "choices": [
       {
-        "text": "Yedek listeden devlet yurdunu bekle",
+        "text": "Yedek listeden devlet yurdunu bekle (yedek listenin de yedeği var)",
         "effects": {
           "saglik": -3,
           "sosyallik": 2
@@ -90,7 +90,7 @@
         }
       },
       {
-        "text": "Arkadaşlarla ev tut (depozito)",
+        "text": "Arkadaşlarla ev tut, depozitoyu dörde böl",
         "cost": 500,
         "effects": {
           "sosyallik": 4,
@@ -118,16 +118,16 @@
     "id": "cemaat_sorusturma",
     "type": "scheduled",
     "title": "Soruşturma",
-    "description": "Yıllar önce kaldığın yurdun bağlı olduğu yapı hakkında soruşturma açıldı. Adın bir listede geçiyor.",
+    "description": "Yıllar önce kaldığın yurdun bağlı olduğu yapı hakkında soruşturma açıldı. Adın bir listede geçiyor; listeyi kim yazmış, kimse bilmiyor.",
     "choices": [
       {
-        "text": "Avukat tut ve ifade ver",
+        "text": "Avukat tut, ifadeni ver, belgelerini topla",
         "cost": 2500,
         "check": {
           "stat": "sicil",
           "difficulty": 50,
           "success": {
-            "text": "Sadece barındığın anlaşıldı, dosya kapandı.",
+            "text": "Sadece barındığın anlaşıldı, dosya kapandı. Avukat ücreti hâlâ açık.",
             "effects": {
               "finans": -10,
               "ruh": -4
@@ -148,18 +148,18 @@
         }
       },
       {
-        "text": "Kendini savun",
+        "text": "Kendini savun: 'Ben sadece yatağını kullandım'",
         "check": {
           "stat": "sicil",
           "difficulty": 65,
           "success": {
-            "text": "Masum olduğun anlaşıldı.",
+            "text": "Masum olduğun anlaşıldı. Kimse özür dilemedi.",
             "effects": {
               "ruh": -5
             }
           },
           "fail": {
-            "text": "Gözaltına alındın. Çıktığında hiçbir şey eskisi gibi değildi.",
+            "text": "Gözaltına alındın. Çıktığında telefon rehberin yarıya inmişti.",
             "effects": {
               "sicil": -25,
               "sosyallik": -10,
@@ -187,7 +187,7 @@
     "description": "Kampüste kulüp standları kurulmuş. Girişimcilik kulübü, tiyatro, mağaracılık, dağcılık...",
     "choices": [
       {
-        "text": "Girişimcilik kulübüne katıl",
+        "text": "Girişimcilik kulübüne katıl, kartvizit bastır",
         "effects": {
           "sosyallik": 4,
           "zeka": -1
@@ -224,15 +224,15 @@
     },
     "probability": 0.04,
     "title": "Staj Dönemi",
-    "description": "Zorunlu staj zamanı. Büyük şirketlere başvuru yaptın ama 'tanıdığın var mı?' sorusu her yerde.",
+    "description": "Zorunlu staj zamanı. Büyük şirketlere başvurdun; her formun en altında aynı soru: 'Şirketimizde tanıdığınız var mı?'",
     "choices": [
       {
-        "text": "Kendi CV'nle başvur",
+        "text": "Kendi CV'nle başvur, liyakate inan",
         "check": {
           "stat": "zeka",
           "difficulty": 60,
           "success": {
-            "text": "Büyük bir şirkete kabul edildin!",
+            "text": "Büyük bir şirkete kabul edildin! İlk görevin: herkese çay.",
             "effects": {
               "itibar": 5,
               "finans": 2
@@ -242,7 +242,7 @@
             ]
           },
           "fail": {
-            "text": "Hiçbir yerden dönüş olmadı, staj defterini bir tanıdığın imzaladı.",
+            "text": "Hiçbir yerden dönüş olmadı; staj defterini mahalledeki emlakçı imzaladı.",
             "effects": {
               "saglik": -2
             }
@@ -250,7 +250,7 @@
         }
       },
       {
-        "text": "Kulüpten tanıdıklarına yazıl",
+        "text": "Kulüpten tanıdıklarına yaz, 'networkün' işe yarasın",
         "requires": {
           "flags_all": [
             "network_kulup"
@@ -265,7 +265,7 @@
         ]
       },
       {
-        "text": "Babanın tanıdığının yanında 'staj' yap",
+        "text": "Babanın tanıdığının yanında 'staj' yap (adın var, kendin yoksun)",
         "requires": {
           "min": {
             "finans": 60
@@ -293,10 +293,10 @@
     },
     "probability": 0.05,
     "title": "Para Bitti",
-    "description": "Ayın 15'i ve cüzdanında bozuk para var. Ailen daha fazla gönderemiyor.",
+    "description": "Ayın 15'i ve cüzdanında üç bozuk para var. Ailen daha fazla gönderemiyor; makarna-salça menüsü üçüncü haftasında.",
     "choices": [
       {
-        "text": "Devletten öğrenim kredisi çek",
+        "text": "Devletten öğrenim kredisi çek, geleceğini şimdiden harca",
         "effects": {
           "para": 2000
         },
@@ -318,7 +318,7 @@
         }
       },
       {
-        "text": "Ailenden iste",
+        "text": "Ailenden iste, telefonda sesini titret",
         "requires": {
           "min": {
             "rel:baba": 40
@@ -336,17 +336,17 @@
     "id": "kyk_borc",
     "type": "scheduled",
     "title": "Kredi Borcu Kapıda",
-    "description": "Öğrencilikte çektiğin kredinin geri ödemesi başladı. Enflasyonla birlikte borç neredeyse ikiye katlanmış.",
+    "description": "Öğrencilikte çektiğin kredinin geri ödemesi başladı. Enflasyon sağ olsun, borç neredeyse ikiye katlanmış; diploma da aynı kalmış.",
     "choices": [
       {
-        "text": "Tek seferde öde",
+        "text": "Tek seferde öde, sonra bir ay makarna",
         "effects": {
           "saglik": 2
         },
         "cost_policy": "kyk_borc"
       },
       {
-        "text": "Ödeyemiyorum",
+        "text": "'Ödeyemiyorum' de, mektuplarını açma",
         "effects": {
           "sicil": -8,
           "ruh": -5
@@ -356,18 +356,18 @@
         ]
       },
       {
-        "text": "Af çıkmasını bekle",
+        "text": "Seçimi bekle, nasılsa af çıkar",
         "check": {
           "stat": "sans",
           "difficulty": 60,
           "success": {
-            "text": "Seçim öncesi borçlar silindi!",
+            "text": "Seçim öncesi borçlar silindi! Seçmen olmanın bir faydası oldu.",
             "effects": {
               "saglik": 3
             }
           },
           "fail": {
-            "text": "Af çıkmadı, faiz bindi. Maaşına haciz geldi.",
+            "text": "Af çıkmadı, faiz bindi. Maaşına haciz geldi, patron da öğrendi.",
             "effects": {
               "para": -4000,
               "sicil": -4
@@ -386,10 +386,10 @@
     "probability": 0.03,
     "cooldown_weeks": 52,
     "title": "Kampüste Eylem",
-    "description": "Rektör ataması protesto ediliyor. Kampüs kapısında polis var, arkadaşların seni de çağırıyor.",
+    "description": "Rektör ataması protesto ediliyor. Kampüs kapısında polis, kantinde dedikodu var; arkadaşların seni de çağırıyor.",
     "choices": [
       {
-        "text": "Eyleme katıl",
+        "text": "Eyleme katıl, pankartın bir ucundan tut",
         "effects": {
           "sosyallik": 3,
           "siyasi_egilim": -15
@@ -398,13 +398,13 @@
           "stat": "sans",
           "difficulty": 50,
           "success": {
-            "text": "Eylem olaysız dağıldı.",
+            "text": "Eylem olaysız dağıldı; akşam haberlerinde arkadaşının kafası göründü.",
             "effects": {
               "itibar": 2
             }
           },
           "fail": {
-            "text": "Gözaltına alındın. Bir gece nezarette kaldın.",
+            "text": "Gözaltına alındın. Bir gece nezarette kaldın; anneni ararken sesin titredi.",
             "effects": {
               "sicil": -12,
               "saglik": -4
@@ -416,7 +416,7 @@
         }
       },
       {
-        "text": "Uzak dur, derse gir",
+        "text": "Uzak dur, derse gir; hoca da gelmemiş",
         "effects": {
           "zeka": 1,
           "sosyallik": -1
@@ -432,10 +432,10 @@
       "gender": "male"
     },
     "title": "Askerlik Şubesi",
-    "description": "Askerlik şubesinden yazı geldi.",
+    "description": "Askerlik şubesinden yazı geldi. Zarfın üstündeki mühür, kapı zilinden daha yüksek sesle çaldı.",
     "choices": [
       {
-        "text": "Öğrenciysen tecil ettir",
+        "text": "Öğrenciysen tecil ettir, sorunu geleceğe katla",
         "requires": {
           "stages": [
             "universite",
@@ -451,7 +451,7 @@
         }
       },
       {
-        "text": "Hemen git, bitsin",
+        "text": "Hemen git, bitsin; saçını da kestir",
         "effects": {
           "saglik": 2,
           "sosyallik": 2,
@@ -475,7 +475,7 @@
         "cost_policy": "bedelli"
       },
       {
-        "text": "Bedelliyi babandan iste",
+        "text": "Bedelliyi babandan iste (baban da senin kadar şaşkın)",
         "requires": {
           "min": {
             "rel:baba": 55,
@@ -496,10 +496,10 @@
     "id": "askerlik_tecil_bitti",
     "type": "scheduled",
     "title": "Tecil Bitti",
-    "description": "Tecil süren doldu. İş görüşmelerinde 'askerlik durumunuz?' sorusu da can sıkmaya başladı.",
+    "description": "Tecil süren doldu. Her iş görüşmesi aynı soruyla açılıyor: 'Askerlik durumunuz?'",
     "choices": [
       {
-        "text": "Git",
+        "text": "Git, dönüşte iş ara",
         "effects": {
           "saglik": 1,
           "sosyallik": 2,

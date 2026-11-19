@@ -3,27 +3,27 @@
     "id": "emeklilik_teklifi", "type": "decision", "trigger_age": 60,
     "conditions": { "has_job": true },
     "title": "Emeklilik Kapıda",
-    "description": "İnsan kaynaklarından bir zarf: 'Prim gününüz doldu.' Masandaki kâğıt yığını aynı, ama dizlerin eskisi gibi değil.",
+    "description": "İnsan kaynaklarından bir zarf: 'Prim gününüz doldu.' Masandaki kâğıt yığını aynı, ama dizlerin eskisi gibi değil; merdivenler de uzamış.",
     "choices": [
       { "text": "Emekli ol, artık sabah alarmı yok", "retire": true, "effects": { "ruh": 5, "saglik": 3 } },
-      { "text": "65'e kadar çalışmaya devam et", "effects": { "finans": 2, "saglik": -2, "itibar": 2 } }
+      { "text": "65'e kadar çalışmaya devam et, emekli maaşına güvenme", "effects": { "finans": 2, "saglik": -2, "itibar": 2 } }
     ]
   },
   {
     "id": "emeklilik_zorunlu", "type": "milestone", "trigger_age": 65,
     "conditions": { "has_job": true },
     "title": "Veda Pastası",
-    "description": "Ofiste son gün. Pastanın üstünde kremayla adın yazıyor, biri yanlış yazmış ama kimse fark etmiyor.",
+    "description": "Ofiste son gün. Pastanın üstünde kremayla adın yazıyor; biri yanlış yazmış ama kimse fark etmiyor, sen dahil.",
     "choices": [
-      { "text": "Konuşma yap, herkese teşekkür et", "retire": true, "effects": { "sosyallik": 3, "ruh": 3, "itibar": 2 } },
-      { "text": "Sessizce eşyalarını topla ve çık", "retire": true, "effects": { "ruh": 1 } }
+      { "text": "Konuşma yap, herkese teşekkür et, gözlerin dolsun", "retire": true, "effects": { "sosyallik": 3, "ruh": 3, "itibar": 2 } },
+      { "text": "Sessizce eşyalarını topla ve çık, zımbayı da al", "retire": true, "effects": { "ruh": 1 } }
     ]
   },
   {
     "id": "yasli_ayligi", "type": "milestone", "trigger_age": 65,
     "conditions": { "has_job": false, "flags_none": ["emekli"] },
     "title": "65 Yaş Aylığı",
-    "description": "Hiç prim ödemeden 65'e geldin. Devlet sana küçük bir aylık bağlıyor; gişedeki memur 'bununla ancak ekmek alınır' diye gülümsüyor.",
+    "description": "Hiç prim ödemeden 65'e geldin. Devlet sana küçük bir aylık bağlıyor; gişedeki memur 'bununla ancak ekmek alınır, o da küçük ekmek' diye gülümsüyor.",
     "choices": [
       { "text": "Başvur, az da olsa düzenli para", "retire": true, "effects": { "ruh": 1 } }
     ]
@@ -32,62 +32,62 @@
     "id": "orta_yas_krizi", "type": "random", "probability": 0.015, "once": true,
     "conditions": { "min_age": 40, "max_age": 50 },
     "title": "Orta Yaş Krizi",
-    "description": "Aynada ilk beyaz saçları gördün. Bir anda hayatın yarısının geçtiğini fark ediyorsun.",
+    "description": "Aynada ilk beyaz saçları gördün. Bir anda hayatın yarısının geçtiğini fark ediyorsun; öbür yarısı da hızlı geçecek gibi.",
     "choices": [
-      { "text": "Bir motosiklet al", "cost": 3000, "effects": { "ruh": 6, "saglik": -2, "sosyallik": 2 } },
-      { "text": "Maraton için antrenmana başla", "effects": { "saglik": 5, "ruh": 2 } },
-      { "text": "Terapiste git", "cost": 800, "effects": { "ruh": 6 } }
+      { "text": "Bir motosiklet al, deri ceket de", "cost": 3000, "effects": { "ruh": 6, "saglik": -2, "sosyallik": 2 } },
+      { "text": "Maraton için antrenmana başla, dizlerine söyleme", "effects": { "saglik": 5, "ruh": 2 } },
+      { "text": "Terapiste git, krizi kriz olarak konuş", "cost": 800, "effects": { "ruh": 6 } }
     ]
   },
   {
     "id": "check_up", "type": "random", "probability": 0.015, "cooldown_weeks": 156,
     "conditions": { "min_age": 45 },
     "title": "Check-up Zamanı",
-    "description": "Doktor arkadaşın 'Bu yaştan sonra yılda bir kan tahlili şart' diyor.",
+    "description": "Doktor arkadaşın çay içerken söyledi: 'Bu yaştan sonra yılda bir kan tahlili şart. Kolesterolün kesin yüksek.'",
     "choices": [
       { "text": "Kapsamlı check-up yaptır", "cost": 600, "effects": { "saglik": 5, "ruh": 1 } },
-      { "text": "Bir şeyim yok, gerek yok", "effects": { "saglik": -2 } }
+      { "text": "Bir şeyim yok, gerek yok (vardır)", "effects": { "saglik": -2 } }
     ]
   },
   {
     "id": "bel_fitigi", "type": "random", "probability": 0.01, "cooldown_weeks": 208,
     "conditions": { "min_age": 42 },
     "title": "Bel Fıtığı",
-    "description": "Pazar poşetini kaldırırken belinde bir şey 'çıt' etti. Sabah yataktan kalkmak bir operasyon.",
+    "description": "Pazar poşetini kaldırırken belinde bir şey 'çıt' etti. Sabah yataktan kalkmak artık bir mühendislik projesi.",
     "choices": [
-      { "text": "Fizik tedaviye başla", "cost": 900, "effects": { "saglik": 4 } },
-      { "text": "Ağrı kesiciyle idare et", "effects": { "saglik": -3, "ruh": -1 } }
+      { "text": "Fizik tedaviye başla, egzersizleri gerçekten yap", "cost": 900, "effects": { "saglik": 4 } },
+      { "text": "Ağrı kesiciyle idare et, komşunun tavsiye ettiği merhemi de sür", "effects": { "saglik": -3, "ruh": -1 } }
     ]
   },
   {
     "id": "yasli_ebeveyn_bakimi", "type": "random", "probability": 0.012, "cooldown_weeks": 156,
     "conditions": { "min_age": 40, "has_rel": ["anne"] },
     "title": "Annen Yalnız Kalamıyor",
-    "description": "Annen ocağı açık unuttu, komşular aradı. Artık tek başına yaşaması zor.",
+    "description": "Annen ocağı açık unuttu, komşular aradı. Artık tek başına yaşaması zor; ama 'ben kimseye yük olmam' diyor.",
     "choices": [
-      { "text": "Anneni yanına al", "effects": { "rel:anne": 10, "ruh": -1, "saglik": -1 } },
+      { "text": "Anneni yanına al, salonu ona ver", "effects": { "rel:anne": 10, "ruh": -1, "saglik": -1 } },
       { "text": "Gündüz bakıcısı tut", "cost": 2000, "effects": { "rel:anne": 4 } },
-      { "text": "Kardeşin baksın, senin işin çok", "effects": { "rel:anne": -6, "rel:kardes": -8 } }
+      { "text": "Kardeşin baksın, senin işin çok (bayramda konuşulacak)", "effects": { "rel:anne": -6, "rel:kardes": -8 } }
     ]
   },
   {
     "id": "torun", "type": "random", "probability": 0.02, "once": true,
     "conditions": { "min_age": 50, "has_rel": ["cocuk"] },
     "title": "Torunun Oldu",
-    "description": "{cocuk} hastaneden aradı: 'Torununu kucağına almaya hazır mısın?' Elindeki çay bardağı titriyor.",
+    "description": "{cocuk} hastaneden aradı: 'Torununu kucağına almaya hazır mısın?' Elindeki çay bardağı titriyor, çay da dökülüyor.",
     "choices": [
       { "text": "Hafta sonları torun bakıcılığı yap", "effects": { "rel:cocuk": 10, "ruh": 5, "saglik": -1 }, "set_flags": ["torun"] },
-      { "text": "Ziyarete git, şımart ve geri dön", "cost": 400, "effects": { "rel:cocuk": 5, "ruh": 6 }, "set_flags": ["torun"] }
+      { "text": "Ziyarete git, şımart, şeker ver, geri dön", "cost": 400, "effects": { "rel:cocuk": 5, "ruh": 6 }, "set_flags": ["torun"] }
     ]
   },
   {
     "id": "emekli_hobi", "type": "random", "probability": 0.02, "cooldown_weeks": 104,
     "conditions": { "stage": "emeklilik" },
     "title": "Emeklinin Bol Vakti",
-    "description": "Günler uzun. Sabah kahvaltısından sonra yapacak bir şey bulman lazım.",
+    "description": "Günler uzun. Sabah kahvaltısından sonra yapacak bir şey bulman lazım; haberleri üçüncü kez izledin.",
     "choices": [
-      { "text": "Hobi bahçesi kirala, domates yetiştir", "cost": 300, "effects": { "saglik": 4, "ruh": 3 } },
-      { "text": "Kahvehanede tavla turnuvası", "effects": { "sosyallik": 4, "saglik": -1 } },
+      { "text": "Hobi bahçesi kirala, domates yetiştir, komşuya dağıt", "cost": 300, "effects": { "saglik": 4, "ruh": 3 } },
+      { "text": "Kahvehanede tavla turnuvası, şeş-beş kavgası", "effects": { "sosyallik": 4, "saglik": -1 } },
       { "text": "Mahalle okulunda gönüllü okuma saati", "effects": { "ruh": 5, "itibar": 3, "zeka": 1 } }
     ]
   },
@@ -95,9 +95,9 @@
     "id": "emekliye_zam", "type": "random", "probability": 0.01, "cooldown_weeks": 156,
     "conditions": { "stage": "emeklilik" },
     "title": "Emekliye Zam Yine Az",
-    "description": "Televizyonda bakan 'tarihi zam' diyor. Hesapladın: kirayı bile karşılamıyor.",
+    "description": "Televizyonda bakan 'tarihi zam' diyor. Hesapladın: kirayı bile karşılamıyor; tarih de pek iyi görünmüyor.",
     "choices": [
-      { "text": "Emekliler mitingine katıl", "effects": { "siyasi_egilim": -5, "sosyallik": 2, "ruh": 1 } },
+      { "text": "Emekliler mitingine katıl, düdüğünü al", "effects": { "siyasi_egilim": -5, "sosyallik": 2, "ruh": 1 } },
       { "text": "Kader deyip geç", "effects": { "ruh": -2 } }
     ]
   },
@@ -105,9 +105,9 @@
     "id": "eski_dostlar", "type": "random", "probability": 0.012, "cooldown_weeks": 156,
     "conditions": { "min_age": 58 },
     "title": "Okul Arkadaşları Buluşması",
-    "description": "Lise grubu WhatsApp'ta canlandı: '40. yıl buluşması!' Yarısının saçı yok, öbür yarısı torun fotoğrafı atıyor.",
+    "description": "Lise grubu WhatsApp'ta canlandı: '40. yıl buluşması!' Yarısının saçı yok, öbür yarısı torun fotoğrafı atıyor, biri hâlâ eski sevgilisini soruyor.",
     "choices": [
-      { "text": "Git, eski günleri an", "cost": 200, "effects": { "sosyallik": 4, "ruh": 4 } },
+      { "text": "Git, eski günleri an, öğretmenleri çekiştir", "cost": 200, "effects": { "sosyallik": 4, "ruh": 4 } },
       { "text": "Gitme, eskiler eskide kalsın", "effects": { "ruh": -2 } }
     ]
   },
@@ -115,42 +115,42 @@
     "id": "telefon_dolandiricisi", "type": "random", "probability": 0.012, "cooldown_weeks": 156,
     "conditions": { "min_age": 62 },
     "title": "'Savcıyım' Diyen Telefon",
-    "description": "Bir ses, adının terör soruşturmasında geçtiğini, paranı 'güvenli hesaba' aktarman gerektiğini söylüyor.",
+    "description": "Bir ses, adının terör soruşturmasında geçtiğini, paranı hemen 'güvenli hesaba' aktarman gerektiğini söylüyor. Arkadan polis telsizi sesi geliyor, biraz fazla düzgün.",
     "choices": [
       { "text": "Dinle, ne dediğine bak",
         "check": { "stat": "zeka", "difficulty": 55,
-          "success": { "text": "Hikâyedeki boşlukları yakaladın ve polisi aradın.", "effects": { "ruh": 2, "itibar": 1 } },
-          "fail": { "text": "Bankaya gidip parayı yatırdın. Akşam haberlerde aynı yöntemi gördün.", "cost": 1500, "effects": { "ruh": -5 } } } },
-      { "text": "Hemen kapat", "effects": { "ruh": 1 } }
+          "success": { "text": "Hikâyedeki boşlukları yakaladın ve gerçek polisi aradın.", "effects": { "ruh": 2, "itibar": 1 } },
+          "fail": { "text": "Bankaya gidip parayı yatırdın. Akşam haberlerinde aynı yöntemi gördün; spiker bile üzüldü.", "cost": 1500, "effects": { "ruh": -5 } } } },
+      { "text": "Hemen kapat, numarayı engelle", "effects": { "ruh": 1 } }
     ]
   },
   {
     "id": "yasli_hastane", "type": "random", "probability": 0.015, "cooldown_weeks": 104,
     "conditions": { "min_age": 68 },
     "title": "Ameliyat Sırası",
-    "description": "Doktor kalça protezi gerektiğini söylüyor. Devlet hastanesinde sıra 8 ay sonra.",
+    "description": "Doktor kalça protezi gerektiğini söylüyor. Devlet hastanesinde sıra sekiz ay sonra; sekiz ay boyunca da merdiven var.",
     "choices": [
-      { "text": "Özel hastanede hemen ol", "cost": 2500, "effects": { "saglik": 8, "ruh": -1 } },
+      { "text": "Özel hastanede hemen ol, birikime veda et", "cost": 2500, "effects": { "saglik": 8, "ruh": -1 } },
       { "text": "Tanıdıkla sırayı öne aldır", "requires": { "can_torpil": true }, "torpil": 4, "effects": { "saglik": 7 } },
-      { "text": "Sıranı bekle", "effects": { "saglik": -5, "ruh": -2 } }
+      { "text": "Sıranı bekle, bastonu cilala", "effects": { "saglik": -5, "ruh": -2 } }
     ]
   },
   {
     "id": "yasli_yalnizlik", "type": "random", "probability": 0.015, "cooldown_weeks": 104,
     "conditions": { "min_age": 70 },
     "title": "Sessiz Ev",
-    "description": "Telefon günlerdir çalmadı. Saatin tik takı evdeki tek ses.",
+    "description": "Telefon günlerdir çalmadı. Saatin tik takı evdeki tek ses; arada bir kapı komşusunun televizyonu.",
     "choices": [
       { "text": "Sen ara, herkesi tek tek ara", "effects": { "sosyallik": 2, "ruh": 3 } },
-      { "text": "Belediyenin yaşlı etkinliğine katıl", "cost": 150, "effects": { "sosyallik": 4, "ruh": 2, "saglik": 1 } },
-      { "text": "Televizyonu aç, sesini yükselt", "effects": { "ruh": -3 } }
+      { "text": "Belediyenin yaşlı etkinliğine katıl, halk oyunlarına gir", "cost": 150, "effects": { "sosyallik": 4, "ruh": 2, "saglik": 1 } },
+      { "text": "Televizyonu aç, sesini sonuna kadar yükselt", "effects": { "ruh": -3 } }
     ]
   },
   {
     "id": "vasiyet", "type": "random", "probability": 0.02, "once": true,
     "conditions": { "min_age": 72 },
     "title": "Vasiyet",
-    "description": "Noterin bekleme salonu. Elindeki kâğıtta bütün bir hayatın birikimi var.",
+    "description": "Noterin bekleme salonu. Elindeki kâğıtta bütün bir hayatın birikimi var; bir de noter ücreti.",
     "choices": [
       { "text": "Her şeyi çocuğuna bırak", "requires": { "has_rel": ["cocuk"] }, "effects": { "rel:cocuk": 8, "ruh": 3 }, "set_flags": ["vasiyet_cocuk"] },
       { "text": "Bir burs vakfına bağışla", "effects": { "itibar": 8, "ruh": 5 }, "set_flags": ["vasiyet_vakif"] },
