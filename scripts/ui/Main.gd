@@ -104,6 +104,12 @@ var new_game_armed := false
 var fx: PaperFx
 var plane := {} # kağıt uçak mini oyunu durumu
 var puzzle := {} # kat bulmacası durumu
+var mini := {} # cesaret ve kader kartları mini oyunları
+var start_alloc := {} # başlangıç hakları: stat -> verilen puan
+var start_toggle: CheckButton
+var start_box: VBoxContainer
+var start_left_label: Label
+var start_value_labels := {}
 var _shown := {} # sidebar'da en son gösterilen değerler (değişince etiket uçar)
 var _fx_hold := false # true iken sidebar güncellenmez (zar sonucu ve hızlı ilerleme bitene dek)
 var _fx_live := false # false iken değişimler animasyonsuz uygulanır (yükleme, yeni hayat)
@@ -227,6 +233,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key == KEY_ESCAPE:
 		_open_menu()
+	elif key == KEY_SPACE and is_instance_valid(mini.get("view")) and mini["view"] is CourageView and event_panel.visible:
+		(mini["view"] as CourageView).press()
 	elif key == KEY_SPACE and is_instance_valid(plane.get("view")) and event_panel.visible:
 		(plane["view"] as PaperPlaneView).press()
 	elif key == KEY_SPACE and not skip_button.disabled:
@@ -309,6 +317,7 @@ func _build_paper_menu() -> void:
 	for ctrl in [name_edit, gender_option, character_option, difficulty_option]:
 		i += 1
 		_paper_field(ctrl, 50 + i, [-0.5, 0.4, -0.3, 0.5][i - 1])
+	_build_start_points()
 	for sep_name in ["Sep", "Sep2"]:
 		var sep: HSeparator = get_node(MENU + sep_name)
 		sep.add_theme_constant_override("separation", 14)
@@ -323,6 +332,81 @@ func _build_paper_menu() -> void:
 	menu_overlay.resized.connect(_layout_menu)
 	_layout_menu()
 	_update_char_card()
+
+
+## Başlangıç hakları: isteyen oyuncu %d puanı zeka / sosyallik / sağlık / ruh arasında dağıtır.
+## Her puan statı 2 artırır; bir stattan en fazla %d puan geri alınabilir, o da öbürlerine hak olur.
+func _build_start_points() -> void:
+	start_toggle = CheckButton.new()
+	start_toggle.text = "Özelliklerimi kendim dağıtayım"
+	start_toggle.add_theme_color_override("font_color", Color("#2B2622"))
+	start_toggle.add_theme_color_override("font_pressed_color", Color("#2B2622"))
+	start_toggle.add_theme_color_override("font_hover_color", Color("#2E3B55"))
+	start_toggle.add_theme_font_size_override("font_size", 14)
+	difficulty_option.add_sibling(start_toggle)
+	start_box = VBoxContainer.new()
+	start_box.visible = false
+	start_box.add_theme_constant_override("separation", 2)
+	start_toggle.add_sibling(start_box)
+	start_left_label = Label.new()
+	start_left_label.add_theme_color_override("font_color", Color("#5A4A36"))
+	start_left_label.add_theme_font_size_override("font_size", 13)
+	start_box.add_child(start_left_label)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	start_box.add_child(grid)
+	var seed_i := 70
+	for k in GameState.START_STATS:
+		start_alloc[k] = 0
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var name_l := Label.new()
+		name_l.text = String(STAT_NAMES.get(k, k))
+		name_l.custom_minimum_size.x = 74
+		name_l.add_theme_color_override("font_color", Color("#2B2622"))
+		name_l.add_theme_font_size_override("font_size", 14)
+		row.add_child(name_l)
+		for d in [-1, 1]:
+			var b := Button.new()
+			b.text = "−" if d < 0 else "+"
+			b.custom_minimum_size = Vector2(28, 26)
+			b.focus_mode = Control.FOCUS_NONE
+			seed_i += 1
+			_paper_button(b, Color("#D6D2C8") if d < 0 else Color("#4E8C88"), Color("#2B2622") if d < 0 else Color("#FBF3E1"), seed_i, 0.0)
+			b.pressed.connect(_start_point_step.bind(k, d))
+			if d < 0:
+				row.add_child(b)
+				var v := Label.new()
+				v.custom_minimum_size.x = 30
+				v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				v.add_theme_color_override("font_color", Color("#2E3B55"))
+				v.add_theme_font_size_override("font_size", 14)
+				row.add_child(v)
+				start_value_labels[k] = v
+			else:
+				row.add_child(b)
+		grid.add_child(row)
+	start_toggle.toggled.connect(func(on):
+		start_box.visible = on
+		_layout_menu())
+	_refresh_start_points()
+
+
+func _start_point_step(stat: String, d: int) -> void:
+	var cur := int(start_alloc.get(stat, 0))
+	var nxt := clampi(cur + d, GameState.START_MIN, GameState.START_MAX)
+	if d > 0 and GameState.start_points_left(start_alloc) <= 0:
+		return
+	start_alloc[stat] = nxt
+	_refresh_start_points()
+
+
+func _refresh_start_points() -> void:
+	for k in start_value_labels.keys():
+		var p := int(start_alloc.get(k, 0))
+		(start_value_labels[k] as Label).text = "%+d" % (p * 2) if p != 0 else "0"
+	start_left_label.text = "Kalan hak: %d   (her hak +2; bir özellikten kısıp öbürüne verebilirsin)" % GameState.start_points_left(start_alloc)
 
 
 # --- Kağıt oyun ekranı -------------------------------------------------------
@@ -629,6 +713,85 @@ func _sync_shown() -> void:
 	_shown.clear()
 	_update_ui()
 	_fx_live = true
+
+
+# --- Cesaret ve kader kartları -----------------------------------------------
+
+func _mini_start(ev: Dictionary, choice_index: int) -> void:
+	var choice: Dictionary = ev["choices"][choice_index]
+	mini = { "ev": ev, "choice": choice_index }
+	_clear_choices()
+	voice_label.visible = false
+	if choice.has("cesaret"):
+		var cv := CourageView.new()
+		cv.rng = quiz_rng
+		cv.finished.connect(_mini_finished)
+		choices_container.add_child(cv)
+		mini["view"] = cv
+		mini["kind"] = "cesaret"
+		event_desc_label.text = "» %s\n\nKalbin küt küt atıyor. Yeşil bölgedeyken tıkla: üç denemede ikisini tutturursan cesaretini toplarsın." % EventEngine.format_text(choice.get("text", ""))
+	else:
+		var cards := _fate_draw(choice["kader"])
+		var fv := FateCardsView.new()
+		fv.titles = cards.map(func(c): return String(c.get("baslik", "")))
+		fv.picked.connect(func(i):
+			mini["card"] = cards[i]
+			_mini_finished(true))
+		choices_container.add_child(fv)
+		mini["view"] = fv
+		mini["kind"] = "kader"
+		event_desc_label.text = "» %s\n\nMasada yüzü kapalı üç kağıt var. Hayat sana birini çektirecek; hangisi nerede, kimse bilmiyor." % EventEngine.format_text(choice.get("text", ""))
+
+
+## Kader kartı havuzundan üç farklı kart çeker. Kartın ağırlığı, ilgili statın yüksekliğiyle artar.
+func _fate_draw(pool: Array) -> Array:
+	var bag: Array = pool.duplicate()
+	var out: Array = []
+	while out.size() < 3 and not bag.is_empty():
+		var weights: Array = bag.map(func(c):
+			var w := float(c.get("agirlik", 1.0))
+			if c.has("stat"):
+				w += GameState.get_value(String(c["stat"])) / 25.0
+			return maxf(w, 0.05))
+		var total := 0.0
+		for w in weights:
+			total += w
+		var r := quiz_rng.randf() * total
+		var k := 0
+		while k < weights.size() - 1 and r > float(weights[k]):
+			r -= float(weights[k])
+			k += 1
+		out.append(bag[k])
+		bag.remove_at(k)
+	return out
+
+
+func _mini_finished(ok: bool) -> void:
+	if mini.get("done", false) or not mini.has("ev"):
+		return
+	var ev: Dictionary = mini["ev"]
+	var idx: int = mini["choice"]
+	var choice: Dictionary = ev["choices"][idx]
+	var view: Control = mini["view"]
+	var outcome: Dictionary
+	var text := ""
+	if mini["kind"] == "cesaret":
+		outcome = choice["cesaret"].get("success" if ok else "fail", {})
+		text = "Cesaretini topladın!" if ok else "Kalbin ağzına geldi, dilin tutuldu."
+		if fx and is_instance_valid(view):
+			fx.stamp(_fx_point(view.get_global_rect().get_center()), "CESUR!" if ok else "OLMADI", Color("#3F7A3A") if ok else BURGUNDY, 0.7)
+	else:
+		outcome = mini.get("card", {})
+		text = "Kartın: %s" % String(outcome.get("baslik", ""))
+	mini = { "done": true, "outcome": outcome }
+	event_desc_label.text = text
+	for c in choices_container.get_children():
+		if c is Button:
+			c.queue_free()
+	var cont := _choice_button("Devam", 0)
+	cont.pressed.connect(func(): _on_choice_selected(ev, idx))
+	choices_container.add_child(cont)
+	_stagger_choices(0.3)
 
 
 # --- Kat bulmacası ---------------------------------------------------------
@@ -1193,7 +1356,7 @@ func _update_char_card() -> void:
 func _update_difficulty_info() -> void:
 	var d: Dictionary = GameState.DIFFICULTIES[DIFF_KEYS[difficulty_option.selected]]
 	var check := int(d["check"])
-	difficulty_info.text = "Enflasyon x%.1f · Zar şansı %s · Başlangıç parası ₺%d · Aile serveti %d · Giderler x%.2f" % [
+	difficulty_info.text = "Enflasyon x%.1f · Zar şansı %s · Başlangıç parası %d ZL · Aile serveti %d · Giderler x%.2f" % [
 		float(d["inflation"]), ("%+d" % check) if check != 0 else "normal", int(d["money"]), int(d["finans"]), float(d["expense"])
 	]
 
@@ -1228,6 +1391,8 @@ func _update_plan_hint() -> void:
 		if GameState.get_age() < int(focus.get("min_age", 0)):
 			fx = ["%d yaşından önce ders sayılır" % int(focus["min_age"])]
 		parts.append("%s: %s" % [pair[0], ", ".join(fx) if not fx.is_empty() else "-"])
+	if EventEngine.is_school() and GameState.ders_hafta > 0:
+		parts.append("Bu dönem ders: %%%d · tahmini karne ~%d" % [int(round(EventEngine.study_ratio() * 100)), EventEngine.karne_estimate()])
 	plan_hint.text = "   ·   ".join(parts)
 
 
@@ -1349,12 +1514,20 @@ func _show_event(ev: Dictionary) -> void:
 	title_paper.paper_color = TERRA if ev.has("day") else EVENT_COLORS.get(String(ev.get("type", "")), BURGUNDY)
 	var desc := EventEngine.format_text(ev.get("description", ""))
 	if ev.get("id", "") == "yatirim_menusu":
-		desc += "\n\nPortföyün: %s\nNakit: ₺%d" % [Economy.portfolio_text(), GameState.money]
+		desc += "\n\nPortföyün: %s\nNakit: %d ZL" % [Economy.portfolio_text(), GameState.money]
 	if ev.has("day"):
 		var day: Dictionary = ev["day"]
 		event_title_label.text += "   " + "●".repeat(int(day["energy"])) + "○".repeat(int(day["max"]) - int(day["energy"]))
 		desc = "Kritik gün · enerji %d/%d\n%s" % [int(day["energy"]), int(day["max"]), desc]
 	event_desc_label.text = desc
+	if ev.get("id", "") == "karne" and fx and _fx_live:
+		var band := String(ev.get("band", ""))
+		if band == "takdir" or band == "tesekkur":
+			get_tree().create_timer(0.35).timeout.connect(func():
+				if is_instance_valid(event_title_label):
+					fx.stamp(_fx_point(event_title_label.get_global_rect().get_center()),
+						"TAKDİR BELGESİ" if band == "takdir" else "TEŞEKKÜR BELGESİ",
+						OCHRE if band == "takdir" else Color("#3F7A3A"), 1.1))
 
 	var voices: Array = Chronicle.get_inner_voices(ev)
 	voice_label.visible = not voices.is_empty()
@@ -1389,7 +1562,7 @@ func _add_choice_buttons(ev: Dictionary, indices: Array, shown: int = 0, tag: St
 			chips.append(["Enerji %d" % energy, TERRA if open else Color("#A9A398")])
 		var cost := EventEngine.get_cost(choice)
 		if cost > 0:
-			chips.append(["₺%d" % cost, NAVY if open else Color("#A9A398")])
+			chips.append(["%d ZL" % cost, NAVY if open else Color("#A9A398")])
 		var chance := EventEngine.get_check_chance(choice)
 		if chance >= 0:
 			var stat_key: String = choice["check"].get("stat", "")
@@ -1590,6 +1763,9 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	if choice.get("ucak", false) and not plane.get("done", false):
 		_plane_intro(ev, choice_index)
 		return
+	if (choice.has("cesaret") or choice.has("kader")) and not mini.get("done", false):
+		_mini_start(ev, choice_index)
+		return
 	if choice.has("bulmaca") and not puzzle.get("done", false):
 		_puzzle_start(ev, choice_index, String(choice["bulmaca"].get("zorluk", "orta")), "olay")
 		return
@@ -1607,11 +1783,16 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	var choice_text: String = EventEngine.format_text(choice.get("text", ""))
 	var title: String = EventEngine.format_text(ev.get("title", ""))
 	_fx_hold = true
+	EventEngine.mini_handled = mini.get("done", false)
 	var result := EventEngine.apply_choice(ev, choice_index)
 	var plane_result: Dictionary = plane.get("outcome", {}) if plane.get("done", false) else {}
 	if not plane_result.is_empty():
 		result = (result + " " + EventEngine.apply_extra(plane_result)).strip_edges()
 	plane = {}
+	var mini_result: Dictionary = mini.get("outcome", {}) if mini.get("done", false) else {}
+	if not mini_result.is_empty():
+		result = (result + " " + EventEngine.apply_extra(mini_result)).strip_edges()
+	mini = {}
 	var puzzle_result: Dictionary = puzzle.get("outcome", {}) if puzzle.get("done", false) else {}
 	if not puzzle_result.is_empty():
 		result = (result + " " + EventEngine.apply_extra(puzzle_result)).strip_edges()
@@ -1898,11 +2079,11 @@ func _count_bribe() -> void:
 	var amount := GameState.scaled(1500)
 	_clear_choices()
 	event_desc_label.text = ("Başkan çay almaya çıktı. %s gözlemcisi masanın altından bir zarf uzatıyor:\n" +
-		"\"Geride kaldık. Şu geçersizleri bizim say, ₺%d senin. Kimse fark etmez.\"") % [ElectionCount.MARK_NAMES[side], amount]
-	var take := _choice_button("Zarfı al, geçersizleri onların say (₺%d)" % amount, 0)
+		"\"Geride kaldık. Şu geçersizleri bizim say, %d ZL senin. Kimse fark etmez.\"") % [ElectionCount.MARK_NAMES[side], amount]
+	var take := _choice_button("Zarfı al, geçersizleri onların say (%d ZL)" % amount, 0)
 	take.pressed.connect(func():
 		GameState.add_money(amount)
-		var note := "[Zarfı aldın: +₺%d] %s" % [amount, GameState.corrupt(4)]
+		var note := "[Zarfı aldın: +%d ZL] %s" % [amount, GameState.corrupt(4)]
 		if quiz_rng.randf() < 0.25:
 			GameState.modify_stat("sicil", -8)
 			GameState.modify_stat("itibar", -5)
@@ -1957,7 +2138,7 @@ func _haggle_intro(ev: Dictionary, choice_index: int) -> void:
 	var st := Haggle.start(EventEngine.get_cost(choice), GameState.get_value("sosyallik"), GameState.get_value("baglanti"), quiz_rng)
 	var seller := String(sellers[quiz_rng.randi() % sellers.size()])
 	haggle = { "ev": ev, "choice": choice_index, "st": st, "seller": seller,
-		"lines": ["%s: \"₺%d, son fiyat. Ama konuşuruz.\"" % [seller, st["ask0"]]] }
+		"lines": ["%s: \"%d ZL, son fiyat. Ama konuşuruz.\"" % [seller, st["ask0"]]] }
 	_haggle_show()
 
 
@@ -1967,7 +2148,7 @@ func _haggle_show() -> void:
 	_clear_choices()
 	voice_label.visible = false
 	var lines: Array = haggle["lines"]
-	event_desc_label.text = "Pazarlık · %s\n\n%s\n\nİstenen: ₺%d   ·   Kasan: ₺%d   ·   Satıcının sabrı: %s" % [
+	event_desc_label.text = "Pazarlık · %s\n\n%s\n\nİstenen: %d ZL   ·   Kasan: %d ZL   ·   Satıcının sabrı: %s" % [
 		EventEngine.format_text(choice.get("text", "")), "\n".join(lines.slice(maxi(0, lines.size() - 4))),
 		st["ask"], GameState.money, "●".repeat(maxi(0, st["patience"]))]
 	var idx := 0
@@ -1977,11 +2158,11 @@ func _haggle_show() -> void:
 		if amount >= int(st["ask"]) or seen.has(amount):
 			continue
 		seen[amount] = true
-		var btn := _choice_button("%s: ₺%d" % [o[0], amount], idx)
+		var btn := _choice_button("%s: %d ZL" % [o[0], amount], idx)
 		idx += 1
 		btn.pressed.connect(_haggle_offer.bind(amount))
 		choices_container.add_child(btn)
-	var acc := _choice_button("₺%d öde, el sıkış" % st["ask"], idx)
+	var acc := _choice_button("%d ZL öde, el sıkış" % st["ask"], idx)
 	acc.pressed.connect(func():
 		Haggle.accept(st)
 		_haggle_close())
@@ -1995,7 +2176,7 @@ func _haggle_offer(amount: int) -> void:
 	var st: Dictionary = haggle["st"]
 	var lines: Array = haggle["lines"]
 	var seller: String = haggle["seller"]
-	lines.append("Sen: \"₺%d veririm.\"" % amount)
+	lines.append("Sen: \"%d ZL veririm.\"" % amount)
 	match Haggle.offer(st, amount, quiz_rng):
 		"deal":
 			_haggle_close()
@@ -2003,7 +2184,7 @@ func _haggle_offer(amount: int) -> void:
 			_haggle_lost("%s: \"Benimle dalga mı geçiyorsun?\" Kapıyı gösterdi; pazarlık bozuldu." % seller)
 		_:
 			var low := amount < int(st["floor"]) * Haggle.LOWBALL
-			lines.append("%s: \"%s ₺%d olur.\"" % [seller, "Ayıp ediyorsun. En fazla" if low else "Sana özel", st["ask"]])
+			lines.append("%s: \"%s %d ZL olur.\"" % [seller, "Ayıp ediyorsun. En fazla" if low else "Sana özel", st["ask"]])
 			_haggle_show()
 
 
@@ -2013,7 +2194,7 @@ func _haggle_close() -> void:
 	var idx: int = haggle["choice"]
 	EventEngine.price_factor = float(st["price"]) / float(st["ask0"])
 	var d := Haggle.discount_pct(st)
-	_log("Pazarlık: ₺%d yerine ₺%d%s" % [st["ask0"], st["price"], " (%%%d indirim)" % d if d > 0 else ""])
+	_log("Pazarlık: %d ZL yerine %d ZL%s" % [st["ask0"], st["price"], " (%%%d indirim)" % d if d > 0 else ""])
 	haggle["done"] = true
 	_on_choice_selected(ev, idx)
 
@@ -2126,6 +2307,8 @@ func _on_new_game_pressed() -> void:
 	_disarm_new_game()
 	_fx_live = false # eski hayatın değerlerinden yenisine geçerken etiket uçmasın
 	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text, _selected_character())
+	if start_toggle and start_toggle.button_pressed:
+		GameState.apply_start_points(start_alloc)
 	name_edit.text = ""
 	event_queue.clear()
 	log_label.clear()
@@ -2140,6 +2323,7 @@ func _on_new_game_pressed() -> void:
 	_fx_hold = false
 	plane = {}
 	puzzle = {}
+	mini = {}
 	_sync_shown()
 	GameState.save_game()
 
@@ -2186,6 +2370,7 @@ func _stage_name() -> String:
 
 
 func _update_ui() -> void:
+	_update_plan_hint()
 	if _fx_hold:
 		return
 	var s := GameState
@@ -2227,14 +2412,14 @@ func _update_ui() -> void:
 			txt += " [color=#%s]%+d[/color]" % [(POSITIVE if delta > 0 else NEGATIVE).to_html(false), delta]
 		stat_values[key].text = txt
 
-	var job_text := "İşsiz" if not s.has_job() else "%s (₺%d/hf)" % [s.job["title"], int(s.job["salary"])]
+	var job_text := "İşsiz" if not s.has_job() else "%s (%d ZL/hf)" % [s.job["title"], int(s.job["salary"])]
 	if s.pension > 0 and not s.has_job():
-		job_text = "Emekli (₺%d/hf aylık)" % s.pension
-	money_tag.text = "₺%d" % s.money
+		job_text = "Emekli (%d ZL/hf aylık)" % s.pension
+	money_tag.text = "%d ZL" % s.money
 	var old_money := int(_shown.get("para", s.money))
 	if s.money != old_money and _fx_live and fx and money_tag.is_visible_in_tree():
 		var dm := s.money - old_money
-		fx.chip(_fx_point(money_tag.get_global_rect().get_center() + Vector2(0, -18)), ("+₺%d" if dm > 0 else "-₺%d") % absi(dm), SAGE if dm > 0 else BURGUNDY)
+		fx.chip(_fx_point(money_tag.get_global_rect().get_center() + Vector2(0, -18)), ("+%d ZL" if dm > 0 else "-%d ZL") % absi(dm), SAGE if dm > 0 else BURGUNDY)
 		money_tag.pivot_offset = money_tag.size / 2.0
 		var mt := money_tag.create_tween()
 		mt.tween_property(money_tag, "scale", Vector2(1.12, 1.12), 0.08)
@@ -2242,7 +2427,7 @@ func _update_ui() -> void:
 	_shown["para"] = s.money
 	money_tag.add_theme_color_override("font_color", LIGHT if s.money < 0 else INK)
 	money_paper.paper_color = BURGUNDY if s.money < 0 else MUSTARD
-	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+₺%d[/color]  [color=#%s]-₺%d[/color]" % [
+	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+%d ZL[/color]  [color=#%s]-%d ZL[/color]" % [
 		MUTED.to_html(false), POSITIVE.to_html(false), s.last_income, NEGATIVE.to_html(false), s.last_expense]
 	var key := "[color=#%s]%%s[/color]  %%s" % MUTED.to_html(false)
 	var lines: Array = [
@@ -2252,12 +2437,17 @@ func _update_ui() -> void:
 		key % ["Yaşam", String(s.LIVING_COSTS[s.living]["label"])],
 	]
 	if s.portfolio_value() > 0:
-		lines.append(key % ["Yatırım", "₺%d" % s.portfolio_value()])
+		lines.append(key % ["Yatırım", "%d ZL" % s.portfolio_value()])
 	if not s.loans.is_empty():
-		lines.append(key % ["Kredi", "₺%d/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()]])
+		lines.append(key % ["Kredi", "%d ZL/hf (%d adet)" % [s.loan_total_weekly(), s.loans.size()]])
 	var yoz := s.get_value("yozlasma")
 	var yoz_color := NEGATIVE if yoz > s.YOZLASMA_ESIGI else INK
 	lines.append((key % ["Bağlantılar", str(s.get_value("baglanti"))]) + "   " + (key % ["Yozlaşmışlık", "[color=#%s]%d[/color]" % [yoz_color.to_html(false), yoz]]))
+	var oz := s.get_value("ozsaygi")
+	var oz_line := key % ["Özsaygı", "[color=#%s]%d[/color]" % [(NEGATIVE if oz < 25 else INK).to_html(false), oz]]
+	if s.son_karne >= 0:
+		oz_line += "   " + key % ["Son karne", str(s.son_karne)]
+	lines.append(oz_line)
 	if s.kayirma + s.reddetme > 0:
 		lines.append(key % ["Torpil isteyenler", "%d kayırdın · %d geri çevirdin" % [s.kayirma, s.reddetme]])
 	lines.append(key % ["Fiyatlar", "x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)]])

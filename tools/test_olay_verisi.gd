@@ -10,7 +10,8 @@ const OUTCOME_KEYS := ["text", "requires", "hide_locked", "check", "effects", "c
 	"sell_asset", "set_asset", "add_rel", "set_rel_type", "remove_rel", "torpil", "rusvet", "yozlas", "kayir", "reddet",
 	"family_closeness", "baglanti", "set_living", "set_job", "quit_job", "salary_raise", "rent_increase", "retire",
 	"set_life_stage", "set_exam_system", "schedule", "set_flags", "clear_flags", "exam", "result_text", "vote", "count",
-	"enerji", "yer", "end_day", "hayal", "ucak", "ucak_sonuc", "bulmaca"]
+	"enerji", "yer", "end_day", "hayal", "ucak", "ucak_sonuc", "bulmaca",
+	"rastgele", "agirlik", "cesaret", "kader", "baslik", "stat"]
 const EVENT_KEYS := ["id", "type", "title", "description", "choices", "conditions", "probability", "cooldown_weeks", "once",
 	"trigger_age", "voices", "critical_day", "isteyen", "no_log"]
 const TYPES := ["random", "scheduled", "decision", "milestone", "manual"]
@@ -121,6 +122,26 @@ func _check_outcome(id: String, o: Dictionary) -> void:
 			_fail(id, "'%s' zamanlaması ile hedef olayın 'isteyen' ayarı uyuşmuyor" % target)
 	if o.has("hayal") and not root.get_node("Goals").DREAMS.has(String(o["hayal"])):
 		_fail(id, "tanınmayan hayal: '%s'" % o["hayal"])
+	if o.has("rastgele"):
+		if (o["rastgele"] as Array).size() < 2:
+			_fail(id, "rastgele en az iki sonuç ister")
+		for r in o["rastgele"]:
+			_check_outcome(id, r)
+	if o.has("cesaret"):
+		for branch in ["success", "fail"]:
+			if not o["cesaret"].has(branch):
+				_fail(id, "cesaretin '%s' sonucu yok" % branch)
+			else:
+				_check_outcome(id, o["cesaret"][branch])
+	if o.has("kader"):
+		if (o["kader"] as Array).size() < 3:
+			_fail(id, "kader kartları en az üç kart ister")
+		for c in o["kader"]:
+			if String(c.get("baslik", "")) == "":
+				_fail(id, "kader kartının başlığı yok")
+			if c.has("stat") and not _gs.stats.has(String(c["stat"])):
+				_fail(id, "kader kartında tanınmayan stat '%s'" % c["stat"])
+			_check_outcome(id, c)
 	if o.has("bulmaca"):
 		var b: Dictionary = o["bulmaca"]
 		if not ["kolay", "orta", "zor"].has(String(b.get("zorluk", ""))):

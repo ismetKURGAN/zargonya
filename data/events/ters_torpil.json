@@ -6,7 +6,7 @@
     "probability": 0.08,
     "conditions": { "makam": true, "min_makam_weeks": 12 },
     "title": "Telefonun Susmuyor",
-    "description": "Artık {makam} söz sahibi olduğun mahallede duyulmuş. Yıllardır aramayan akrabalar 'hayırlı olsun'a geliyor; çayın yanında herkesin cebinden küçük bir rica çıkıyor. Bir zamanlar torpil arayan sendin; şimdi kapısı çalınan sensin.",
+    "description": "Artık {makam} söz sahibi olduğun mahallede duyulmuş. Yıllardır aramayan akrabalar 'hayırlı olsun'a geliyor; elde lokum kutusu, cepte küçük bir rica. Bir zamanlar torpil arayan sendin; şimdi zili çalınan sensin.",
     "voices": [
       { "if_flag": "torpil_kullandi", "text": "[Sicil] Sen de bir telefonla girmiştin bir yerlere. Şimdi o telefonun öbür ucundasın." },
       { "if": { "max": { "yozlasma": 10 } }, "text": "[Ruh] Henüz kimseye borcun yok. Böyle kalabilir mi?" }
@@ -19,11 +19,11 @@
         "effects": { "sosyallik": 2, "sicil": -2 }
       },
       {
-        "text": "Hayırlı olsunları kabul et, ricaları duymazdan gel",
+        "text": "Lokumları al, ricaları duymazdan gel",
         "effects": { "itibar": 1 }
       },
       {
-        "text": "Baştan söyle: 'Benden torpil çıkmaz, kusura bakmayın'",
+        "text": "Baştan söyle: 'Benden torpil çıkmaz, lokumunuzu da alın'",
         "set_flags": ["torpile_kapali"],
         "effects": { "itibar": 3, "sosyallik": -3, "sicil": 2 }
       }
@@ -37,7 +37,7 @@
     "cooldown_weeks": 130,
     "conditions": { "makams": ["daire", "okul"], "min_makam_weeks": 26 },
     "title": "Ters Torpil: Kadro",
-    "description": "{isteyen} akşam yemeğine çağırdı; sofra fazla özenli. Tatlıdan sonra konu açılıyor: 'Bizim bir yakının oğlu sınavdan 58 almış. Mülakat sizin orada. Sen bir söylesen olur, senin sözün geçer artık.'",
+    "description": "{isteyen} akşam yemeğine çağırdı; sofra fazla özenli, misafir takımları çıkmış. Tatlıdan sonra konu açılıyor: 'Bizim bir yakının oğlu sınavdan 58 almış. Mülakat sizin orada. Sen bir söylesen olur, senin sözün geçer artık.'",
     "voices": [
       { "if_flag": "torpilli_memur", "text": "[Sicil] Sen de böyle girmiştin. Hayır demek sana düşer mi?" },
       { "if_flag": "kpss_kaybetti", "text": "[Ruh] Bir zamanlar mülakatta elenen sendin. Senin yerine giren de birinin yeğeniydi." }
@@ -60,12 +60,12 @@
         "schedule": { "weeks": 45, "event_id": "tt_kayirilan", "isteyen": true }
       },
       {
-        "text": "Kırmadan oyala: 'Liste çoktan Ankara'ya gitti'",
+        "text": "Kırmadan oyala: 'Liste çoktan başkente gitti'",
         "check": {
           "stat": "sosyallik",
           "difficulty": 52,
-          "success": { "text": "İnandı; üstelik uğraştığın için teşekkür etti.", "reddet": 1, "effects": { "rel:isteyen": -1 } },
-          "fail": { "text": "Yalanını yüzünden okudu. 'Büyük adam oldun, bizi tanımıyorsun.'", "reddet": 1, "effects": { "rel:isteyen": -9 }, "schedule": { "weeks": 20, "event_id": "tt_kus", "isteyen": true } }
+          "success": { "text": "İnandı; üstelik uğraştığın için teşekkür edip baklava gönderdi.", "reddet": 1, "effects": { "rel:isteyen": -1 } },
+          "fail": { "text": "Yalanını yüzünden okudu: 'Büyük adam oldun, bizi tanımıyorsun.'", "reddet": 1, "effects": { "rel:isteyen": -9 }, "schedule": { "weeks": 20, "event_id": "tt_kus", "isteyen": true } }
         }
       },
       {
@@ -84,10 +84,10 @@
     "cooldown_weeks": 130,
     "conditions": { "makams": ["daire"], "min_makam_weeks": 26 },
     "title": "Ters Torpil: Bekleyen Dosya",
-    "description": "{isteyen} mesai bitimine doğru dairede belirdi, elinde bir dosya: 'Ruhsat altı aydır bekliyor. Senin masandan geçiyormuş. Eksik bir imza var ama… onu da sen hallet.'",
+    "description": "{isteyen} mesai bitimine doğru dairede belirdi, elinde bir dosya, kolunda bir kutu kuru pasta: 'Ruhsat altı aydır bekliyor. Senin masandan geçiyormuş. Eksik bir imza var ama... onu da sen hallet.'",
     "choices": [
       {
-        "text": "Dosyayı yığının en üstüne al, eksik imzayı görmezden gel",
+        "text": "Dosyayı yığının en üstüne al, eksik imzayı görme",
         "kayir": 1,
         "yozlas": 7,
         "effects": { "rel:isteyen": 9, "sicil": -6 },
@@ -100,7 +100,7 @@
         "effects": { "rel:isteyen": 5, "sicil": -1 }
       },
       {
-        "text": "'Sıra neyse o' de, numaratörü göster",
+        "text": "'Sıra neyse o' de, numaratörü göster, pastayı geri ver",
         "reddet": 1,
         "effects": { "rel:isteyen": -6, "itibar": 2, "sicil": 2 },
         "schedule": { "weeks": 25, "event_id": "tt_kus", "isteyen": true }
@@ -115,7 +115,7 @@
     "cooldown_weeks": 130,
     "conditions": { "makams": ["akademi", "okul"], "min_makam_weeks": 26 },
     "title": "Ters Torpil: Bir Not Meselesi",
-    "description": "{isteyen} aradı, lafı dolandırmadı: 'Komşunun kızı senin dersinden kalmış. 45'i 50 yapsan kıyamet mi kopar? Çocuk çok üzülmüş.'",
+    "description": "{isteyen} aradı, lafı dolandırmadı: 'Komşunun kızı senin dersinden kalmış. 45'i 50 yapsan kıyamet mi kopar? Çocuk ağlamaktan perişan, annesi daha perişan.'",
     "voices": [
       { "if_flag": "torpilli_akademisyen", "text": "[İtibar] Kadroya nasıl girdiğini herkes biliyor. 'Hayır' dersen gülerler mi?" },
       { "if_flag": "kopya_tutanagi", "text": "[Sicil] Sana kimse acımamıştı. Tutanak hâlâ dosyada." }
@@ -148,7 +148,7 @@
     "cooldown_weeks": 130,
     "conditions": { "makams": ["hastane"], "min_makam_weeks": 26 },
     "title": "Ters Torpil: Hastane Sırası",
-    "description": "Poliklinik kapısında {isteyen}. Yanında tanımadığın biri: 'Ameliyat sırası sekiz ay sonraya verilmiş. Sen burada doktorsun, bir bakıver. Bir de şu çocuğa yirmi günlük rapor lazım; işe gitmemiş de.'",
+    "description": "Poliklinik kapısında {isteyen}. Yanında tanımadığın biri: 'Ameliyat sırası sekiz ay sonraya verilmiş. Sen burada doktorsun, bir bakıver. Bir de şu çocuğa yirmi günlük rapor lazım; işe gitmemiş de, kovacaklar.'",
     "choices": [
       {
         "text": "Sırayı öne çek, raporu da yaz",
@@ -182,7 +182,7 @@
     "cooldown_weeks": 130,
     "conditions": { "makams": ["adliye"], "min_makam_weeks": 26 },
     "title": "Ters Torpil: Dosya Sende Değil Ama",
-    "description": "{isteyen} adliyenin kantininde karşına oturdu: 'Dava sende değil, biliyorum. Ama yan odadaki meslektaşında. Bir kelimen yeter. Aile arasında kalır.'",
+    "description": "{isteyen} adliyenin kantininde karşına oturdu, çayını karıştırırken: 'Dava sende değil, biliyorum. Ama yan odadaki meslektaşında. Bir kelimen yeter. Aile arasında kalır.'",
     "voices": [
       { "if_flag": "referansli", "text": "[Sicil] Bu cübbeyi sana da bir referans giydirdi. Borç ödenir." }
     ],
@@ -214,10 +214,10 @@
     "cooldown_weeks": 130,
     "conditions": { "makams": ["isyeri"], "min_makam_weeks": 26 },
     "title": "Ters Torpil: 'Bizim Çocuğu Yanına Al'",
-    "description": "{isteyen} dükkâna uğradı: 'Bizim yeğen boşta geziyor. Yanına al, kasada dursun. Maaşını az ver, olsun; yeter ki evden çıksın.'",
+    "description": "{isteyen} dükkâna uğradı: 'Bizim yeğen boşta geziyor, bütün gün telefonda. Yanına al, kasada dursun. Maaşını az ver, olsun; yeter ki evden çıksın.'",
     "choices": [
       {
-        "text": "İşe al, kasayı teslim et",
+        "text": "İşe al, kasayı teslim et, dua et",
         "kayir": 1,
         "effects": { "rel:isteyen": 9, "para": -600 },
         "schedule": { "weeks": 40, "event_id": "tt_kayirilan", "isteyen": true }
@@ -228,7 +228,7 @@
           "stat": "sans",
           "difficulty": 50,
           "success": { "text": "Çocuk çalışkan çıktı; müşteriler onu senden çok seviyor.", "kayir": 1, "salary_raise": 6, "effects": { "rel:isteyen": 7 } },
-          "fail": { "text": "Üçüncü gün öğlene kadar uyudu. Göndermek zorunda kaldın.", "reddet": 1, "effects": { "rel:isteyen": -6 } }
+          "fail": { "text": "Üçüncü gün öğlene kadar uyudu; dördüncü gün kasayı açık unuttu. Göndermek zorunda kaldın.", "reddet": 1, "effects": { "rel:isteyen": -6 } }
         }
       },
       {
@@ -247,7 +247,7 @@
     "cooldown_weeks": 156,
     "conditions": { "makam": true, "min_makam_weeks": 52 },
     "title": "Ters Torpil: 'Sen Tanırsın'",
-    "description": "{isteyen} bayram ziyaretinde seni kenara çekti: 'Senin çevren geniş artık. Belediyede, bankada, okulda… birini tanırsın. Bizim bir işimiz var, bir telefon et.' İş senin alanın bile değil; ama adın geçince kapılar açılıyor.",
+    "description": "{isteyen} bayram ziyaretinde seni kenara çekti: 'Senin çevren geniş artık. Belediyede, bankada, okulda... birini tanırsın. Bizim bir işimiz var, bir telefon et.' İş senin alanın bile değil; ama adın geçince kapılar açılıyor.",
     "choices": [
       {
         "text": "Tanıdığını ara, adını kullan",
@@ -263,7 +263,7 @@
           "stat": "sans",
           "difficulty": 50,
           "success": { "text": "İş kendiliğinden oldu; herkes senin hallettiğini sanıyor.", "effects": { "rel:isteyen": 6, "itibar": 2 } },
-          "fail": { "text": "İş olmadı, aramadığın da ortaya çıktı.", "reddet": 1, "effects": { "rel:isteyen": -8, "itibar": -2 } }
+          "fail": { "text": "İş olmadı, aramadığın da ortaya çıktı; bayram şekeri küstü.", "reddet": 1, "effects": { "rel:isteyen": -8, "itibar": -2 } }
         }
       },
       {
@@ -293,11 +293,11 @@
           "stat": "sans",
           "difficulty": 52,
           "success": { "text": "Yüzünü kara çıkarmamış; işini herkesten iyi yapıyor. Ailesi elinde baklavayla kapına geldi.", "baglanti": 4, "effects": { "rel:isteyen": 6, "itibar": 2, "ruh": 2 } },
-          "fail": { "text": "İlk fırsatta rezalet çıkarmış. Evrakta referans olarak senin adın yazıyor.", "effects": { "sicil": -8, "itibar": -5, "ruh": -3, "rel:isteyen": -4 }, "schedule": { "weeks": 10, "event_id": "tt_teftis" } }
+          "fail": { "text": "İlk fırsatta rezalet çıkarmış. Evrakta referans olarak senin adın yazıyor, hem de büyük harflerle.", "effects": { "sicil": -8, "itibar": -5, "ruh": -3, "rel:isteyen": -4 }, "schedule": { "weeks": 10, "event_id": "tt_teftis" } }
         }
       },
       {
-        "text": "Hiç sorma; bilmediğin şeyden sorumlu olmazsın",
+        "text": "Hiç sorma; bilmediğin şeyden sorumlu olmazsın (olursun)",
         "check": {
           "stat": "sicil",
           "difficulty": 50,
@@ -317,7 +317,7 @@
     "type": "scheduled",
     "isteyen": true,
     "title": "Buz Gibi Bir Sofra",
-    "description": "Bayram sofrası. {isteyen} tabağına bakıyor, sana değil. Sonunda herkesin duyacağı bir sesle söylüyor: 'Koltuğa oturunca insan değişiyor. Biz ondan ne istedik ki?'",
+    "description": "Bayram sofrası. {isteyen} tabağına bakıyor, sana değil. Sonunda herkesin duyacağı bir sesle söylüyor: 'Koltuğa oturunca insan değişiyor. Biz ondan ne istedik ki?' Yenge 'aman' diyor, kimse aman demiyor.",
     "choices": [
       {
         "text": "Özür dile, 'bir dahaki sefere' diye söz ver",
@@ -330,12 +330,12 @@
         "check": {
           "stat": "sosyallik",
           "difficulty": 55,
-          "success": { "text": "Önce sessizlik oldu, sonra deden 'helal olsun' dedi. Konu kapandı.", "effects": { "rel:isteyen": 4, "itibar": 4, "ruh": 2 } },
+          "success": { "text": "Önce sessizlik oldu, sonra deden 'helal olsun' dedi. Konu kapandı, baklava açıldı.", "effects": { "rel:isteyen": 4, "itibar": 4, "ruh": 2 } },
           "fail": { "text": "Nutuk gibi oldu. Çaylar soğudu, kimse gözüne bakmadı.", "effects": { "rel:isteyen": -5, "sosyallik": -2, "ruh": -2 } }
         }
       },
       {
-        "text": "Sus, yemeğini ye",
+        "text": "Sus, yemeğini ye, dolmaya odaklan",
         "effects": { "ruh": -2 }
       }
     ]
@@ -424,14 +424,14 @@
     "probability": 0.05,
     "conditions": { "makam": true, "flags_all": ["eyvallahsiz"] },
     "title": "Eyvallahsız",
-    "description": "Üç kişiyi geri çevirdin, tek bir kişiyi bile kayırmadın. Mahallede hakkında iki kelime dolaşıyor: bazıları 'kibirli' diyor, bazıları 'dürüst'. İkisi de aynı insanı anlatıyor.",
+    "description": "Üç kişiyi geri çevirdin, tek bir kişiyi bile kayırmadın. Mahallede hakkında iki kelime dolaşıyor: bazıları 'kibirli' diyor, bazıları 'dürüst'. İkisi de aynı insanı anlatıyor; ikisi de bayramda elini öpmüyor.",
     "choices": [
       {
         "text": "Varsın desinler",
         "effects": { "itibar": 5, "sicil": 5, "sosyallik": -3, "ruh": 2 }
       },
       {
-        "text": "Gönül almak için büyük bir sofra kur",
+        "text": "Gönül almak için büyük bir sofra kur, mantı açtır",
         "cost": 400,
         "effects": { "rel:anne": 4, "rel:baba": 4, "rel:kardes": 4, "rel:arkadas": 4, "sosyallik": 3 }
       }

@@ -56,7 +56,7 @@ const MAKAM_REQUESTER_TYPES := ["aile", "arkadas", "partner", "es"]
 ## Sonuç metinlerinde görünen stat adları.
 const STAT_LABELS := {
 	"zeka": "Zeka", "sosyallik": "Sosyallik", "saglik": "Sağlık", "ruh": "Ruh", "finans": "Aile serveti",
-	"ekonomi": "Ülke ekonomisi", "egitim_kalitesi": "Eğitim kalitesi", "siyasi_iklim": "Siyasi iklim", "issizlik": "İşsizlik",
+	"ozsaygi": "Özsaygı", "ekonomi": "Ülke ekonomisi", "egitim_kalitesi": "Eğitim kalitesi", "siyasi_iklim": "Siyasi iklim", "issizlik": "İşsizlik",
 }
 ## Hayatından çıkmış biri metinde anılırsa kullanılacak ad.
 const REL_FALLBACK_NAMES := {
@@ -102,6 +102,10 @@ var hedefler_tamam := 0 # tutturulan yıllık hedef sayısı
 var hedef: Dictionary = {} # bu yılın hedefi
 var bulmaca_cozulen := 0 # çözülen kat bulmacası sayısı
 var bulmaca_sira := {} # zorluk -> sıradaki bölüm (aynı bulmaca art arda gelmesin)
+var ders_puan := 0.0 # bu dönem haftalık planda derse ayrılan blok sayısı
+var ders_hafta := 0 # bu dönem geçen okul haftası
+var son_karne := -1 # son karnenin ortalaması (yoksa -1)
+var karneler: Array = [] # bütün karne ortalamaları
 ## stance: yandas | tarafsiz | muhalif (o anki iktidara göre); closeness: iktidar/muhalefetle iç içelik (0-100); origin: doğuş kademesi (0 Yoksul - 4 Zengin)
 var family := { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
 
@@ -173,7 +177,7 @@ const LIVING_COSTS := {
 }
 
 const SAVE_FIELDS := [
-	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "hedef", "bulmaca_cozulen", "bulmaca_sira", "current_week", "life_stage", "exam_system",
+	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "ders_hafta", "son_karne", "hedef", "bulmaca_cozulen", "bulmaca_sira", "ders_puan", "ders_hafta", "son_karne", "karneler", "current_week", "life_stage", "exam_system",
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
@@ -388,6 +392,7 @@ func use_torpil(amount: int) -> String:
 		modify_rel(patron, -4)
 		text += "[%s araya girdi] " % get_rel_name(patron)
 	torpil_ready_week = current_week + TORPIL_COOLDOWN
+	modify_stat("ozsaygi", -2)
 	return text + corrupt(amount)
 
 
@@ -553,7 +558,7 @@ func _lose_parent(parent: String, parent_age: int) -> void:
 	var flag := "anne_kaybetti" if parent == "anne" else "baba_kaybetti"
 	if not flags.has(flag):
 		flags.append(flag)
-	message("[color=#8e3b3b]%s %d yaşında hayata gözlerini yumdu. Cenazede herkes onu anlattı.[/color] (ruh -8, miras +₺%d)" % [rel_name, parent_age, inheritance])
+	message("[color=#8e3b3b]%s %d yaşında hayata gözlerini yumdu. Cenazede herkes onu anlattı.[/color] (ruh -8, miras +%d ZL)" % [rel_name, parent_age, inheritance])
 	var home := wealth_tier()
 	if not relationships.has("anne") and not relationships.has("baba") and home >= 2 and asset_tier("ev") < home:
 		set_asset("ev", home)
@@ -566,6 +571,29 @@ func _lose_parent(parent: String, parent_age: int) -> void:
 		else:
 			set_living("ev")
 			message("Ailenin evi elden çıktı. Artık kirada oturuyorsun; kira ve mutfak senin cebinden.")
+
+
+## Yeni hayatta isteğe bağlı başlangıç hakları: her hak bir stata +2 (eksi hak -2) olarak eklenir.
+const START_POINTS := 8
+const START_STATS := ["zeka", "sosyallik", "saglik", "ruh"]
+const START_MIN := -5
+const START_MAX := 8
+
+static func start_points_left(alloc: Dictionary) -> int:
+	var used := 0
+	for k in START_STATS:
+		used += int(alloc.get(k, 0))
+	return START_POINTS - used
+
+
+func apply_start_points(alloc: Dictionary) -> void:
+	if start_points_left(alloc) < 0:
+		return
+	for k in START_STATS:
+		var p := clampi(int(alloc.get(k, 0)), START_MIN, START_MAX)
+		if p != 0:
+			stats[k] = clampi(int(stats[k]) + p * 2, 0, 100)
+	stats_changed.emit()
 
 
 func has_parents() -> bool:
@@ -581,7 +609,7 @@ func retire() -> String:
 	if not flags.has("emekli"):
 		flags.append("emekli")
 	stats_changed.emit()
-	return "[Emekli oldun: haftalık ₺%d aylık] " % pension
+	return "[Emekli oldun: haftalık %d ZL aylık] " % pension
 
 
 func remove_rel(id: String) -> void:
@@ -717,9 +745,9 @@ func from_dict(data: Dictionary) -> void:
 		assets[k] = asset_tier(k)
 	if not data.has("family"):
 		family = { "stance": "tarafsiz", "closeness": 0, "origin": clampi(int(get_value("finans") / 20.0), 0, 4) }
-	for k in ["baglanti", "yozlasma"]:
+	for k in ["baglanti", "yozlasma", "ozsaygi"]:
 		if not hidden_stats.has(k):
-			hidden_stats[k] = 20 if k == "baglanti" else 0
+			hidden_stats[k] = 20 if k == "baglanti" else (50 if k == "ozsaygi" else 0)
 	if character_id == "":
 		character_id = ROSTER[gender][0]
 	if relationships.is_empty():
@@ -771,8 +799,12 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	hedef = {}
 	bulmaca_cozulen = 0
 	bulmaca_sira = {}
+	ders_puan = 0.0
+	ders_hafta = 0
+	son_karne = -1
+	karneler = []
 	stats = { "zeka": 50, "sosyallik": 50, "saglik": 60, "ruh": 65, "finans": int(diff()["finans"]) }
-	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40, "baglanti": 20, "yozlasma": 0 }
+	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40, "baglanti": 20, "yozlasma": 0, "ozsaygi": 50 }
 	current_week = WEEKS_PER_YEAR * 7 # oyun 7 yaşında başlıyor
 	life_stage = "dogum"
 	exam_system = "eski"

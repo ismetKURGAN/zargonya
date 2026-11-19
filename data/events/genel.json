@@ -8,24 +8,24 @@
     "probability": 0.03,
     "cooldown_weeks": 40,
     "title": "Hastalandın",
-    "description": "Ateşin 39. Herkes 'geçer bir şey olmaz' diyor.",
+    "description": "Ateşin 39. Annen kolonyayla ovuyor, komşu 'ıhlamur iç geçer' diyor, internet 'ölümcül' diyor.",
     "choices": [
       {
-        "text": "Yine de okula/işe git",
+        "text": "Yine de okula/işe git, herkese dağıt",
         "effects": {
           "saglik": -5,
           "itibar": 1
         }
       },
       {
-        "text": "Evde dinlen",
+        "text": "Evde dinlen, çorba iç, dizi izle",
         "effects": {
           "saglik": 2,
           "zeka": -1
         }
       },
       {
-        "text": "Özel doktora git",
+        "text": "Özel doktora git, muayene ücretini görünce ateşin düşsün",
         "cost": 150,
         "effects": {
           "saglik": 4
@@ -42,10 +42,10 @@
     },
     "probability": 0.0003,
     "title": "Deprem",
-    "description": "Gece 4'te yer sallandı. Bina ayakta kaldı ama şehrin bir kısmı yerle bir oldu.",
+    "description": "Gece 4'te yer sallandı. Bina ayakta kaldı ama şehrin bir kısmı yerle bir oldu. Sabah herkesin telefonunda aynı soru: 'İyi misin?'",
     "choices": [
       {
-        "text": "Gönüllü olarak yardıma koş",
+        "text": "Gönüllü olarak yardıma koş, eldiveni tak",
         "effects": {
           "saglik": -6,
           "sosyallik": 5,

@@ -10,7 +10,7 @@
       ]
     },
     "title": "Kariyer Yolunu Seç",
-    "description": "Üniversiteyi bitirdin. Diploman elinde, önünde birkaç yol var: bölümünün kapıları, akademi ya da network'ünü kullanıp kısa yoldan ilerlemek.",
+    "description": "Üniversiteyi bitirdin. Diploman elinde, cebin boş. Önünde birkaç yol var: bölümünün kapıları, akademi ya da 'network'ünü kullanıp kısa yoldan ilerlemek. Amcan üçüncüsünü öneriyor.",
     "choices": [
       {
         "text": "Mühendis olarak işe gir",
@@ -24,14 +24,14 @@
           "stat": "zeka",
           "difficulty": 50,
           "success": {
-            "text": "Bir teknoloji şirketinde mühendis oldun.",
+            "text": "Bir teknoloji şirketinde mühendis oldun. Masanın üstünde bir bitki, bitkinin üstünde sen.",
             "set_job": {
               "title": "Mühendis",
               "salary": 470
             }
           },
           "fail": {
-            "text": "Şimdilik 'teknik ressam' kadrosunda başladın.",
+            "text": "Şimdilik 'teknik ressam' kadrosundasın; maaşın da çizimlerin kadar ince.",
             "set_job": {
               "title": "Teknik ressam",
               "salary": 300
@@ -40,7 +40,7 @@
         }
       },
       {
-        "text": "Avukatlık stajına başla",
+        "text": "Avukatlık stajına başla, fotokopi makinesiyle tanış",
         "requires": {
           "flags_all": [
             "bolum_hukuk"
@@ -68,14 +68,14 @@
           "stat": "zeka",
           "difficulty": 62,
           "success": {
-            "text": "Yazılıyı geçtin! Mülakat bir ay sonra.",
+            "text": "Yazılıyı geçtin! Mülakat bir ay sonra; o bir ay boyunca kimin kimi tanıdığını öğreneceksin.",
             "schedule": {
               "weeks": 4,
               "event_id": "hakimlik_mulakat"
             }
           },
           "fail": {
-            "text": "Yazılıda elendin.",
+            "text": "Yazılıda elendin. Soruların yarısı yeni yönetmelikten çıktı; yönetmelik sınavdan iki gün önce yayımlanmış.",
             "effects": {
               "ruh": -4
             }
@@ -83,7 +83,7 @@
         }
       },
       {
-        "text": "Ücretli öğretmenlik yaparken KPSS'ye hazırlan",
+        "text": "Ücretli öğretmenlik yap, gece KPSS'ye çalış",
         "requires": {
           "flags_all": [
             "bolum_ogretmenlik"
@@ -103,7 +103,7 @@
         }
       },
       {
-        "text": "Bankada müşteri temsilcisi ol",
+        "text": "Bankada müşteri temsilcisi ol, kredi kartı sat",
         "requires": {
           "flags_all": [
             "bolum_isletme"
@@ -114,14 +114,14 @@
           "stat": "sosyallik",
           "difficulty": 50,
           "success": {
-            "text": "Bankada işe başladın. Satış hedefleri seni bekliyor.",
+            "text": "Bankada işe başladın. İlk gün hedefin belli: ayda 40 kredi kartı. Annenin de bir kartı olacak.",
             "set_job": {
               "title": "Müşteri temsilcisi",
               "salary": 360
             }
           },
           "fail": {
-            "text": "'Bölümünde çok mezun var' dediler.",
+            "text": "'Bölümünde çok mezun var' dediler; görüşmeye gelenlerin yarısı sınıf arkadaşındı.",
             "effects": {
               "ruh": -3
             }
@@ -152,12 +152,12 @@
         "torpil": 8
       },
       {
-        "text": "Normal yoldan, emek vererek akademisyenliğe çalış",
+        "text": "Normal yoldan, emekle akademisyenliğe çalış",
         "check": {
           "stat": "zeka",
           "difficulty": 65,
           "success": {
-            "text": "Kadroya kendi emeğinle girdin.",
+            "text": "Kadroya kendi emeğinle girdin; jüri bile şaşırdı.",
             "effects": {
               "itibar": 6
             },
@@ -170,7 +170,7 @@
             ]
           },
           "fail": {
-            "text": "İlan sana göre değil, başkasına 'terzi işi' açılmış. Açıkta kaldın.",
+            "text": "İlan sana göre değil; 'terzi işi' açılmış, ölçüleri başkasının. Açıkta kaldın.",
             "effects": {
               "saglik": -5
             }
@@ -184,14 +184,14 @@
           "stat": "zeka",
           "difficulty": 50,
           "success": {
-            "text": "Bir şirkette işe başladın.",
+            "text": "Bir şirkette işe başladın. Açık ofis, sınırsız çay, sınırlı maaş.",
             "set_job": {
               "title": "Uzman Yardımcısı",
               "salary": 380
             }
           },
           "fail": {
-            "text": "Aylardır CV gönderiyorsun, dönen yok.",
+            "text": "Aylardır CV gönderiyorsun; tek dönen e-posta 'başvurunuz alınmıştır'.",
             "effects": {
               "saglik": -3
             }
@@ -208,10 +208,10 @@
     "id": "academic_shortcut_consequence",
     "type": "scheduled",
     "title": "Hükümet Değişti",
-    "description": "Tam 10 yıl önce network'ünü kullanarak torpille girdiğin akademik kadro şimdi sorgulanıyor. Hükümet değişti, senin gibi torpilli atananlar inceleniyor.",
+    "description": "Tam on yıl önce torpille girdiğin akademik kadro şimdi sorgulanıyor. Hükümet değişti; dün 'referans' denilen şey bugün 'dosya'.",
     "choices": [
       {
-        "text": "Kabul et: işten çıkarıldın, sicilin daha da kirlendi",
+        "text": "Kabul et: işten çıkarıldın, sicilin de bir kat daha karardı",
         "effects": {
           "sicil": -15,
           "itibar": -10,
@@ -220,19 +220,19 @@
         "quit_job": true
       },
       {
-        "text": "Yeni iktidardaki tanıdıklarını arayıp kendini kurtarmaya çalış",
+        "text": "Yeni iktidardaki tanıdıkları ara, kendini kurtar",
         "check": {
           "stat": "sosyallik",
           "difficulty": 70,
           "success": {
-            "text": "Saf değiştirdin, kadron korundu. Ama herkes ne yaptığını biliyor.",
+            "text": "Saf değiştirdin, kadron korundu. Koridorda herkes selam veriyor, kimse gözünün içine bakmıyor.",
             "effects": {
               "itibar": -8,
               "siyasi_egilim": 30
             }
           },
           "fail": {
-            "text": "Telefonların açılmadı. İhraç edildin.",
+            "text": "Telefonların açılmadı. İhraç edildin; e-postan bile kapatıldı.",
             "effects": {
               "sicil": -25,
               "ruh": -12
@@ -256,22 +256,22 @@
     "probability": 0.03,
     "cooldown_weeks": 30,
     "title": "İş Görüşmesi",
-    "description": "Daha iyi maaşlı bir pozisyon için görüşmeye çağrıldın. İK uzmanı 'Kendinizden bahseder misiniz?' diye başladı.",
+    "description": "Daha iyi maaşlı bir pozisyon için görüşmeye çağrıldın. İK uzmanı gülümseyerek başladı: 'Beş yıl sonra kendinizi nerede görüyorsunuz?'",
     "choices": [
       {
-        "text": "Yeteneklerini anlat",
+        "text": "Yeteneklerini anlat, örneklerle",
         "check": {
           "stat": "zeka",
           "difficulty": 58,
           "success": {
-            "text": "İşi aldın, maaşın arttı.",
+            "text": "İşi aldın, maaşın arttı. Beş yıl sonrası şimdilik belirsiz.",
             "effects": {
               "itibar": 3
             },
             "salary_raise": 30
           },
           "fail": {
-            "text": "'Sizi ararız' dediler. Aramadılar.",
+            "text": "'Sizi ararız' dediler. Aramadılar; sen de aramadın.",
             "effects": {
               "saglik": -3
             }
@@ -279,19 +279,19 @@
         }
       },
       {
-        "text": "Sempatinle kazan",
+        "text": "Sempatinle kazan, futbol muhabbeti aç",
         "check": {
           "stat": "sosyallik",
           "difficulty": 58,
           "success": {
-            "text": "Müdürle aynı memleketten çıktınız, iş tamam.",
+            "text": "Müdürle aynı memleketten çıktınız, iş tamam; maaşı da hemşerilik belirledi.",
             "effects": {
               "sosyallik": 2
             },
             "salary_raise": 25
           },
           "fail": {
-            "text": "Fazla samimi buldular.",
+            "text": "Fazla samimi buldular; 'kurumsal kültüre uymaz' notu düşüldü.",
             "effects": {
               "saglik": -2
             }
@@ -299,7 +299,7 @@
         }
       },
       {
-        "text": "Torpil kullan",
+        "text": "Torpil kullan, telefonu müdürden önce amcan açsın",
         "requires": {
           "min": {
             "sosyallik": 60
@@ -322,35 +322,35 @@
     "probability": 0.03,
     "cooldown_weeks": 52,
     "title": "Mobbing",
-    "description": "Yeni müdür seni hedef aldı. Toplantılarda sözünü kesiyor, mesai sonrası iş yüklüyor.",
+    "description": "Yeni müdür seni hedef aldı. Toplantılarda sözünü kesiyor, akşam 7'de 'acil' e-posta atıyor, başarılarını kendi adına sunuyor.",
     "choices": [
       {
-        "text": "Sus, katlan",
+        "text": "Sus, katlan, dişini sık",
         "effects": {
           "ruh": -6
         }
       },
       {
-        "text": "İstifa et",
+        "text": "İstifa et, son toplantıda konuş",
         "effects": {
           "saglik": 3
         },
         "quit_job": true
       },
       {
-        "text": "Hukuki yola git",
+        "text": "Hukuki yola git, her e-postayı sakla",
         "check": {
           "stat": "zeka",
           "difficulty": 60,
           "success": {
-            "text": "Davayı kazandın, tazminat aldın.",
+            "text": "Davayı kazandın, tazminat aldın. Müdür terfi etti.",
             "effects": {
               "para": 2000,
               "itibar": 3
             }
           },
           "fail": {
-            "text": "Dava 3 yıl sürecek. Bu arada işten çıkarıldın.",
+            "text": "Dava üç yıl sürecek. Bu arada 'performans düşüklüğü'nden çıkarıldın.",
             "effects": {
               "ruh": -4
             },
@@ -374,10 +374,10 @@
     "probability": 0.12,
     "cooldown_weeks": 4,
     "title": "İş Arıyorsun",
-    "description": "Her sabah ilan sitelerine bakıyorsun. 'Deneyimli, genç, dinamik, asgari ücret' ilanları dizilmiş.",
+    "description": "Her sabah ilan sitelerine bakıyorsun. 'Genç, dinamik, 10 yıl deneyimli, beş dil bilen, asgari ücret' ilanları dizilmiş.",
     "choices": [
       {
-        "text": "Asgari ücretli ilk işe gir",
+        "text": "Asgari ücretli ilk işe gir, deneyim biriktir",
         "set_job": {
           "title": "Asgari ücretli çalışan",
           "salary": 260
@@ -387,19 +387,19 @@
         }
       },
       {
-        "text": "Alanında iyi bir iş için bekle ve başvur",
+        "text": "Alanında iyi bir iş için bekle, seçici ol",
         "check": {
           "stat": "zeka",
           "difficulty": 58,
           "success": {
-            "text": "Mülakatı geçtin!",
+            "text": "Mülakatı geçtin! Seçici olmak bu sefer işe yaradı.",
             "set_job": {
               "title": "Uzman",
               "salary": 420
             }
           },
           "fail": {
-            "text": "Bu ay da olmadı.",
+            "text": "Bu ay da olmadı; seçici olmak kirayı ödemiyor.",
             "effects": {
               "ruh": -3
             }
@@ -427,13 +427,13 @@
         ]
       },
       {
-        "text": "Kendi işini kur (kafe)",
+        "text": "Kendi işini kur: köşe başında bir kafe",
         "cost": 5000,
         "check": {
           "stat": "sans",
           "difficulty": 55,
           "success": {
-            "text": "Kafe tuttu, müdavimlerin oldu!",
+            "text": "Kafe tuttu, müdavimlerin oldu! Biri her gün aynı çayı içip dört saat oturuyor.",
             "set_job": {
               "title": "Kafe sahibi",
               "salary": 550
@@ -446,7 +446,7 @@
             ]
           },
           "fail": {
-            "text": "Kira ve vergiler yüzünden 6 ayda kapandı.",
+            "text": "Kira, vergi ve 'şirket kahvecisi' yüzünden altı ayda kepenk indi.",
             "effects": {
               "ruh": -6
             }
@@ -464,19 +464,19 @@
     "probability": 0.02,
     "cooldown_weeks": 52,
     "title": "Zam Dönemi",
-    "description": "Şirkette zam dönemi. Enflasyon maaşını eritmiş, market fişleri bunu her hafta hatırlatıyor.",
+    "description": "Şirkette zam dönemi. Enflasyon maaşını eritmiş; market fişi her hafta biraz daha uzun.",
     "choices": [
       {
-        "text": "Müdürden zam iste",
+        "text": "Müdürden zam iste, enflasyon grafiğini yanında götür",
         "check": {
           "stat": "sosyallik",
           "difficulty": 55,
           "success": {
-            "text": "Enflasyon üstü zam aldın!",
+            "text": "Enflasyon üstü zam aldın! Ertesi ay enflasyon yine üstüne çıktı.",
             "salary_raise": 30
           },
           "fail": {
-            "text": "'Şirket zor günlerden geçiyor' dedi.",
+            "text": "'Şirket zor günlerden geçiyor' dedi; yeni arabasının anahtarını masaya koyarak.",
             "salary_raise": 5,
             "effects": {
               "ruh": -2
@@ -485,7 +485,7 @@
         }
       },
       {
-        "text": "Sessiz kal",
+        "text": "Sessiz kal, şükret",
         "salary_raise": 10
       }
     ]
@@ -503,7 +503,7 @@
     },
     "probability": 0.004,
     "title": "Yurt Dışı Teklifi",
-    "description": "Yabancı bir şirket sana iş teklif etti. Maaş, Zargonya'dakinin beş katı. Annen ağlıyor.",
+    "description": "Yabancı bir şirket sana iş teklif etti. Maaş Zargonya'dakinin beş katı. Annen ağlıyor, baban 'gitme' derken gözleri 'git' diyor.",
     "choices": [
       {
         "text": "Git",
@@ -512,8 +512,7 @@
           "saglik": -2,
           "egitim_kalitesi": -1,
           "rel:anne": -15,
-          "rel:arkadas": -15,
-          "rel:partner": -20
+          "rel:arkadas": -15
         },
         "set_job": {
           "title": "Yurt dışında mühendis",
@@ -522,13 +521,118 @@
         "set_living": "ev",
         "set_flags": [
           "yurt_disi"
-        ]
+        ],
+        "requires": {
+          "no_rel": [
+            "partner"
+          ]
+        }
       },
       {
-        "text": "Kal, ülkene katkı yap",
+        "text": "Git; sevgilinle ayrılmayı göze al",
+        "effects": {
+          "sosyallik": -10,
+          "saglik": -2,
+          "egitim_kalitesi": -1,
+          "rel:anne": -15,
+          "rel:arkadas": -15,
+          "ruh": -6
+        },
+        "set_job": {
+          "title": "Yurt dışında mühendis",
+          "salary": 1500
+        },
+        "set_living": "ev",
+        "set_flags": [
+          "yurt_disi"
+        ],
+        "requires": {
+          "has_rel": [
+            "partner"
+          ],
+          "flags_none": [
+            "evli"
+          ]
+        },
+        "remove_rel": "partner"
+      },
+      {
+        "text": "Eşinle birlikte git, yeni bir hayat kurun",
+        "effects": {
+          "sosyallik": -8,
+          "saglik": -2,
+          "egitim_kalitesi": -1,
+          "rel:anne": -15,
+          "rel:partner": 5
+        },
+        "set_job": {
+          "title": "Yurt dışında mühendis",
+          "salary": 1500
+        },
+        "set_living": "ev",
+        "set_flags": [
+          "yurt_disi"
+        ],
+        "requires": {
+          "flags_all": [
+            "evli"
+          ]
+        },
+        "schedule": {
+          "weeks": 40,
+          "event_id": "gurbette_gecimsizlik"
+        }
+      },
+      {
+        "text": "Kal, ülkene katkı yap (ülke henüz fark etmedi)",
         "effects": {
           "itibar": 3,
           "sosyallik": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "gurbette_gecimsizlik",
+    "type": "scheduled",
+    "title": "Gurbette Geçimsizlik",
+    "description": "Yabancı şehirde ikiniz bir odaya sıkıştınız: dil yok, akraba yok, kavga ettiğinizde kapıyı çarpıp gidecek bir anne evi yok. {partner} bir akşam bavulu kapının önüne koydu.",
+    "choices": [
+      {
+        "text": "Ayrılmayı kabul et",
+        "remove_rel": "partner",
+        "clear_flags": [
+          "evli"
+        ],
+        "effects": {
+          "ruh": -10,
+          "ozsaygi": -3,
+          "finans": -6
+        }
+      },
+      {
+        "text": "Son bir kez konuşmayı dene",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 75,
+          "success": {
+            "text": "Sabaha kadar konuştunuz. Bavul yine kapıda ama bu sefer içi boş.",
+            "effects": {
+              "ruh": -2,
+              "rel:partner": 6
+            }
+          },
+          "fail": {
+            "text": "Konuştukça kırıldınız. Ertesi hafta avukat aradı.",
+            "remove_rel": "partner",
+            "clear_flags": [
+              "evli"
+            ],
+            "effects": {
+              "ruh": -12,
+              "finans": -8
+            }
+          }
         }
       }
     ]

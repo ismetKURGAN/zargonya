@@ -33,7 +33,7 @@ func _define() -> void:
 		{ "id": "icralik", "name": "İcra Memuru Tanıdık", "desc": "İcralık ol.", "ending": false, "check": func(): return s.flags.has("icralik") },
 		{ "id": "beyin_gocu", "name": "Beyin Göçü", "desc": "Yurt dışına göç et.", "ending": false, "check": func(): return s.flags.has("yurt_disi") },
 		{ "id": "tarih", "name": "Tarihe Tanıklık", "desc": "Bir iktidar değişimi gör.", "ending": false, "check": func(): return s.government_changes >= 1 },
-		{ "id": "kripto", "name": "Kripto Balinası", "desc": "Kripto portföyün ₺20.000 (bugünün parasıyla) üstüne çıksın.", "ending": false, "check": func(): return float(s.investments.get("kripto", 0.0)) >= s.scaled(20000) },
+		{ "id": "kripto", "name": "Kripto Balinası", "desc": "Kripto portföyün 20.000 ZL (bugünün parasıyla) üstüne çıksın.", "ending": false, "check": func(): return float(s.investments.get("kripto", 0.0)) >= s.scaled(20000) },
 		{ "id": "viral", "name": "Bir Günlük Ünlü", "desc": "Sosyal medyada viral ol.", "ending": false, "check": func(): return s.flags.has("viral") },
 		{ "id": "terapi", "name": "Yardım İstemek Cesarettir", "desc": "Terapiye git.", "ending": false, "check": func(): return s.flags.has("terapi") },
 		{ "id": "dahi", "name": "Mahallenin Dâhisi", "desc": "Zekan 90'a ulaşsın.", "ending": false, "check": func(): return s.get_value("zeka") >= 90 },
@@ -41,7 +41,7 @@ func _define() -> void:
 		{ "id": "borcsuz", "name": "Borçsuz Yaşam", "desc": "30 yaşına borçsuz ve artıda gel.", "ending": true, "check": func(): return s.loans.is_empty() and s.money > 0 and not s.flags.has("icralik") },
 		{ "id": "sosyal", "name": "Sosyal Kelebek", "desc": "Hayatını en az 3 arkadaşla bitir.", "ending": true, "check": func(): return _count_friends() >= 3 },
 		{ "id": "zor_mod", "name": "Zargonya'da Hayatta Kalmak", "desc": "'Zargonya Gerçekleri' zorluğunda sona ulaş.", "ending": true, "check": func(): return s.difficulty == "gercekler" },
-		{ "id": "ceyrek_milyon", "name": "Çeyrek Milyon", "desc": "Para + yatırımların ₺250.000'i geçsin.", "ending": false, "check": func(): return s.money + s.portfolio_value() >= 250000 },
+		{ "id": "ceyrek_milyon", "name": "Çeyrek Milyon", "desc": "Para + yatırımların 250.000 ZL'yi geçsin.", "ending": false, "check": func(): return s.money + s.portfolio_value() >= 250000 },
 	]
 
 

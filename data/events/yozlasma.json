@@ -3,10 +3,10 @@
     "id": "torpil_talebi",
     "type": "manual",
     "title": "Torpil İste",
-    "description": "{patron} 'bir telefonla hallederim' diyor. Bağlantıların sağlam ama karşılığında bir şey değişecek: borçlu kalacaksın, aranız biraz yıpranacak ve kendine bakışın da eskisi gibi olmayabilir.",
+    "description": "{patron} 'bir telefonla hallederim' diyor ve telefonu cebinden çıkarıyor bile. Bağlantılar sağlam ama karşılığında bir şey değişecek: borçlu kalacaksın, aranız yıpranacak ve aynaya bakışın da eskisi gibi olmayabilir.",
     "choices": [
       {
-        "text": "Okulda kayırılmak için araya girsin (sınavda avantaj)",
+        "text": "Okulda kayrılmak için araya girsin (sınavda avantaj)",
         "requires": { "stages": ["ilkokul", "ortaokul", "lise"] },
         "torpil": 6,
         "set_flags": ["sizdirilmis_soru", "torpil_kullandi"],
@@ -20,7 +20,7 @@
         "effects": { "para": 400, "finans": 3 }
       },
       {
-        "text": "Bir kadroya yerleştirsin",
+        "text": "Bir kadroya yerleştirsin, liyakat sonra gelir",
         "requires": { "has_job": false, "min_age": 18, "max_age": 64 },
         "torpil": 9,
         "set_flags": ["torpilli_is", "torpil_kullandi", "memur", "torpilli_memur"],
@@ -37,7 +37,7 @@
         "effects": { "itibar": -2 }
       },
       {
-        "text": "Vazgeç, kendi yolumu kendim açarım",
+        "text": "Vazgeç, kendi yolumu kendim açarım (uzun yol)",
         "effects": { "ruh": 2 }
       }
     ]
@@ -49,15 +49,15 @@
     "cooldown_weeks": 52,
     "conditions": { "min_age": 16 },
     "title": "Uzak Akrabanın Düğünü",
-    "description": "Masada belediyeden biri, bir bankanın şube müdürü ve 'her işi bilen' bir emlakçı var. Kartvizitler havada uçuşuyor.",
+    "description": "Uzak akrabanın düğünündesin. Masada belediyeden biri, bir bankanın şube müdürü ve 'her işi bilen' bir emlakçı var. Kartvizitler havada, halaylar arasında uçuşuyor.",
     "choices": [
       {
-        "text": "Masaları tek tek dolaş, numara topla",
+        "text": "Masaları tek tek dolaş, numara topla, gelini unut",
         "baglanti": 6,
         "effects": { "sosyallik": 2, "saglik": -1 }
       },
       {
-        "text": "Köşede oturup pastanı ye",
+        "text": "Köşede oturup pastanı ye, çerezleri bitir",
         "effects": { "ruh": 1 }
       }
     ]
@@ -69,7 +69,7 @@
     "cooldown_weeks": 104,
     "conditions": { "stages": ["ortaokul", "lise", "universite"] },
     "title": "Sızdırılmış Sorular",
-    "description": "Sınıfta bir dosya dolaşıyor: 'Sınavın soruları, garanti.' Fiyatı belli, sessizliği pazarlıklı.",
+    "description": "Sınıfta bir dosya dolaşıyor: 'Sınavın soruları, garanti.' Fiyatı belli, sessizliği pazarlıklı. Dosyanın köşesinde garip bir dershanenin logosu var.",
     "choices": [
       {
         "text": "Parayı ver, dosyayı al",
@@ -78,12 +78,12 @@
         "check": {
           "stat": "sans",
           "difficulty": 45,
-          "success": { "text": "Sorular gerçekmiş.", "set_flags": ["sizdirilmis_soru"] },
-          "fail": { "text": "Öğretmen dosyayı yakaladı, adın tutanağa geçti.", "effects": { "sicil": -15, "itibar": -6 } }
+          "success": { "text": "Sorular gerçekmiş. Bu ülkede bazı sorular hep önceden bilinir.", "set_flags": ["sizdirilmis_soru"] },
+          "fail": { "text": "Öğretmen dosyayı yakaladı; adın tutanakta, dershanenin adı hiçbir yerde.", "effects": { "sicil": -15, "itibar": -6 } }
         }
       },
       {
-        "text": "Yetkililere haber ver",
+        "text": "Yetkililere haber ver (yetkili kim, kimse bilmiyor)",
         "effects": { "itibar": 4, "sosyallik": -4, "ruh": 2 }
       },
       {
@@ -99,7 +99,7 @@
     "cooldown_weeks": 52,
     "conditions": { "min_age": 18 },
     "title": "Hastane Sırası",
-    "description": "Randevu üç ay sonraya. Koridordaki görevli fısıldıyor: 'Bir çay parası verirsen yarına sıkıştırırım.'",
+    "description": "Randevu üç ay sonraya. Koridordaki görevli fısıldıyor: 'Bir çay parası verirsen yarına sıkıştırırım.' Çay pahalı bir içecekmiş.",
     "choices": [
       {
         "text": "Çay parasını uzat",
@@ -108,7 +108,7 @@
         "effects": { "saglik": 3 }
       },
       {
-        "text": "Sıranı bekle",
+        "text": "Sıranı bekle, ağrına sabret",
         "effects": { "saglik": -3, "ruh": -1 }
       },
       {
@@ -126,10 +126,10 @@
     "cooldown_weeks": 52,
     "conditions": { "min_age": 18, "has_asset": "araba" },
     "title": "Trafik Çevirmesi",
-    "description": "Hız sınırını biraz aşmışsın. Memur cezayı yazmadan önce duruyor, bekliyor.",
+    "description": "Hız sınırını biraz aşmışsın. Memur cezayı yazmadan önce duruyor, bekliyor; ruhsatına değil, cüzdanına bakıyor.",
     "choices": [
       {
-        "text": "Cezayı öde",
+        "text": "Cezayı öde, makbuzu çerçevelet",
         "cost": 120
       },
       {
@@ -140,7 +140,7 @@
           "stat": "sans",
           "difficulty": 40,
           "success": { "text": "Memur gülümsedi, 'iyi yolculuklar' dedi." },
-          "fail": { "text": "Yanlış memur. Hem ceza hem tutanak.", "cost": 200, "effects": { "sicil": -12 } }
+          "fail": { "text": "Yanlış memur. Hem ceza hem tutanak, bir de nasihat.", "cost": 200, "effects": { "sicil": -12 } }
         }
       },
       {
@@ -156,7 +156,7 @@
     "cooldown_weeks": 104,
     "conditions": { "min_age": 24, "has_job": true },
     "title": "Evrak Masası",
-    "description": "Bir izin belgesi aylardır bekliyor. Memur dosyayı kaldırıyor: 'Bu işler biraz hızlandırılabilir aslında.'",
+    "description": "Bir izin belgesi aylardır bekliyor. Memur dosyayı kaldırıp tartar gibi tutuyor: 'Bu işler biraz hızlandırılabilir aslında.'",
     "choices": [
       {
         "text": "Zarfı masaya bırak",
@@ -166,7 +166,7 @@
         "effects": { "itibar": 1 }
       },
       {
-        "text": "Bekle, kurallara göre olsun",
+        "text": "Bekle, kurallara göre olsun (aylarca)",
         "effects": { "ruh": -2, "itibar": 2 }
       }
     ]
@@ -178,7 +178,7 @@
     "cooldown_weeks": 156,
     "conditions": { "min_age": 27, "has_job": true, "min": { "baglanti": 30 } },
     "title": "İhale Komisyonu",
-    "description": "Bir firma sahibi seni yemeğe çağırdı. 'Komisyonda bir imzan yeter, gerisini biz düşünürüz.' Masanın altından bir çanta uzanıyor.",
+    "description": "Bir firma sahibi seni yemeğe çağırdı. 'Komisyonda bir imzan yeter, gerisini biz düşünürüz.' Masanın altından bir çanta uzanıyor; çanta ağır.",
     "choices": [
       {
         "text": "Çantayı al, imzayı at",
@@ -188,11 +188,11 @@
           "stat": "sans",
           "difficulty": 35,
           "success": { "text": "Kimse bir şey sormadı. Şimdilik." },
-          "fail": { "text": "Müfettişler dosyayı açtı. Adın listede.", "set_flags": ["sicil_lekeli"], "effects": { "sicil": -25, "itibar": -10 } }
+          "fail": { "text": "Müfettişler dosyayı açtı. Adın listede, çantanın fotoğrafı ekte.", "set_flags": ["sicil_lekeli"], "effects": { "sicil": -25, "itibar": -10 } }
         }
       },
       {
-        "text": "Reddet ve masadan kalk",
+        "text": "Reddet ve masadan kalk, tatlıyı bekleme",
         "effects": { "itibar": 4, "ruh": 3, "baglanti": -4 }
       }
     ]
@@ -206,8 +206,8 @@
     "title": "Vicdanın Sustu",
     "description": "Eskiden bir zarf uzatırken elin titrerdi. Şimdi 'herkes yapıyor' cümlesi ağzından kendiliğinden çıkıyor. Torpil ve rüşvet artık uykunu kaçırmıyor.",
     "choices": [
-      { "text": "Sistem böyle", "effects": { "itibar": -2 } },
-      { "text": "Aynaya uzun uzun bak", "effects": { "ruh": -2 } }
+      { "text": "Sistem böyle, ben mi düzelteceğim", "effects": { "itibar": -2 } },
+      { "text": "Aynaya uzun uzun bak, gözlerini kaçırma", "effects": { "ruh": -2 } }
     ]
   }
 ]

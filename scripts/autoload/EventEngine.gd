@@ -53,6 +53,7 @@ func check_events() -> Array:
 	var week := GameState.current_week
 
 	GameState.update_makam()
+	_track_study()
 	_apply_weekly_plan(age)
 	Economy.weekly(age)
 	_apply_relationship_drift()
@@ -69,6 +70,8 @@ func check_events() -> Array:
 		triggered.append(Politics.build_election_event())
 		GameState.next_election_week = week + GameState.WEEKS_PER_YEAR * Politics.ELECTION_INTERVAL_YEARS
 
+	if is_school() and GameState.ders_hafta >= KARNE_WEEKS:
+		triggered.append(build_karne_event())
 	triggered.append_array(_check_scheduled(week))
 	triggered.append_array(_check_milestones_and_decisions(age))
 	triggered.append_array(_check_random(age))
@@ -167,6 +170,87 @@ const FOCUS_OPTIONS := {
 }
 
 
+# --- Karne ----------------------------------------------------------------
+## Okul yıllarında her dönem (26 hafta) karne gelir. Not, dönem boyunca haftalık planda derse
+## ayrılan blokların oranına ve zekaya göre 0-100 arası hesaplanır.
+const KARNE_WEEKS := 26
+const SCHOOL_STAGES := ["ilkokul", "ortaokul", "lise"]
+const TESEKKUR := 70
+const TAKDIR := 85
+
+
+func is_school() -> bool:
+	return SCHOOL_STAGES.has(GameState.life_stage)
+
+
+func _track_study() -> void:
+	if not is_school():
+		return
+	GameState.ders_hafta += 1
+	GameState.ders_puan += GameState.weekly_plan.count("ders")
+
+
+## Bu dönem derse ayrılan zamanın oranı (0-1).
+func study_ratio() -> float:
+	var s := GameState
+	return clampf(s.ders_puan / maxf(1.0, s.ders_hafta * 2.0), 0.0, 1.0)
+
+
+## Rastgelelik olmadan beklenen karne notu (plan panelindeki tahmin için).
+func karne_estimate() -> int:
+	return clampi(roundi(25.0 + 60.0 * study_ratio() + (GameState.get_value("zeka") - 50) * 0.5), 0, 100)
+
+
+static func karne_band(score: int) -> String:
+	if score >= TAKDIR:
+		return "takdir"
+	if score >= TESEKKUR:
+		return "tesekkur"
+	return "orta" if score >= 50 else "kotu"
+
+
+func build_karne_event() -> Dictionary:
+	var s := GameState
+	var score := clampi(karne_estimate() + _rng.randi_range(-4, 4), 0, 100)
+	var ratio := roundi(study_ratio() * 100)
+	s.ders_hafta = 0
+	s.ders_puan = 0.0
+	s.son_karne = score
+	s.karneler.append(score)
+	var band := karne_band(score)
+	var head := "Karneni açtın: ortalaman %d. (Bu dönem zamanının %%%d'ini derse ayırdın.)\n\n" % [score, ratio]
+	var ev := { "id": "karne", "type": "scheduled", "title": "Karne Günü", "karne": score, "band": band }
+	match band:
+		"takdir":
+			ev["description"] = head + "Öğretmen adını okurken 'takdir' kelimesini özellikle uzattı. Karnenin arasında kalın, parlak bir kâğıt var: TAKDİR BELGESİ. Komşu teyzenin oğlu teşekkür almış."
+			ev["choices"] = [
+				{ "text": "Eve koş, babana göster", "effects": { "ruh": 4, "itibar": 2, "rel:baba": 4, "para": 50 }, "set_flags": ["takdir_aldi"] },
+				{ "text": "Komşu teyzeye 'tesadüfen' göster", "effects": { "sosyallik": 2, "itibar": 3, "ruh": 2 }, "set_flags": ["takdir_aldi"] },
+			]
+		"tesekkur":
+			ev["description"] = head + "Teşekkür belgesi! Takdire az kaldı; annen 'az kalmış, az' diye üç kere söyledi, sonra yine de sarıldı."
+			ev["choices"] = [
+				{ "text": "Belgeyi buzdolabına as", "effects": { "ruh": 3, "rel:anne": 3 } },
+				{ "text": "'Gelecek dönem kesin takdir' diye söz ver", "effects": { "zeka": 1, "ruh": 1 } },
+			]
+		"orta":
+			ev["description"] = head + "Belge yok. Baban 'idare eder' dedi, annen 'komşunun kızı takdir almış' dedi. İkisi de aynı anda içini çekti."
+			ev["choices"] = [
+				{ "text": "Karneyi göster, 'gelecek dönem çalışacağım' de", "effects": { "zeka": 1, "ruh": -1 } },
+				{ "text": "Karneyi çantanın en dibine katla", "effects": { "ruh": -1, "sosyallik": 1 } },
+			]
+		_:
+			ev["description"] = head + "Karnede kırmızıyla yazılmış notlar var; öğretmen alt köşeye 'Veli toplantısına bekliyoruz' diye not düşmüş."
+			ev["choices"] = [
+				{ "text": "Karneyi babana göster, kaderine razı ol", "effects": { "ruh": -4, "rel:baba": -3 } },
+				{ "text": "Karneyi 'kaybettiğini' söyle", "effects": { "sicil": -2, "sosyallik": 1, "ozsaygi": -2 } },
+				{ "text": "Veli imzasını kendin at", "check": { "stat": "sans", "difficulty": 50,
+					"success": { "text": "Kimse fark etmedi. İmzan babanınkinden güzel bile.", "effects": { "sicil": -1 } },
+					"fail": { "text": "Öğretmen imzayı tanıdı; baban okula çağrıldı.", "effects": { "sicil": -4, "rel:baba": -5, "ruh": -3 } } } },
+			]
+	return ev
+
+
 ## İki blokluk haftalık planı uygular (blok başına yılda ~+4).
 func _apply_weekly_plan(age: int) -> void:
 	var s := GameState
@@ -184,6 +268,9 @@ func _apply_weekly_plan(age: int) -> void:
 			s.modify_stat("baglanti", 1)
 	if not s.weekly_plan.has("dinlen") and _rng.randf() < 0.06:
 		s.modify_stat("saglik", -1)
+	# Özsaygısı dibe vurmuş biri kendini iyi hissetmekte zorlanır.
+	if s.get_value("ozsaygi") < 25 and _rng.randf() < 0.05:
+		s.modify_stat("ruh", -1)
 	if not (s.weekly_plan.has("dinlen") or s.weekly_plan.has("iliski") or s.weekly_plan.has("sosyal")) and _rng.randf() < 0.06:
 		s.modify_stat("ruh", -1)
 	# Yetişkinlikte arkadaşlıklar emek ister: sosyalleşmeyen biri yavaş yavaş çevresini kaybeder.
@@ -473,6 +560,11 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 
 
 ## Mini oyun sonucu gibi, bir seçeneğe bağlı olmayan ek sonucu uygular.
+## Arayüz cesaret / kader mini oyununu kendisi oynattıysa true yapar; yoksa (simülasyon, testler)
+## motor sonucu kendisi zar atarak seçer.
+var mini_handled := false
+
+
 func apply_extra(outcome: Dictionary) -> String:
 	var text := String(outcome.get("text", ""))
 	return (text + " " + _apply_outcome(outcome)).strip_edges()
@@ -481,6 +573,26 @@ func apply_extra(outcome: Dictionary) -> String:
 func _apply_outcome(choice: Dictionary) -> String:
 	var s := GameState
 	var result := ""
+	if choice.has("rastgele"):
+		var opts: Array = choice["rastgele"]
+		var total := 0.0
+		for o in opts:
+			total += float(o.get("agirlik", 1.0))
+		var r := _rng.randf() * total
+		for o in opts:
+			r -= float(o.get("agirlik", 1.0))
+			if r <= 0.0:
+				result += String(o.get("text", "")) + " " + _apply_outcome(o)
+				break
+	if (choice.has("cesaret") or choice.has("kader")) and not mini_handled:
+		var o: Dictionary
+		if choice.has("cesaret"):
+			o = choice["cesaret"]["success" if _rng.randf() < 0.5 else "fail"]
+		else:
+			var cards: Array = choice["kader"]
+			o = cards[_rng.randi() % cards.size()]
+		result += apply_extra(o) + " "
+	mini_handled = false
 	if choice.has("hayal"):
 		Goals.set_dream(String(choice["hayal"]))
 		result += "[Hayalin: %s] " % Goals.dream_title()
@@ -501,28 +613,28 @@ func _apply_outcome(choice: Dictionary) -> String:
 			c = int(round(c * price_factor))
 			price_factor = 1.0
 		s.add_money(-c)
-		result += "(-₺%d) " % c
+		result += "(-%d ZL) " % c
 
 	if choice.has("invest"):
 		for k in choice["invest"].keys():
 			var amount := s.scaled(choice["invest"][k])
 			if Economy.invest(k, amount):
-				result += "[%s yatırımı: ₺%d] " % [Economy.INVEST_NAMES.get(k, k), amount]
+				result += "[%s yatırımı: %d ZL] " % [Economy.INVEST_NAMES.get(k, k), amount]
 
 	if choice.get("sell_all", false):
-		result += "[Portföy bozduruldu: +₺%d] " % Economy.sell_all()
+		result += "[Portföy bozduruldu: +%d ZL] " % Economy.sell_all()
 
 	if choice.has("add_loan"):
 		var ln: Dictionary = choice["add_loan"]
 		Economy.add_loan(ln.get("name", "Kredi"), int(ln.get("weekly", 100)), int(ln.get("weeks", 52)))
-		result += "[%s: %d hafta boyunca ₺%d/hafta] " % [ln.get("name", "Kredi"), int(ln.get("weeks", 52)), s.scaled(ln.get("weekly", 100))]
+		result += "[%s: %d hafta boyunca %d ZL/hafta] " % [ln.get("name", "Kredi"), int(ln.get("weeks", 52)), s.scaled(ln.get("weekly", 100))]
 
 	if choice.has("sell_asset"):
 		var kind := String(choice["sell_asset"])
 		var sold_name := s.asset_name(kind)
 		var got := s.sell_asset(kind)
 		if got > 0:
-			result += "[%s satıldı: +₺%d] " % [sold_name, got]
+			result += "[%s satıldı: +%d ZL] " % [sold_name, got]
 
 	if choice.has("set_asset"):
 		for k in choice["set_asset"].keys():
@@ -552,11 +664,13 @@ func _apply_outcome(choice: Dictionary) -> String:
 		s.add_flag("kayirdi")
 		if s.kayirma >= 3:
 			s.add_flag("dayi")
+		s.modify_stat("ozsaygi", -2)
 		result += "[Araya girdin: bugüne dek kayırdıkların %d] " % s.kayirma
 	if choice.has("reddet"):
 		s.reddetme += int(choice["reddet"])
 		if s.reddetme >= 3 and s.kayirma == 0:
 			s.add_flag("eyvallahsiz")
+		s.modify_stat("ozsaygi", 2)
 		result += "[Torpil talebini geri çevirdin] "
 	if choice.has("family_closeness"):
 		s.family["closeness"] = clampi(int(s.family.get("closeness", 0)) + int(choice["family_closeness"]), 0, 100)
@@ -571,7 +685,7 @@ func _apply_outcome(choice: Dictionary) -> String:
 		if stat_key == "para":
 			var amount := s.scaled(delta)
 			s.add_money(amount)
-			parts.append("₺%+d" % amount)
+			parts.append("%+d ZL" % amount)
 		elif String(stat_key).begins_with("rel:"):
 			var rid: String = s.resolve_rel(String(stat_key).substr(4))
 			if s.relationships.has(rid):
@@ -601,7 +715,7 @@ func _apply_outcome(choice: Dictionary) -> String:
 	if choice.has("set_job"):
 		var sj: Dictionary = choice["set_job"]
 		s.job = { "title": sj.get("title", "Çalışan"), "salary": s.scaled(sj.get("salary", 300)) }
-		result += "[İş: %s, ₺%d/hafta] " % [s.job["title"], s.job["salary"]]
+		result += "[İş: %s, %d ZL/hafta] " % [s.job["title"], s.job["salary"]]
 
 	if choice.get("quit_job", false):
 		s.job = { "title": "", "salary": 0 }
@@ -609,7 +723,7 @@ func _apply_outcome(choice: Dictionary) -> String:
 
 	if choice.has("salary_raise") and int(s.job.get("salary", 0)) > 0:
 		s.job["salary"] = int(int(s.job["salary"]) * (1.0 + int(choice["salary_raise"]) / 100.0))
-		result += "[Maaş: ₺%d/hafta] " % s.job["salary"]
+		result += "[Maaş: %d ZL/hafta] " % s.job["salary"]
 
 	if choice.has("rent_increase"):
 		s.rent_extra += s.scaled(choice["rent_increase"])
@@ -671,6 +785,22 @@ func _run_exam(exam: String) -> String:
 			score = score * 0.85 + s.get_value("sosyallik") * 0.15
 	if s.flags.has("sizdirilmis_soru"):
 		score += 8
+	# Garip dershanenin 'bildiği' sorular (yalnızca üniversite sınavında).
+	var sorulu := exam == "yks" and s.flags.has("sorulu_dershane")
+	if sorulu:
+		score += 15
+	# Karneler: okul boyunca nasıl çalıştığın sınavda da konuşur.
+	var karne_text := ""
+	if exam != "kpss" and not s.karneler.is_empty():
+		var recent: Array = s.karneler.slice(maxi(0, s.karneler.size() - 4))
+		var avg := 0.0
+		for k in recent:
+			avg += float(k)
+		avg /= recent.size()
+		var kb := 4 if avg >= TAKDIR else (2 if avg >= TESEKKUR else (-3 if avg < 50 else 0))
+		score += kb
+		if kb != 0:
+			karne_text = "Karnelerin %+d. " % kb
 	if s.flags.has("gun_dinc"):
 		score += 3
 	if s.flags.has("gun_tekrar"):
@@ -682,7 +812,9 @@ func _run_exam(exam: String) -> String:
 	s.flags.erase("sinav_soku")
 	s.flags.erase("sizdirilmis_soru")
 
-	var quiz_text := "Sınav bulmacası %+d. " % quiz if quiz != 0 else ""
+	var quiz_text := ("Sınav bulmacası %+d. " % quiz if quiz != 0 else "") + karne_text
+	if sorulu:
+		quiz_text += "Soruların yarısını dershanede 'çalışmıştın'. "
 	if exam == "kpss":
 		return quiz_text + _resolve_kpss(score)
 
@@ -706,6 +838,9 @@ func _run_exam(exam: String) -> String:
 			tier = "yok"
 		s.add_flag("uni_" + tier)
 		s.life_stage = "calisma" if tier == "yok" else "universite"
+		# Üniversite ancak beşte bir ihtimalle ailenin şehrinde çıkar.
+		if tier != "yok" and _rng.randf() < 0.2:
+			s.add_flag("uni_aile_yakin")
 	var names := { "iyi": "İyi", "orta": "Orta", "kotu": "Kötü", "yok": "Yerleşemedin" }
 	return quiz_text + "Puanın: %d → %s" % [int(score), names.get(tier, tier)]
 
@@ -735,7 +870,7 @@ func _resolve_kpss(score: float) -> String:
 		s.job = { "title": "Öğretmen" if ogretmen else "Devlet memuru", "salary": s.scaled(380 if ogretmen else 360) }
 		s.add_flag("memur")
 		s.life_stage = "kariyer"
-		text += " [İş: %s, ₺%d/hafta]" % [s.job["title"], s.job["salary"]]
+		text += " [İş: %s, %d ZL/hafta]" % [s.job["title"], s.job["salary"]]
 	else:
 		s.add_flag("kpss_kaybetti")
 	return text

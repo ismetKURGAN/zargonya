@@ -4,10 +4,10 @@
     "type": "milestone",
     "trigger_age": 7,
     "title": "Okula Başlıyorsun",
-    "description": "Zargonya'da 7 yaşına bastın ve ilkokula başlama zamanı geldi. Yeni bir hayatın kapıları açılıyor.",
+    "description": "Zargonya'da 7 yaşına bastın ve ilkokula başlama zamanı geldi. Yeni bir hayatın kağıtlarını katla",
     "choices": [
       {
-        "text": "Heyecanla okula başla",
+        "text": "Eğitim sisteminin arasına sen de karış",
         "effects": {
           "sosyallik": 2
         },
@@ -20,10 +20,10 @@
     "type": "milestone",
     "trigger_age": 11,
     "title": "Ortaokula Geçiş",
-    "description": "İlkokulu bitirdin, ortaokul yılların başlıyor.",
+    "description": "İlkokulu bitirdin, hükümet politikaları ile eğitilmeye başla",
     "choices": [
       {
-        "text": "Devam et",
+        "text": "Teneffüs zili artık daha az çalıyor; devam et",
         "effects": {},
         "set_life_stage": "ortaokul"
       }
@@ -34,10 +34,10 @@
     "type": "milestone",
     "trigger_age": 13,
     "title": "Sınav Sistemi Değişti!",
-    "description": "Tam 8. sınıfa geldiğinde Zargonya Eğitim Bakanlığı sınav sistemini baştan değiştirdi. Artık sosyal aktiviteler ve network de bir şekilde değerlendiriliyor; ama sınavdan net puan almak eskisinden daha zor.",
+    "description": "Tam 8. sınıfa geldiğinde Zargonya Eğitim Bakanlığı sınav sistemini yine baştan değiştirdi. Bakan 'bu son değişiklik' dedi; geçen bakan da öyle demişti. Artık network de puanlanıyormuş, nasıl puanlanacağını kimse bilmiyor.",
     "choices": [
       {
-        "text": "Yeni sisteme uyum sağlamaya çalış",
+        "text": "Yeni sistemi anlamaya çalış (bakanlık da çalışıyor)",
         "effects": {
           "sosyallik": 3
         },
@@ -56,10 +56,10 @@
     },
     "probability": 0.015,
     "title": "Sınav Günü Şoku",
-    "description": "Sınava gireceğin okulun tam karşısında yol/tadilat çalışması var. Gürültüden bir türlü konsantre olamadın.",
+    "description": "Sınava gireceğin okulun tam karşısında belediye kaldırım söküyor. Seçimden önce döşenen kaldırım, seçimden sonra sökülüyor. Kompresör sesi beynine işliyor.",
     "choices": [
       {
-        "text": "Yine de elinden geleni yap",
+        "text": "Kulaklarını tıka, ne yapsan boş",
         "effects": {
           "saglik": -2
         },
@@ -74,10 +74,10 @@
     "type": "decision",
     "trigger_age": 14,
     "title": "Lise Yerleştirme Sınavı (LGS)",
-    "description": "Liseye yerleşmek için sınava giriyorsun. Sonucun; zekana, biraz da şansına bağlı. Nasıl bir strateji izlemek istersin?",
+    "description": "Liseye yerleşmek için sınava giriyorsun. Sonucun zekana, şansına ve o sabah kaldırımı söküp sökmediklerine bağlı. Stratejin ne?",
     "choices": [
       {
-        "text": "Son ana kadar sıkı çalış (riskli ama yüksek potansiyel)",
+        "text": "Otur ve sıkıntıdan patlayana kadar ders çalış (riskli ama yüksek potansiyel)",
         "effects": {
           "zeka": 5,
           "saglik": -5,
@@ -86,7 +86,7 @@
         "exam": "lgs"
       },
       {
-        "text": "Dengeli git, sosyal hayatı da ihmal etme",
+        "text": "Dengeli git, arada kaytarmaktan sorun olmaz",
         "effects": {
           "sosyallik": 5,
           "zeka": -2
@@ -94,19 +94,19 @@
         "exam": "lgs"
       },
       {
-        "text": "Sakin kal, sınav sabahı iyi kahvaltı yap",
+        "text": "Sakin ol, sınav sabahı sucuklu yumurta ye.",
         "check": {
           "stat": "saglik",
           "difficulty": 55,
           "success": {
-            "text": "Kafan berraktı.",
+            "text": "Kafan tertemizdi, sucuk da yerini buldu.",
             "effects": {
               "zeka": 4
             },
             "exam": "lgs"
           },
           "fail": {
-            "text": "Gece uyuyamadın, sınavda kafan durdu.",
+            "text": "Gece tavanı saydın, sınavda soruları saydın; ikisini de bitiremedin.",
             "effects": {
               "zeka": -4
             },
@@ -120,10 +120,10 @@
       "energy": 3,
       "yer": "okul",
       "sabah": {
-        "description": "Alarm çaldı. Kalemler, kimlik, giriş belgesi masanın üstünde. Midende bir düğüm var.",
+        "description": "Alarm çaldı. Kimlik, giriş belgesi masanın üstünde. Annen üçüncü kez 'kimliğini aldın mı' diye soruyor.",
         "choices": [
           {
-            "text": "Erken kalk, kahvaltını yap, yürüyerek git",
+            "text": "Erken kalk, kahvaltını yap, yürüyerek git ve kalemleri evde bırak zaten sınavda verecekler. Her duyduğuna inanma, kuzen Selime abla seneler önce girdi sınava. O zamanlar sınavı elle bile yazıyor olabilirler.",
             "enerji": 1,
             "set_flags": [
               "gun_dinc"
@@ -133,25 +133,25 @@
             }
           },
           {
-            "text": "Formül kağıdına son kez bak",
+            "text": "Formül kâğıdına son bir kez bak, sonra katlayıp cebine koy (koyma)",
             "enerji": 2,
             "set_flags": [
               "gun_tekrar"
             ]
           },
           {
-            "text": "Beş dakika daha uyu",
+            "text": "Beş dakika daha uyu, nasılsa sınav kaçmıyor (kaçıyor)",
             "check": {
               "stat": "sans",
               "difficulty": 45,
               "success": {
-                "text": "Yetiştin, üstelik dinlenmiş hissediyorsun.",
+                "text": "Yetiştin; üstelik zihnin katlanmamış bir kâğıt kadar düz.",
                 "set_flags": [
                   "gun_dinc"
                 ]
               },
               "fail": {
-                "text": "Kapıya son dakikada vardın, nefes nefese oturdun.",
+                "text": "Kapıya son dakikada vardın, görevli kapıyı tam yüzüne kapatacaktı.",
                 "set_flags": [
                   "gun_gec_kaldi"
                 ],
@@ -164,23 +164,23 @@
         ]
       },
       "aksam": {
-        "description": "Sınav bitti, okulun kapısındasın. Telefon susmuyor; herkes cevapları karşılaştırıyor. Şehir önünde: nereye gideceksin?",
+        "description": "Sınav bitti, okulun kapısındasın. Herkes 'sen 14'e ne dedin' diye bağırıyor. Şehir önünde: nereye gideceksin?",
         "choices": [
           {
-            "text": "Cevap anahtarına bak",
+            "text": "Cevap anahtarını aç, kalbini hazırla",
             "yer": "okul",
             "enerji": 1,
             "check": {
               "stat": "ruh",
               "difficulty": 45,
               "success": {
-                "text": "Beklediğinden iyi gitmiş gibi.",
+                "text": "Beklediğinden iyi gitmiş; ağzını açmadan sevinmeyi öğreniyorsun.",
                 "effects": {
                   "ruh": 2
                 }
               },
               "fail": {
-                "text": "Üç soruyu yanlış kodladığını fark ettin. Gece uzun sürecek.",
+                "text": "Üç soruyu yanlış kodlamışsın. Optik form seni de katladı.",
                 "effects": {
                   "ruh": -4
                 }
@@ -188,7 +188,7 @@
             }
           },
           {
-            "text": "Arkadaşlarınla dışarı çık, kafanı dağıt",
+            "text": "Arkadaşlarınla simit-ayran yap, kafanı dağıt",
             "yer": "carsi",
             "enerji": 1,
             "effects": {
@@ -214,7 +214,7 @@
             }
           },
           {
-            "text": "Eve git, erkenden uyu",
+            "text": "Eve git, annenin 'nasıl geçti' sorusuna 'iyi' de, odana kapan",
             "yer": "ev",
             "effects": {
               "saglik": 2
@@ -223,50 +223,6 @@
         ]
       }
     }
-  },
-  {
-    "id": "karne_gunu",
-    "type": "random",
-    "conditions": {
-      "stages": [
-        "ilkokul",
-        "ortaokul"
-      ]
-    },
-    "probability": 0.04,
-    "cooldown_weeks": 26,
-    "title": "Karne Günü",
-    "description": "Karneler dağıtıldı. Eve giderken çantandaki kağıt her adımda biraz daha ağırlaşıyor.",
-    "choices": [
-      {
-        "text": "Karneyi babana göster",
-        "check": {
-          "stat": "zeka",
-          "difficulty": 55,
-          "success": {
-            "text": "Takdir aldın! Harçlığın arttı, komşulara bile söylendi.",
-            "effects": {
-              "finans": 2,
-              "itibar": 3,
-              "saglik": 2
-            }
-          },
-          "fail": {
-            "text": "Babanın yüzü düştü. 'Komşunun oğlu...' diye başlayan cümleyi duydun.",
-            "effects": {
-              "ruh": -3
-            }
-          }
-        }
-      },
-      {
-        "text": "Karneyi 'kaybettiğini' söyle",
-        "effects": {
-          "sicil": -2,
-          "sosyallik": 1
-        }
-      }
-    ]
   },
   {
     "id": "mahalle_maci",
@@ -278,10 +234,10 @@
     "probability": 0.05,
     "cooldown_weeks": 20,
     "title": "Mahallede Maç Var",
-    "description": "Sokaktan top sesleri geliyor, arkadaşların camın altında seni çağırıyor. Ama yarına ödevin var.",
+    "description": "Sokaktan top sesleri geliyor; arkadaşların camın altında 'iki kişi eksiğiz!' diye bağırıyor. Masada da yarına teslim edilecek bir 'atatürk köşesi' ödevi duruyor.",
     "choices": [
       {
-        "text": "Maça koş",
+        "text": "Ödevi annen yapar, maça koş",
         "effects": {
           "sosyallik": 2,
           "saglik": 2,
@@ -289,7 +245,7 @@
         }
       },
       {
-        "text": "Ödevini bitir",
+        "text": "Ödevini bitir, maçı camdan izle",
         "effects": {
           "zeka": 2,
           "sosyallik": -1
@@ -307,7 +263,7 @@
     "probability": 0.03,
     "cooldown_weeks": 30,
     "title": "Teneffüste Kavga",
-    "description": "Teneffüste biri seni herkesin önünde itti ve gülmeye başladılar.",
+    "description": "Teneffüste biri kafana basket topu attı",
     "choices": [
       {
         "text": "Karşılık ver",
@@ -315,14 +271,14 @@
           "stat": "saglik",
           "difficulty": 50,
           "success": {
-            "text": "Bir daha kimse sana bulaşmadı.",
+            "text": "Top iki kere uçtu, ikincisi senindi. Bir daha kimse sana top atmadı.",
             "effects": {
               "sosyallik": 3,
               "itibar": 2
             }
           },
           "fail": {
-            "text": "Burnun kanadı, üstüne bir de disiplin kuruluna gittin.",
+            "text": "Burnun kanadı, üstüne bir de müdür odasında 'kim başlattı' tiyatrosu.",
             "effects": {
               "saglik": -4,
               "sicil": -4
@@ -331,25 +287,25 @@
         }
       },
       {
-        "text": "Öğretmene söyle",
+        "text": "Nöbetçi öğretmene söyle (çayını bitirince ilgilenecek)",
         "effects": {
           "sosyallik": -2,
           "sicil": 1
         }
       },
       {
-        "text": "Espriyle durumu kurtar",
+        "text": "Topu geri at ve 'üçlük mü saydık?' diye bağır",
         "check": {
           "stat": "sosyallik",
           "difficulty": 55,
           "success": {
-            "text": "Herkes bu sefer seninle güldü.",
+            "text": "Herkes bu sefer seninle güldü; atan bile.",
             "effects": {
               "sosyallik": 3
             }
           },
           "fail": {
-            "text": "Espri patladı, lakabın çıktı.",
+            "text": "Espri patladı, ertesi gün lakabın 'Üçlük' oldu.",
             "effects": {
               "sosyallik": -3,
               "saglik": -2
@@ -369,10 +325,10 @@
     "probability": 0.03,
     "cooldown_weeks": 40,
     "title": "Komşu Teyze",
-    "description": "Komşu teyze annene 'Bizimki matematik olimpiyatına seçildi, seninki ne yapıyor?' dedi. Evde hava değişti.",
+    "description": "Komşu teyze çay bardağını tabağına vurarak annene söyledi: 'Bizimki matematik olimpiyatına seçildi, sizinki ne yapıyor?' Evde hava bir anda değişti.",
     "choices": [
       {
-        "text": "Annenle her akşam ekstra çalış",
+        "text": "Annenle her akşam ekstra test çöz, kazanırsak teyzeye söyleriz",
         "effects": {
           "zeka": 3,
           "sosyallik": -1,
@@ -380,7 +336,7 @@
         }
       },
       {
-        "text": "Umursama, çocukluğunu yaşa",
+        "text": "Nermin teyze senin oğlan ayakkabısını bağlayamıyor, embesil o! İlla özürlü gibi mi yaşayalım",
         "effects": {
           "saglik": 2,
           "sosyallik": 1
@@ -398,22 +354,22 @@
     "probability": 0.03,
     "cooldown_weeks": 40,
     "title": "Ekrana Gömüldün",
-    "description": "Son haftalarda telefon/tablet elinden düşmüyor. Gece 3'te hâlâ video izliyorsun.",
+    "description": "Son haftalarda tablet elinden düşmüyor. Gece 3'te hâlâ başka çocukların oyun oynamasını izliyorsun.",
     "choices": [
       {
-        "text": "Kendine bir kural koy",
+        "text": "Kendine bir kural koy: saat 10'dan sonra ekran yok",
         "check": {
           "stat": "zeka",
           "difficulty": 50,
           "success": {
-            "text": "Disiplini sağladın.",
+            "text": "Kural tuttu; gözlerin artık kare değil.",
             "effects": {
               "zeka": 2,
               "saglik": 2
             }
           },
           "fail": {
-            "text": "İki gün dayandın, sonra her şey eskisi gibi.",
+            "text": "İki gün dayandın, üçüncü gün 'sadece bir video' dedin.",
             "effects": {
               "zeka": -2
             }
@@ -421,7 +377,7 @@
         }
       },
       {
-        "text": "Ne olacak ki, devam",
+        "text": "Ne olacak ki, devam, bir video daha",
         "effects": {
           "sosyallik": -1,
           "zeka": -3,
@@ -442,17 +398,17 @@
     },
     "probability": 0.01,
     "title": "Öğretmenin Tayini Çıktı",
-    "description": "En sevdiğin öğretmenin tayini doğuya çıktı. Yerine dönem ortasında ücretli bir öğretmen geldi; dersler aksıyor.",
+    "description": "En sevdiğin öğretmenin tayini doğuya çıktı. Yerine dönem ortasında ücretli bir öğretmen geldi; ilk ders yoklamayı alıp telefonuna gömüldü.",
     "choices": [
       {
-        "text": "Kendi başına çalışmaya devam et",
+        "text": "Kendi kendine çalış, kitabı baştan sona katla",
         "effects": {
           "zeka": -2,
           "egitim_kalitesi": -1
         }
       },
       {
-        "text": "Öğretmenine mektup yaz",
+        "text": "Öğretmenine mektup yaz, tayinlerin de geri dönebileceğine inan",
         "effects": {
           "sosyallik": 2,
           "saglik": 1,
@@ -476,10 +432,10 @@
     },
     "probability": 0.04,
     "title": "Dershane Meselesi",
-    "description": "Annen akşam yemeğinde konuyu açtı: 'Herkes dershaneye gidiyor, sen geride kalırsın.' Babanın kaşığı havada kaldı.",
+    "description": "Annen akşam yemeğinde konuyu açtı: 'Herkes dershaneye gidiyor, sen geride kalırsın.' Babanın kaşığı havada kaldı; aklından geçen rakamı yüzünden okudun.",
     "choices": [
       {
-        "text": "Dershaneye yazıl",
+        "text": "Dershaneye yazıl, cumartesileri feda et",
         "requires": {
           "min": {
             "finans": 35
@@ -494,7 +450,7 @@
         ]
       },
       {
-        "text": "Birebir özel ders al",
+        "text": "Birebir özel ders al (hoca saatine bakarak anlatır)",
         "requires": {
           "min": {
             "finans": 55
@@ -508,10 +464,11 @@
         ]
       },
       {
-        "text": "Gerek yok, kendim çalışırım",
+        "text": "Ne gerek var anne ya daha kaçıncı sınıfa gidiyoz sanki. Para tuzağı bunlar kanma bunlara.",
         "effects": {
           "zeka": 1,
-          "finans": 1
+          "finans": 1,
+          "rel:baba": 4
         }
       }
     ]
@@ -526,22 +483,80 @@
     "probability": 0.03,
     "cooldown_weeks": 26,
     "title": "Bayram Harçlığı",
-    "description": "Bayramda el öptün, cebin harçlıkla doldu.",
+    "description": "Bayramda el öptün, cebin harçlıkla doldu. Bir dedenin verdiği para hâlâ eski banknot.",
     "choices": [
       {
-        "text": "Kumbaraya at",
+        "text": "Kumbaraya at, büyüyünce ne alacağını hayal et",
         "effects": {
           "para": 120,
           "rel:anne": 2
         }
       },
       {
-        "text": "Hepsini bakkalda harca",
+        "text": "Hepsini bakkalda harca, sakız-çikolata-misket",
         "effects": {
           "para": 30,
           "saglik": 2,
           "sosyallik": 1,
           "rel:kardes": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "akrabalar_geldi",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max_age": 14
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 52,
+    "title": "Akrabalar Geldi",
+    "description": "Kapı çaldı, ayakkabılar dizildi, çaydanlık ikinci kez doldu. Annen 'Hadi kuzeninle oyna, biz büyükler konuşacağız' dedi. Hangi kuzenin geldiğini henüz görmedin.",
+    "choices": [
+      {
+        "text": "Kuzeninle odaya geç, oyunu o seçsin",
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Sevdiğin kuzen gelmiş! Akşama kadar kağıttan kale yaptınız, gizli parola uydurdunuz. Giderken 'Bir dahaki bayram bizde' dedi.",
+            "effects": {
+              "sosyallik": 4,
+              "ruh": 3
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "Alık kuzen gelmiş. Üç saat boyunca aynı reklam şarkısını söyledi, kağıt turnanı yedi, sonra seni 'aptal' diye suçladı. Kafanda bir şeyler eksildi.",
+            "effects": {
+              "zeka": -2,
+              "ruh": -1
+            }
+          },
+          {
+            "agirlik": 0.6,
+            "text": "Kuzen tabletine gömüldü, sen de ona baktın. Kimse kimseyle oynamadı ama büyükler 'ne güzel anlaşıyorlar' dedi.",
+            "effects": {
+              "sosyallik": 1
+            }
+          }
+        ]
+      },
+      {
+        "text": "Ders çalışıyormuş gibi yapıp odana kapan",
+        "effects": {
+          "zeka": 1,
+          "sosyallik": -2,
+          "rel:anne": -2
+        }
+      },
+      {
+        "text": "Büyüklerin yanına otur, dedikoduyu dinle",
+        "effects": {
+          "sosyallik": 2,
+          "ruh": -1,
+          "siyasi_egilim": 3
         }
       }
     ]

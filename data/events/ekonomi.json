@@ -10,10 +10,10 @@
     "probability": 0.03,
     "cooldown_weeks": 40,
     "title": "Ailede Beklenmedik Gider",
-    "description": "Ailende beklenmedik bir masraf çıktı (sağlık, tamirat, vs.). Ev bütçesi bir süre zorlanacak.",
+    "description": "Ailende beklenmedik bir masraf çıktı: kombi patladı, dişçi 'kanal tedavisi' dedi, araba muayeneden kaldı. Hepsi aynı hafta. Ev bütçesi bir süre zorlanacak.",
     "choices": [
       {
-        "text": "Durumu kabullen",
+        "text": "Durumu kabullen, eti azalt",
         "effects": {
           "finans": -8,
           "saglik": -2
@@ -43,26 +43,26 @@
     "probability": 0.025,
     "cooldown_weeks": 52,
     "title": "Ev Sahibi",
-    "description": "Ev sahibi kapıya geldi: 'Piyasa bu, kirayı iki katına çıkarıyorum. Olmazsa oğlum taşınacak.'",
+    "description": "Ev sahibi kapıya geldi, ayakkabısını çıkarmadan konuştu: 'Piyasa bu, kirayı iki katına çıkarıyorum. Olmazsa oğlum taşınacak.' Oğlu yurt dışında yaşıyor.",
     "choices": [
       {
-        "text": "Kabul et, artışı öde",
+        "text": "Kabul et, artışı öde, ağla",
         "rent_increase": 80,
         "effects": {
           "ruh": -1
         }
       },
       {
-        "text": "Pazarlık yap",
+        "text": "Pazarlık yap, piyasayı sen de bil",
         "check": {
           "stat": "sosyallik",
           "difficulty": 60,
           "success": {
-            "text": "Yarısında anlaştınız.",
+            "text": "Yarısında anlaştınız; ev sahibi 'sizin hatırınıza' dedi.",
             "rent_increase": 35
           },
           "fail": {
-            "text": "'O zaman çıkıyorsun' dedi. Tahliye taahhütnamesini hatırlattı.",
+            "text": "'O zaman çıkıyorsun' dedi ve imzaladığın tahliye taahhütnamesini hatırlattı.",
             "rent_increase": 80,
             "effects": {
               "ruh": -3
@@ -71,7 +71,7 @@
         }
       },
       {
-        "text": "Daha küçük bir eve taşın (nakliye)",
+        "text": "Daha küçük bir eve taşın, eşyanın yarısını sat",
         "cost": 300,
         "set_living": "ev",
         "effects": {
@@ -80,7 +80,7 @@
         }
       },
       {
-        "text": "Ailenin yanına dön",
+        "text": "Ailenin yanına dön, odan seni bekliyor",
         "set_living": "aile",
         "effects": {
           "sosyallik": -3,
@@ -102,10 +102,10 @@
     "probability": 0.5,
     "cooldown_weeks": 8,
     "title": "Borç Batağı",
-    "description": "Hesabın eksiye düştü. Faturalar, kira, kredi kartı... Gece uyuyamıyorsun.",
+    "description": "Hesabın eksiye düştü. Faturalar, kira, kredi kartı... Gece tavanı izleyip faiz hesaplıyorsun.",
     "choices": [
       {
-        "text": "Ailenden yardım iste",
+        "text": "Ailenden yardım iste, gururunu katla",
         "requires": {
           "min": {
             "rel:anne": 40
@@ -119,7 +119,7 @@
         }
       },
       {
-        "text": "Kredi kartından nakit çek",
+        "text": "Kredi kartından nakit çek, sorunu ileri at",
         "effects": {
           "para": 1500
         },
@@ -129,7 +129,7 @@
         }
       },
       {
-        "text": "Tefeciden borç al",
+        "text": "Tefeciden borç al (kötü fikir)",
         "effects": {
           "para": 2000,
           "sicil": -3
@@ -140,7 +140,7 @@
         }
       },
       {
-        "text": "Ailenin yanına taşın",
+        "text": "Ailenin yanına taşın, kirayı bitir",
         "requires": {
           "not_living": "aile"
         },
@@ -156,10 +156,10 @@
     "id": "kredi_karti_faiz",
     "type": "scheduled",
     "title": "Kredi Kartı Ekstresi",
-    "description": "Çektiğin nakit avans faiziyle birlikte geri geldi.",
+    "description": "Çektiğin nakit avans faiziyle geri geldi. Ekstre, kâğıt olsaydı kalınlığıyla korkuturdu.",
     "choices": [
       {
-        "text": "Öde",
+        "text": "Öde, bir ay daha makarna",
         "effects": {
           "para": -2100,
           "saglik": -2
@@ -171,10 +171,10 @@
     "id": "tefeci",
     "type": "scheduled",
     "title": "Tefeci Kapıda",
-    "description": "Borç aldığın adam iki 'arkadaşıyla' kapına geldi.",
+    "description": "Borç aldığın adam iki 'arkadaşıyla' kapına geldi. Arkadaşların ikisi de hiç gülümsemiyor.",
     "choices": [
       {
-        "text": "Öde",
+        "text": "Öde, ne varsa",
         "effects": {
           "para": -3500,
           "ruh": -4
@@ -184,7 +184,7 @@
         ]
       },
       {
-        "text": "Biraz süre iste",
+        "text": "Biraz süre iste, gözlerine bakma",
         "check": {
           "stat": "sosyallik",
           "difficulty": 60,
@@ -199,7 +199,7 @@
             }
           },
           "fail": {
-            "text": "Arabanın camları kırıldı, sonra borç yine de alındı.",
+            "text": "Arabanın camları kırıldı; borç yine de alındı.",
             "effects": {
               "para": -4000,
               "rel:anne": -3,
@@ -222,7 +222,7 @@
     "probability": 0.04,
     "cooldown_weeks": 78,
     "title": "Kur Fırladı",
-    "description": "Bir gecede Zargonya parası değerinin üçte birini kaybetti. Marketteki etiketler her gün değişiyor.",
+    "description": "Bir gecede Zargonya Lirası değerinin üçte birini kaybetti. Marketteki etiketler her gün değişiyor; kasiyer artık etiket makinesiyle uyuyor.",
     "choices": [
       {
         "text": "Birikimleri altına/dövize çevir",
@@ -230,13 +230,13 @@
           "stat": "sans",
           "difficulty": 55,
           "success": {
-            "text": "Doğru zamanda aldın.",
+            "text": "Doğru zamanda aldın; komşuların sana danışmaya başladı.",
             "effects": {
               "para": 800
             }
           },
           "fail": {
-            "text": "Tepeden aldın, sonra düştü.",
+            "text": "Tepeden aldın, sonra düştü; 'uzun vadeli yatırım' demeye başladın.",
             "effects": {
               "para": -600
             }
@@ -249,7 +249,7 @@
         }
       },
       {
-        "text": "Kemerleri sık",
+        "text": "Kemerleri sık, kemerde delik kalmadı",
         "effects": {
           "finans": -3,
           "saglik": -2
