@@ -57,7 +57,7 @@ func _run() -> void:
 					bad += 1
 					print("    kötü soru: ", q)
 				for o in opts:
-					if String(o).replace("₺", "").to_int() < 0:
+					if String(o).replace(" ZL", "").replace("ZL", "").to_int() < 0:
 						bad += 1
 						print("    negatif: ", q)
 	_check(bad == 0, "%d sorunun hepsinde 4 farklı seçenek ve geçerli cevap var" % count)

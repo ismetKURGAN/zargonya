@@ -21,6 +21,163 @@
           "weeks": 208,
           "event_id": "post_graduation_unemployment"
         }
+      },
+      {
+        "text": "Okulu bırak, kendi yolunu bul",
+        "effects": {
+          "rel:anne": -6,
+          "rel:baba": -6
+        },
+        "set_life_stage": "calisma",
+        "set_flags": [
+          "okulu_birakti"
+        ],
+        "kader": [
+          {
+            "baslik": "Sanayi: usta, elinin motora yatkın olduğunu söyledi",
+            "stat": "saglik",
+            "text": "Sanayide çırak oldun. Eller kararıyor ama motor sesi sana bir şey anlatıyor.",
+            "set_job": {
+              "title": "Sanayi çırağı",
+              "salary": 380
+            },
+            "set_flags": [
+              "sanayi_yolu"
+            ],
+            "schedule": {
+              "weeks": 156,
+              "event_id": "usta_sinavi"
+            },
+            "effects": {
+              "saglik": 2
+            }
+          },
+          {
+            "baslik": "Esnaf: dayının dükkânında tezgâh başı",
+            "stat": "sosyallik",
+            "text": "Dayının dükkânındasın. Müşteriye güler yüz, dayına daha güler yüz.",
+            "set_job": {
+              "title": "Tezgâhtar",
+              "salary": 360
+            },
+            "set_flags": [
+              "esnaf_yolu"
+            ],
+            "schedule": {
+              "weeks": 156,
+              "event_id": "usta_sinavi"
+            },
+            "effects": {
+              "sosyallik": 3
+            }
+          },
+          {
+            "baslik": "Atölye: internetten öğrendiğin kodla ilk müşteri",
+            "stat": "zeka",
+            "text": "Ufak bir işletmenin sitesini yaptın, adın kulaktan kulağa yayıldı.",
+            "set_job": {
+              "title": "Serbest yazılımcı",
+              "salary": 450
+            },
+            "set_flags": [
+              "serbest_yolu"
+            ],
+            "schedule": {
+              "weeks": 156,
+              "event_id": "usta_sinavi"
+            },
+            "effects": {
+              "zeka": 2
+            }
+          },
+          {
+            "baslik": "Kağıtçı: origami ile hediye kutusu satışı",
+            "stat": "ruh",
+            "text": "Pazarda kağıt kutular satmaya başladın. Az kazanıyorsun ama her kutu bir gülümseme.",
+            "set_job": {
+              "title": "Kağıt zanaatkârı",
+              "salary": 300
+            },
+            "set_flags": [
+              "zanaat_yolu"
+            ],
+            "schedule": {
+              "weeks": 156,
+              "event_id": "usta_sinavi"
+            },
+            "effects": {
+              "ruh": 4
+            }
+          },
+          {
+            "baslik": "Beş parasız: hiçbir kapı açılmadı",
+            "agirlik": 1.6,
+            "text": "Kapı kapı dolaştın, hiçbiri açılmadı. Cebinde son otobüs parası kaldı.",
+            "effects": {
+              "para": -400,
+              "ruh": -6,
+              "ozsaygi": -5
+            }
+          },
+          {
+            "baslik": "Beş parasız: 'iş ortağın' parayla kayboldu",
+            "agirlik": 1.0,
+            "text": "Ortak iş kurdunuz; ortağın kasayla birlikte buhar oldu.",
+            "effects": {
+              "para": -800,
+              "ruh": -5,
+              "sicil": -2
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "usta_sinavi",
+    "type": "scheduled",
+    "title": "Ustalık Zamanı",
+    "description": "Üç yıldır bu işin içindesin. Ustan/dayın/müşterilerin artık seni çırak değil, işin sahibi gibi görüyor. Bir adım daha atabilirsin.",
+    "choices": [
+      {
+        "text": "Kendi dükkânını aç",
+        "cost": 2000,
+        "check": {
+          "stat": "zeka",
+          "difficulty": 50,
+          "success": {
+            "text": "Tabelan asıldı. Diplomalı arkadaşların şimdi senden indirim istiyor.",
+            "salary_raise": 250,
+            "effects": {
+              "ozsaygi": 8,
+              "itibar": 5,
+              "finans": 6
+            }
+          },
+          "fail": {
+            "text": "Dükkân tuttu ama müşteri tutmadı. Kira geldi, sen gidemedin.",
+            "effects": {
+              "ruh": -5,
+              "finans": -6
+            }
+          }
+        }
+      },
+      {
+        "text": "Ustalık belgeni al, olduğun yerde yüksel",
+        "salary_raise": 120,
+        "effects": {
+          "ozsaygi": 4
+        }
+      },
+      {
+        "text": "Okula geri dön, bu sefer bildiğin bir şeyi oku",
+        "set_life_stage": "universite",
+        "quit_job": true,
+        "effects": {
+          "zeka": 3,
+          "rel:anne": 5
+        }
       }
     ]
   },
@@ -78,7 +235,8 @@
           "para": 300,
           "siyasi_egilim": 15,
           "sosyallik": 3,
-          "sicil": -3
+          "sicil": -3,
+          "ozsaygi": -10
         },
         "set_living": "yurt",
         "set_flags": [
@@ -105,11 +263,18 @@
         }
       },
       {
-        "text": "Ailenin yanında kal, her gün 2 saat yol git",
+        "text": "Üniversite şehrinde ailen de var: evde kal, annenin yemeklerine teslim ol",
         "effects": {
-          "saglik": -3,
+          "saglik": 1,
           "zeka": -1,
-          "rel:anne": 4
+          "rel:anne": 4,
+          "ozsaygi": -2,
+          "para": 200
+        },
+        "requires": {
+          "flags_all": [
+            "uni_aile_yakin"
+          ]
         }
       }
     ]
@@ -464,7 +629,7 @@
         ]
       },
       {
-        "text": "Bedelli öde",
+        "text": "Bedelli öde (paran yetiyorsa)",
         "effects": {
           "itibar": -1
         },

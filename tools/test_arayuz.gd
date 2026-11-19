@@ -43,6 +43,11 @@ func _finish() -> void:
 			DirAccess.remove_absolute(p)
 	print("  %d hayat, %d tıklama; görülen ekranlar: %s" % [_done, _actions, ", ".join(_seen.keys())])
 	print("SONUÇ: %s" % ("BAŞARILI" if _fails == 0 else "%d HATA" % _fails))
+	# Ana sahneyi bırak ki çıkışta sızıntı uyarısı yazılmasın
+	Engine.time_scale = 1.0
+	_main.queue_free()
+	for i in range(3):
+		await process_frame
 	quit(1 if _fails > 0 else 0)
 
 
@@ -101,6 +106,20 @@ func _step(gs) -> bool:
 			var p = fv.puzzle
 			if _rng.randf() < 0.85:
 				fv.tap(_rng.randi_range(0, p.size() - 1), _rng.randi_range(0, p.ncolors - 1))
+				_last_progress = Time.get_ticks_msec()
+				return true
+		# Cesaret / kader kartları
+		var mv = _main.mini.get("view")
+		if is_instance_valid(mv) and not mv.busy():
+			if mv is CourageView:
+				_seen["cesaret"] = true
+				if _rng.randf() < 0.3:
+					mv.press()
+					_last_progress = Time.get_ticks_msec()
+				return false
+			if mv is FateCardsView:
+				_seen["kader kartları"] = true
+				mv.choose(_rng.randi_range(0, 2))
 				_last_progress = Time.get_ticks_msec()
 				return true
 		# Kağıt uçak: açıyı ve gücü rastgele bir anda kilitle

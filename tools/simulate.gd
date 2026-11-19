@@ -107,7 +107,7 @@ func _run() -> void:
 	var n := float(lives)
 	print("\n===== ZARGONYA DENGE RAPORU (%d hayat, zorluk: %s, %d ms) =====" % [lives, difficulty, Time.get_ticks_msec() - start_time])
 	print("Ortalama statlar: zeka %.1f | sosyallik %.1f | sağlık %.1f | ruh %.1f" % [sums["zeka"] / n, sums["sosyallik"] / n, sums["saglik"] / n, sums["ruh"] / n])
-	print("Ortalama reel servet (7 yaş fiyatlarıyla): ₺%.0f | hayat başına olay: %.1f | hayat puanı: %.1f" % [sums["real_money"] / n, sums["events"] / n, sums["score"] / n])
+	print("Ortalama reel servet (7 yaş fiyatlarıyla): %.0f ZL | hayat başına olay: %.1f | hayat puanı: %.1f" % [sums["real_money"] / n, sums["events"] / n, sums["score"] / n])
 	print("Ortalama yozlaşmışlık: %.1f (torpil sayısı hayat başına x100)" % [yoz_sum / n])
 	print("Ters torpil (hayat başına): %.2f kayırma | %.2f geri çevirme" % [favor_sum / n, refuse_sum / n])
 	for k in counters.keys():

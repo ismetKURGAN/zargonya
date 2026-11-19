@@ -25,16 +25,17 @@ SHEET_NAMES = {
     "meslek": "Meslek ve sınavlar", "iliskiler": "İlişkiler", "aile": "Aile", "ekonomi": "Ekonomi",
     "yasam": "Yaşam", "varlik": "Ev ve araba", "ruh": "Ruh sağlığı", "zincirler": "Zincirler",
     "yozlasma": "Yozlaşma", "ters_torpil": "Ters torpil", "yaslilik": "Yaşlılık", "genel": "Genel",
+    "oyunlar": "Mini oyunlar ve hayal",
 }
 SHEET_ORDER = ["cocukluk", "lise", "universite", "meslek", "kariyer", "iliskiler", "aile", "ekonomi",
-               "yasam", "varlik", "ruh", "yozlasma", "ters_torpil", "zincirler", "yaslilik", "genel"]
+               "yasam", "varlik", "ruh", "yozlasma", "ters_torpil", "zincirler", "yaslilik", "oyunlar", "genel"]
 
 STAT = {
     "zeka": "Zeka", "sosyallik": "Sosyallik", "saglik": "Sağlık", "ruh": "Ruh", "finans": "Aile serveti",
     "sicil": "Sicil", "sans": "Şans", "itibar": "İtibar", "baglanti": "Bağlantı", "yozlasma": "Yozlaşma",
     "siyasi_egilim": "Siyasi eğilim", "ekonomi": "Ülke ekonomisi", "egitim_kalitesi": "Eğitim kalitesi",
     "siyasi_iklim": "Siyasi iklim", "issizlik": "İşsizlik", "para": "Para", "ev": "Ev", "araba": "Araba",
-    "kayirma": "Kayırma sayısı", "reddetme": "Ret sayısı",
+    "kayirma": "Kayırma sayısı", "reddetme": "Ret sayısı", "ozsaygi": "Özsaygı",
 }
 REL = {"anne": "Anne", "baba": "Baba", "kardes": "Kardeş", "arkadas": "Arkadaş", "partner": "Sevgili",
        "es": "Eş", "cocuk": "Çocuk", "isteyen": "Torpil isteyen"}
@@ -88,7 +89,7 @@ def outcome_text(o, events):
     if o.get("requires"):
         out.append("Şart: " + requires_text(o["requires"]))
     if "cost" in o:
-        out.append("Bedel ₺%s" % o["cost"])
+        out.append("Bedel %s ZL" % o["cost"])
     if "enerji" in o:
         out.append("Enerji %s" % o["enerji"])
     if "yer" in o:
@@ -123,6 +124,18 @@ def outcome_text(o, events):
         out.append("Kredi")
     if "exam" in o:
         out.append("Sınav")
+    if "rastgele" in o:
+        out.append("Rastgele %d sonuçtan biri" % len(o["rastgele"]))
+    if "cesaret" in o:
+        out.append("Mini oyun: cesaret")
+    if "kader" in o:
+        out.append("Mini oyun: kader kartları (%d kart)" % len(o["kader"]))
+    if "bulmaca" in o:
+        out.append("Mini oyun: kat bulmacası (%s)" % o["bulmaca"].get("zorluk", ""))
+    if "ucak" in o:
+        out.append("Mini oyun: kağıt uçak")
+    if "set_life_stage" in o:
+        out.append("Hayat evresi: %s" % o["set_life_stage"])
     if "schedule" in o:
         sch = o["schedule"]
         target = events.get(sch.get("event_id", ""), {}).get("title", sch.get("event_id", ""))
@@ -164,6 +177,21 @@ def event_rows(fname, ev, events):
                     b = ch["check"].get(branch)
                     if b is not None and "text" in b:
                         add("   ↳ %s" % label, b["text"], outcome_text(b, events), path + [i, "check", branch, "text"], "sonuc")
+            for key, label in (("cesaret", "Cesaret"), ("bulmaca", "Bulmaca")):
+                for branch, bl in (("success", "başarılı"), ("fail", "başarısız")):
+                    b = ch.get(key, {}).get(branch)
+                    if b is not None and "text" in b:
+                        add("   ↳ %s %s" % (label, bl), b["text"], outcome_text(b, events), path + [i, key, branch, "text"], "sonuc")
+            for j, r in enumerate(ch.get("rastgele", [])):
+                if "text" in r:
+                    add("   ↳ Rastgele %d" % (j + 1), r["text"], outcome_text(r, events), path + [i, "rastgele", j, "text"], "sonuc")
+            for j, c in enumerate(ch.get("kader", [])):
+                add("   ↳ Kart %d başlığı" % (j + 1), c.get("baslik", ""), outcome_text(c, events), path + [i, "kader", j, "baslik"], "sonuc")
+                if "text" in c:
+                    add("   ↳ Kart %d" % (j + 1), c["text"], "", path + [i, "kader", j, "text"], "sonuc")
+            for place, b in sorted(ch.get("ucak_sonuc", {}).items()):
+                if "text" in b:
+                    add("   ↳ Uçak %s. olursan" % place, b["text"], outcome_text(b, events), path + [i, "ucak_sonuc", place, "text"], "sonuc")
             if "result_text" in ch:
                 add("   ↳ Sonuç", ch["result_text"], "", path + [i, "result_text"], "sonuc")
 

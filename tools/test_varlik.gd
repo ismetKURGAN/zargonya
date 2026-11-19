@@ -84,7 +84,7 @@ func _run() -> void:
 	gs.price_index = 2.0
 	var before: int = gs.money
 	var got: int = gs.sell_asset("ev")
-	_check(got == 96000 and gs.money == before + got, "daire %%80 ve enflasyonla satılır (₺%d)" % got)
+	_check(got == 96000 and gs.money == before + got, "daire %%80 ve enflasyonla satılır (%d ZL)" % got)
 	_check(gs.asset_tier("ev") == 0 and gs.living == "ev", "satınca kiraya çıkılır")
 	gs.price_index = 1.0
 

@@ -122,5 +122,5 @@ func portfolio_text() -> String:
 	for k in GameState.investments.keys():
 		var v := int(GameState.investments[k])
 		if v > 0:
-			parts.append("%s ₺%d" % [INVEST_NAMES.get(k, k), v])
+			parts.append("%s %d ZL" % [INVEST_NAMES.get(k, k), v])
 	return ", ".join(parts) if not parts.is_empty() else "yok"

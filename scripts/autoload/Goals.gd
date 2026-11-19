@@ -29,9 +29,9 @@ var DREAMS := {
 		["Mühendis olarak çalış", func(s): return _title(s).contains("mühendis")],
 	] },
 	"zengin": { "title": "Zengin olmak", "short": "Zengin", "steps": [
-		["Kumbarada ₺1.000", func(s): return _worth(s) >= s.scaled(1000)],
-		["₺20.000 servet", func(s): return _worth(s) >= s.scaled(20000)],
-		["₺100.000 servet", func(s): return _worth(s) >= s.scaled(100000)],
+		["Kumbarada 1.000 ZL", func(s): return _worth(s) >= s.scaled(1000)],
+		["20.000 ZL servet", func(s): return _worth(s) >= s.scaled(20000)],
+		["100.000 ZL servet", func(s): return _worth(s) >= s.scaled(100000)],
 	] },
 	"aile": { "title": "Mutlu bir aile kurmak", "short": "Aile", "steps": [
 		["Bir sevgili bul", func(s): return _has_type(s, "partner") or _has_type(s, "es")],
@@ -124,7 +124,7 @@ func goal_value_text() -> String:
 		return ""
 	var v := _goal_value(g)
 	if g["kind"] == "money" or g["kind"] == "debt":
-		return "₺%d / ₺%d" % [v, int(g["target"])]
+		return "%d ZL / %d ZL" % [v, int(g["target"])]
 	return "%d / %d" % [v, int(g["target"])]
 
 
@@ -163,10 +163,10 @@ func new_goal() -> Dictionary:
 	var save := s.scaled(120 if age < 12 else (400 if age < 18 else (1500 if age < 25 else 4000)))
 	if s.money < 0:
 		options.append({ "id": "borc", "kind": "debt", "key": "para", "start": s.money, "target": 0,
-			"text": "Eksiden çık: nakdin ₺0'ın üstüne çıksın", "hint": "Harcamaları kıs, mesai yap" })
+			"text": "Eksiden çık: nakdin 0 ZL'nin üstüne çıksın", "hint": "Harcamaları kıs, mesai yap" })
 	else:
 		options.append({ "id": "kumbara", "kind": "money", "key": "para", "start": s.money, "target": s.money + save,
-			"text": ("Kumbarana ₺%d at" if age < 18 else "₺%d biriktir") % save, "hint": "Harcamaları kıs" + (", mesai yap" if age >= 15 else "") })
+			"text": ("Kumbarana %d ZL at" if age < 18 else "%d ZL biriktir") % save, "hint": "Harcamaları kıs" + (", mesai yap" if age >= 15 else "") })
 	var rels: Array = []
 	for id in s.relationships.keys():
 		var r: Dictionary = s.relationships[id]

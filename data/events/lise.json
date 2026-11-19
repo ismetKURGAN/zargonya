@@ -35,7 +35,8 @@
     "type": "random",
     "once": true,
     "conditions": {
-      "stage": "lise"
+      "stage": "lise",
+      "gender": "female"
     },
     "probability": 0.02,
     "title": "İlk Aşk",
@@ -57,6 +58,133 @@
         "effects": {
           "zeka": 1,
           "ruh": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "ilk_ask_erkek",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "lise",
+      "gender": "male"
+    },
+    "probability": 0.02,
+    "title": "İlk Aşk",
+    "description": "Sınıftaki birinden haftalardır hoşlanıyorsun. Teneffüste kantinin önünde tek başına duruyor. Arkadaşların 'Git söyle işte' diye dürtüyor; dizlerin başka fikirde.",
+    "choices": [
+      {
+        "text": "Git, yanına yaklaş ve söyle",
+        "cesaret": {
+          "success": {
+            "text": "Kekeleyerek de olsa söyledin. Gülümsedi: 'Ben de seni bekliyordum.' Bütün okul öğle arasına kadar duydu.",
+            "effects": {
+              "sosyallik": 5,
+              "ruh": 5,
+              "zeka": -2,
+              "ozsaygi": 4
+            },
+            "set_flags": [
+              "ilk_ask"
+            ]
+          },
+          "fail": {
+            "text": "Yanına vardın, ağzını açtın, 'Saat kaç?' dedin. Saati söyledi. Sen de 'sağ ol' deyip uzaklaştın. Arkadaşların bir ay unutmadı.",
+            "effects": {
+              "ruh": -5,
+              "ozsaygi": -3,
+              "sosyallik": -1
+            }
+          }
+        }
+      },
+      {
+        "text": "Uzaktan izle, defterin arkasına isim yaz",
+        "effects": {
+          "zeka": 1,
+          "ruh": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "garip_dershane",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "stage": "lise",
+      "max_age": 15,
+      "family_stance": "yandas",
+      "family_min_closeness": 40,
+      "flags_none": [
+        "sorulu_dershane"
+      ]
+    },
+    "probability": 0.06,
+    "title": "Garip Dershane",
+    "description": "Baban bir akşam eve broşürle geldi: 'Bir arkadaş açmış, çok başarılıymış. Öğrencileri sınavda soruları önceden görmüş gibi çözüyormuş.' Broşürün üstünde ne adres var ne telefon, sadece bir amblem.",
+    "choices": [
+      {
+        "text": "Yazıl, babanın arkadaşını kırma",
+        "effects": {
+          "zeka": -10,
+          "rel:baba": 4,
+          "ozsaygi": -4,
+          "yozlasma": 3
+        },
+        "set_flags": [
+          "sorulu_dershane"
+        ],
+        "schedule": {
+          "weeks": 290,
+          "event_id": "soru_skandali"
+        }
+      },
+      {
+        "text": "Ben kendi kafamla çalışırım baba",
+        "effects": {
+          "rel:baba": -4,
+          "ozsaygi": 4,
+          "zeka": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "soru_skandali",
+    "type": "scheduled",
+    "title": "Soru Skandalı",
+    "description": "Haberlerde o amblem: 'Sınav sorularını sızdıran yapılanma çökertildi.' Öğrenci listesinde senin adın da var. Baban telefonu kapatmış, arkadaşı 'Ben kimseyi tanımam' diyor.",
+    "choices": [
+      {
+        "text": "Hiçbir şey bilmediğini söyle (kısmen doğru)",
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "İfaden alındı, dosyan rafa kalktı. Raf da tozlu.",
+            "effects": {
+              "sicil": -4
+            }
+          },
+          "fail": {
+            "text": "Adın dosyada kaldı. Bundan sonra her başvuruda biri kaşını kaldıracak.",
+            "effects": {
+              "sicil": -15,
+              "itibar": -6,
+              "ozsaygi": -4
+            }
+          }
+        }
+      },
+      {
+        "text": "Her şeyi anlat, tanıklık et",
+        "effects": {
+          "sicil": -3,
+          "itibar": 3,
+          "ozsaygi": 6,
+          "rel:baba": -10
         }
       }
     ]
@@ -428,12 +556,34 @@
             }
           },
           {
-            "text": "Arkadaşlarınla çay içmeye git",
+            "text": "Arkadaşlarınla simitçide çay iç",
             "yer": "carsi",
             "enerji": 1,
+            "cost": 20,
             "effects": {
               "sosyallik": 2,
+              "ruh": 2
+            }
+          },
+          {
+            "text": "Arkadaşlarınla kahveciye git, köpüklü bir şey söyle",
+            "yer": "carsi",
+            "enerji": 1,
+            "cost": 90,
+            "effects": {
+              "sosyallik": 3,
               "ruh": 3
+            }
+          },
+          {
+            "text": "Arkadaşlarınla oturup yemek ye, hesabı bölüşün",
+            "yer": "carsi",
+            "enerji": 1,
+            "cost": 300,
+            "effects": {
+              "sosyallik": 4,
+              "ruh": 4,
+              "saglik": 1
             }
           },
           {

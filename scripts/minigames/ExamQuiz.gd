@@ -92,10 +92,10 @@ static func make_question(kind: String, rng: RandomNumberGenerator) -> Dictionar
 			var p: int = [10, 15, 20, 25, 30, 40, 50][rng.randi_range(0, 6)]
 			var base := rng.randi_range(4, 30) * 20
 			if rng.randf() < 0.5:
-				text = "₺%d maaşa %%%d zam geldi. Yeni maaş kaç ₺?" % [base, p]
+				text = "%d ZL maaşa %%%d zam geldi. Yeni maaş kaç ZL?" % [base, p]
 				ans = base + base * p / 100
 			else:
-				text = "₺%d'lik ceket %%%d indirimde. Kaç ₺ ödersin?" % [base, p]
+				text = "%d ZL'lik ceket %%%d indirimde. Kaç ZL ödersin?" % [base, p]
 				ans = base - base * p / 100
 		"sira":
 			var names: Array = ["Ali", "Ece", "Can", "Naz", "Umut"]
@@ -124,9 +124,9 @@ static func _pack(text: String, ans: int, rng: RandomNumberGenerator) -> Diction
 			opts.append(ans + k)
 		k += 1
 	opts.shuffle()
-	var money := text.contains("₺")
+	var money := text.contains("ZL")
 	return {
 		"text": text,
-		"options": opts.map(func(v): return ("₺%d" if money else "%d") % v),
+		"options": opts.map(func(v): return ("%d ZL" if money else "%d") % v),
 		"answer": opts.find(ans),
 	}

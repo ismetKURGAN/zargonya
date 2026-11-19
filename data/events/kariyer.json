@@ -512,8 +512,7 @@
           "saglik": -2,
           "egitim_kalitesi": -1,
           "rel:anne": -15,
-          "rel:arkadas": -15,
-          "rel:partner": -20
+          "rel:arkadas": -15
         },
         "set_job": {
           "title": "Yurt dışında mühendis",
@@ -522,13 +521,118 @@
         "set_living": "ev",
         "set_flags": [
           "yurt_disi"
-        ]
+        ],
+        "requires": {
+          "no_rel": [
+            "partner"
+          ]
+        }
+      },
+      {
+        "text": "Git; sevgilinle ayrılmayı göze al",
+        "effects": {
+          "sosyallik": -10,
+          "saglik": -2,
+          "egitim_kalitesi": -1,
+          "rel:anne": -15,
+          "rel:arkadas": -15,
+          "ruh": -6
+        },
+        "set_job": {
+          "title": "Yurt dışında mühendis",
+          "salary": 1500
+        },
+        "set_living": "ev",
+        "set_flags": [
+          "yurt_disi"
+        ],
+        "requires": {
+          "has_rel": [
+            "partner"
+          ],
+          "flags_none": [
+            "evli"
+          ]
+        },
+        "remove_rel": "partner"
+      },
+      {
+        "text": "Eşinle birlikte git, yeni bir hayat kurun",
+        "effects": {
+          "sosyallik": -8,
+          "saglik": -2,
+          "egitim_kalitesi": -1,
+          "rel:anne": -15,
+          "rel:partner": 5
+        },
+        "set_job": {
+          "title": "Yurt dışında mühendis",
+          "salary": 1500
+        },
+        "set_living": "ev",
+        "set_flags": [
+          "yurt_disi"
+        ],
+        "requires": {
+          "flags_all": [
+            "evli"
+          ]
+        },
+        "schedule": {
+          "weeks": 40,
+          "event_id": "gurbette_gecimsizlik"
+        }
       },
       {
         "text": "Kal, ülkene katkı yap (ülke henüz fark etmedi)",
         "effects": {
           "itibar": 3,
           "sosyallik": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "gurbette_gecimsizlik",
+    "type": "scheduled",
+    "title": "Gurbette Geçimsizlik",
+    "description": "Yabancı şehirde ikiniz bir odaya sıkıştınız: dil yok, akraba yok, kavga ettiğinizde kapıyı çarpıp gidecek bir anne evi yok. {partner} bir akşam bavulu kapının önüne koydu.",
+    "choices": [
+      {
+        "text": "Ayrılmayı kabul et",
+        "remove_rel": "partner",
+        "clear_flags": [
+          "evli"
+        ],
+        "effects": {
+          "ruh": -10,
+          "ozsaygi": -3,
+          "finans": -6
+        }
+      },
+      {
+        "text": "Son bir kez konuşmayı dene",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 75,
+          "success": {
+            "text": "Sabaha kadar konuştunuz. Bavul yine kapıda ama bu sefer içi boş.",
+            "effects": {
+              "ruh": -2,
+              "rel:partner": 6
+            }
+          },
+          "fail": {
+            "text": "Konuştukça kırıldınız. Ertesi hafta avukat aradı.",
+            "remove_rel": "partner",
+            "clear_flags": [
+              "evli"
+            ],
+            "effects": {
+              "ruh": -12,
+              "finans": -8
+            }
+          }
         }
       }
     ]

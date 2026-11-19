@@ -2,7 +2,8 @@
   {
     "id": "evlilik_baskisi",
     "type": "random",
-    "conditions": { "max_age": 45,
+    "conditions": {
+      "max_age": 45,
       "min_age": 24,
       "flags_none": [
         "evli"
@@ -19,7 +20,8 @@
       {
         "text": "Görücüye çıkmayı kabul et",
         "effects": {
-          "rel:anne": 8
+          "rel:anne": 8,
+          "zeka": -3
         },
         "add_rel": {
           "id": "partner",
@@ -133,7 +135,8 @@
   {
     "id": "aile_saat_baskisi",
     "type": "random",
-    "conditions": { "max_age": 25,
+    "conditions": {
+      "max_age": 25,
       "min_age": 15,
       "living": "aile"
     },
@@ -199,7 +202,8 @@
   {
     "id": "anne_kahvalti",
     "type": "random",
-    "conditions": { "max_age": 65,
+    "conditions": {
+      "max_age": 65,
       "min_age": 17,
       "not_living": "aile"
     },
@@ -256,7 +260,8 @@
   {
     "id": "kardes_ders",
     "type": "random",
-    "conditions": { "max_age": 22,
+    "conditions": {
+      "max_age": 22,
       "min_age": 13,
       "has_rel": [
         "kardes"
@@ -625,7 +630,8 @@
   {
     "id": "tanisma_uygulamasi",
     "type": "random",
-    "conditions": { "max_age": 60,
+    "conditions": {
+      "max_age": 60,
       "min_age": 18,
       "not_living": "aile",
       "no_rel": [
@@ -788,7 +794,8 @@
     "id": "partner_aile_tanisma",
     "type": "random",
     "once": true,
-    "conditions": { "max_age": 50,
+    "conditions": {
+      "max_age": 50,
       "has_rel": [
         "partner"
       ],
@@ -1037,6 +1044,54 @@
         "text": "Henüz hazır değilim de, bayramlarda kaç",
         "effects": {
           "rel:partner": -12
+        }
+      }
+    ]
+  },
+  {
+    "id": "arkadaslarla_disari",
+    "type": "random",
+    "conditions": {
+      "min_age": 15
+    },
+    "probability": 0.03,
+    "cooldown_weeks": 20,
+    "title": "Hafta Sonu Planı",
+    "description": "Grupta mesaj: '{arkadas}: Bu akşam çıkalım mı? Bu sefer bahane yok.' Cüzdanına baktın; cüzdan da sana baktı.",
+    "choices": [
+      {
+        "text": "Simitçide çay, sohbet bedava",
+        "cost": 20,
+        "effects": {
+          "sosyallik": 2,
+          "ruh": 2,
+          "rel:arkadas": 2
+        }
+      },
+      {
+        "text": "Kahveciye gidin, fotoğraf çekin",
+        "cost": 90,
+        "effects": {
+          "sosyallik": 3,
+          "ruh": 3,
+          "rel:arkadas": 3
+        }
+      },
+      {
+        "text": "Yemeğe çıkın, hesap gelince sessizlik",
+        "cost": 300,
+        "effects": {
+          "sosyallik": 4,
+          "ruh": 4,
+          "rel:arkadas": 4
+        }
+      },
+      {
+        "text": "'Bu hafta olmaz' de, evde kal",
+        "effects": {
+          "sosyallik": -1,
+          "rel:arkadas": -2,
+          "para": 0
         }
       }
     ]

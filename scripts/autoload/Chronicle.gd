@@ -192,12 +192,12 @@ func build_summary() -> Dictionary:
 	lines.append(edu)
 
 	if s.pension > 0:
-		lines.append("Emekliydi; haftalık ₺%d aylık alıyordu." % s.pension)
+		lines.append("Emekliydi; haftalık %d ZL aylık alıyordu." % s.pension)
 	elif s.has_job():
-		lines.append("İşi: %s, haftalık ₺%d." % [s.job["title"], int(s.job["salary"])])
+		lines.append("İşi: %s, haftalık %d ZL." % [s.job["title"], int(s.job["salary"])])
 	else:
 		lines.append("Şu an işsiz.")
-	lines.append("Cebinde ₺%d, yatırımları ₺%d, %d aktif kredisi var. %s." % [
+	lines.append("Cebinde %d ZL, yatırımları %d ZL, %d aktif kredisi var. %s." % [
 		s.money, s.portfolio_value(), s.loans.size(), s.LIVING_COSTS[s.living]["label"]
 	])
 	match s.asset_tier("ev"):

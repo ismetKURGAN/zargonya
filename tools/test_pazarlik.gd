@@ -73,7 +73,7 @@ func _run() -> void:
 		var r := Haggle.offer(st, int(st["floor"]) - 100, rng)
 		ok_counter = ok_counter and r == "counter" and st["ask"] <= prev and st["ask"] >= st["floor"]
 		prev = st["ask"]
-	_check(ok_counter, "karşı teklif iner, tabanın altına düşmez (₺%d, taban ₺%d)" % [st["ask"], st["floor"]])
+	_check(ok_counter, "karşı teklif iner, tabanın altına düşmez (%d ZL, taban %d ZL)" % [st["ask"], st["floor"]])
 
 	# Çok düşük teklif sabrı iki kat tüketir
 	st = Haggle.start(60000, 50, 30, rng)
@@ -101,6 +101,6 @@ func _run() -> void:
 	engine.price_factor = 0.85
 	var before: int = gs.money
 	engine.apply_choice(yasam, _choice_index(yasam, "Peşin daire"))
-	_check(before - gs.money == int(round(cost * 0.85)), "pazarlık fiyatı ödenir (₺%d yerine ₺%d)" % [cost, before - gs.money])
+	_check(before - gs.money == int(round(cost * 0.85)), "pazarlık fiyatı ödenir (%d ZL yerine %d ZL)" % [cost, before - gs.money])
 	_check(engine.price_factor == 1.0 and gs.asset_tier("ev") == 2, "oran sıfırlanır, daire alınır")
 	_done = true
