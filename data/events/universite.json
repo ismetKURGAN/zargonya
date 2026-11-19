@@ -184,7 +184,7 @@
     "probability": 0.05,
     "cooldown_weeks": 26,
     "title": "Kulüp Haftası",
-    "description": "Kampüste kulüp standları kurulmuş. Girişimcilik kulübü, tiyatro, dağcılık...",
+    "description": "Kampüste kulüp standları kurulmuş. Girişimcilik kulübü, tiyatro, mağaracılık, dağcılık...",
     "choices": [
       {
         "text": "Girişimcilik kulübüne katıl",
@@ -197,17 +197,18 @@
         ]
       },
       {
-        "text": "Tiyatroya katıl",
-        "effects": {
-          "sosyallik": 3,
-          "saglik": 3
-        }
-      },
-      {
         "text": "Kütüphaneye dön",
         "effects": {
           "zeka": 3,
           "sosyallik": -1
+        }
+      },
+      {
+        "text": "Mağaracılık kulübüne yazıl",
+        "effects": {
+          "saglik": 3,
+          "sosyallik": 2,
+          "ruh": 1
         }
       }
     ]
@@ -308,7 +309,7 @@
         }
       },
       {
-        "text": "Kafede yarı zamanlı çalış",
+        "text": "Kafede yarı zamanlı çalış, kafede yarı zamandan kastımız günde 12 saat civarı",
         "effects": {
           "para": 600,
           "zeka": -3,

@@ -363,7 +363,7 @@
         "description": "Alarm çaldı. Kalemler, kimlik, giriş belgesi masanın üstünde. Midende bir düğüm var.",
         "choices": [
           {
-            "text": "Erken kalk, kahvaltını yap, yürüyerek git",
+            "text": "Erken kalk, kahvaltını yap, yürüyerek git ve kalemleri evde bırak zaten sınavda verecekler. Bir akıllı sendin, insanlar gözlük çerçevesine bile kopya yazıp sınava sokmaya çalışıyor.",
             "enerji": 1,
             "set_flags": [
               "gun_dinc"
@@ -420,7 +420,7 @@
                 }
               },
               "fail": {
-                "text": "Üç soruyu yanlış kodladığını fark ettin. Gece uzun sürecek.",
+                "text": "Fena değil",
                 "effects": {
                   "ruh": -4
                 }
@@ -428,7 +428,7 @@
             }
           },
           {
-            "text": "Arkadaşlarınla dışarı çık, kafanı dağıt",
+            "text": "Arkadaşlarınla çay içmeye git",
             "yer": "carsi",
             "enerji": 1,
             "effects": {
@@ -538,10 +538,10 @@
       }
     ],
     "critical_day": {
-      "title": "İkinci Şans Günü",
+      "title": "Her ne kadar 12'ye kadar katlansa da her kağıt üçüncüye katlanmaz.",
       "energy": 3,
       "sabah": {
-        "description": "Alarm çaldı. Kalemler, kimlik, giriş belgesi masanın üstünde. Midende bir düğüm var.",
+        "description": "Alarm çaldı. Kimlik, giriş belgesi masanın üstünde. Bu kez kalemleri masaya bile koymamışsın",
         "choices": [
           {
             "text": "Erken kalk, kahvaltını yap, yürüyerek git",
@@ -554,7 +554,7 @@
             }
           },
           {
-            "text": "Formül kağıdına son kez bak",
+            "text": "Kitap yığınından bir şeylere bak",
             "enerji": 2,
             "set_flags": [
               "gun_tekrar"
@@ -585,7 +585,7 @@
         ]
       },
       "aksam": {
-        "description": "Sınav bitti. Telefon susmuyor; herkes cevapları karşılaştırıyor.",
+        "description": "Sınav bitti. Bu kez pek arayan da yok ama cevap anahtarı şimdiye çıkmıştır.",
         "choices": [
           {
             "text": "Cevap anahtarına bak",
@@ -616,7 +616,7 @@
             }
           },
           {
-            "text": "Eve git, erkenden uyu",
+            "text": "Eve git, çay iç",
             "effects": {
               "saglik": 2
             }
