@@ -124,11 +124,14 @@ func _step(gs) -> bool:
 				return true
 		# Kağıt uçak: açıyı ve gücü rastgele bir anda kilitle
 		var pv = _main.plane.get("view")
-		if is_instance_valid(pv) and pv.phase in ["aci", "guc"]:
+		if is_instance_valid(pv) and pv.phase in ["hazir", "nisan"]:
 			_seen["kağıt uçak"] = true
-			if _rng.randf() < 0.3:
+			if pv.phase == "hazir":
 				pv.press()
-				_last_progress = Time.get_ticks_msec()
+			else:
+				# Bot bazen yeşili kovalar, bazen şaşırır
+				pv.set_marker(pv.zone + _rng.randf_range(-0.25, 0.25))
+			_last_progress = Time.get_ticks_msec()
 			return false
 		if not _main.quiz.is_empty():
 			_seen["sınav bulmacası"] = true

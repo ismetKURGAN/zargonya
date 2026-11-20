@@ -923,6 +923,9 @@ func _plane_start(design: String) -> void:
 	view.wind = float(plane["wind"])
 	view.rivals = plane["rivals"]
 	view.rng = quiz_rng
+	var look := PORTRAIT_PATH % [GameState.character_id, GameState.age_look()]
+	if ResourceLoader.exists(look):
+		view.character = load(look)
 	view.thrown.connect(_plane_thrown)
 	view.phase_changed.connect(func(_p): _plane_text())
 	choices_container.add_child(view)
@@ -934,11 +937,13 @@ func _plane_start(design: String) -> void:
 func _plane_text() -> void:
 	var throws: Array = plane.get("throws", [])
 	var view: PaperPlaneView = plane.get("view")
-	var tip := "Açı ibresi sallanıyor: doğru anda tıkla (ya da Boşluk). Yeşil bölge bu uçak için en iyi açı."
-	if view and view.phase == "guc":
-		tip = "Şimdi güç çubuğu: en dolu anında tıkla!"
-	elif view and view.phase == "ucus":
-		tip = "Uçuyor…"
+	var tip := "Uçağı atacak olan sensin. Dokununca nişan başlar: sağdaki şeritte yeşil bölge değişen hızlarla kaçıyor. Uçağı fareyle ya da parmağınla (klavyede Boşluk/↑) yeşilin içinde tut; isabet dolunca kolunu savurup fırlatırsın."
+	if view and view.phase == "nisan":
+		tip = "Yeşilin içinde kal! İçerdeyken isabet dolar, dışarıdayken boşalır. Dolunca ya da süre bitince atarsın."
+	elif view and view.phase == "atis":
+		tip = "İsabet %%%d: kolunu savurdun…" % int(round(view.quality * 100))
+	elif view and (view.phase == "ucus" or view.phase == "bekle"):
+		tip = "Uçuyor… (isabet %%%d)" % int(round(view.quality * 100))
 	event_desc_label.text = "%s · %s · Atış %d/%d\n\n%s" % [PaperPlane.DESIGNS[plane["design"]]["name"], PaperPlane.wind_text(float(plane["wind"])),
 		mini(throws.size() + 1, PaperPlane.THROWS), PaperPlane.THROWS, tip]
 
@@ -952,7 +957,7 @@ func _plane_thrown(distance: float) -> void:
 	if fx:
 		fx.chip(_fx_point(view.get_global_rect().get_center() + Vector2(0, -60)), "%.1f m" % distance, NAVY, true)
 	if throws.size() < PaperPlane.THROWS:
-		event_desc_label.text = "İlk atış: %.1f m (şimdilik %d. sıradasın).\n\nBir hakkın daha var." % [distance, place]
+		event_desc_label.text = "İlk atış: %.1f m, isabet %%%d (şimdilik %d. sıradasın).\n\nBir hakkın daha var." % [distance, int(round(view.quality * 100)), place]
 		var again := _choice_button("İkinci atış", 0)
 		again.pressed.connect(func():
 			again.queue_free()
