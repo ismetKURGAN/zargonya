@@ -105,6 +105,8 @@ var bulmaca_sira := {} # zorluk -> sıradaki bölüm (aynı bulmaca art arda gel
 var ders_puan := 0.0 # bu dönem haftalık planda derse ayrılan blok sayısı
 var ders_hafta := 0 # bu dönem geçen okul haftası
 var son_karne := -1 # son karnenin ortalaması (yoksa -1)
+## Plastik kumbara: { "rate": harçlığın ne kadarı atılır, "amount": içindeki, "capacity": dolma sınırı }
+var kumbara: Dictionary = {}
 var karneler: Array = [] # bütün karne ortalamaları
 ## stance: yandas | tarafsiz | muhalif (o anki iktidara göre); closeness: iktidar/muhalefetle iç içelik (0-100); origin: doğuş kademesi (0 Yoksul - 4 Zengin)
 var family := { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
@@ -177,7 +179,7 @@ const LIVING_COSTS := {
 }
 
 const SAVE_FIELDS := [
-	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "ders_hafta", "son_karne", "hedef", "bulmaca_cozulen", "bulmaca_sira", "ders_puan", "ders_hafta", "son_karne", "karneler", "current_week", "life_stage", "exam_system",
+	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "ders_hafta", "son_karne", "hedef", "bulmaca_cozulen", "bulmaca_sira", "ders_puan", "ders_hafta", "son_karne", "karneler", "kumbara", "current_week", "life_stage", "exam_system",
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
@@ -454,6 +456,14 @@ func diff() -> Dictionary:
 	return DIFFICULTIES.get(difficulty, DIFFICULTIES["normal"])
 
 
+func kumbara_active() -> bool:
+	return not kumbara.is_empty() and float(kumbara.get("rate", 0.0)) > 0.0
+
+
+func kumbara_text() -> String:
+	return "%d / %d ZL" % [int(kumbara.get("amount", 0)), int(kumbara.get("capacity", 0))]
+
+
 func weekly_expense() -> int:
 	var c: Dictionary = LIVING_COSTS.get(living, LIVING_COSTS["aile"])
 	var base := int(c["rent"]) + int(c["food"])
@@ -461,9 +471,13 @@ func weekly_expense() -> int:
 	for r in relationships.values():
 		if r["type"] == "cocuk":
 			base += 70
+	if living != "aile" and living != "yurt":
+		base += 20 # faturalar: elektrik, su, doğalgaz, internet
 	var total := int(scaled(base) * float(diff()["expense"]))
 	if living == "ev" or living == "ortak_ev":
 		total += rent_extra
+	# Kazandıkça harcarsın: asgari geçimin üstündeki maaşın bir kısmı yaşam standardına gider.
+	total += int(maxf(0.0, int(job.get("salary", 0)) - scaled(700)) * 0.2)
 	return total
 
 
@@ -665,10 +679,17 @@ func get_age() -> int:
 
 
 ## Yumuşak tavan: stat yükseldikçe artışlar küçülür (70'te ~%60, 90'da ~%20).
-func _soft_gain(current: int, delta: int) -> int:
-	if delta <= 0 or current < 50:
+## Yükseldikçe zorlaşan kazanç: 40'ın altında artışlar neredeyse tam gelir, 70'te yarıya,
+## 85'te dörtte birin altına iner. Düşüşler hiç yumuşatılmaz.
+func _soft_gain(current: int, delta: int, stat_name: String = "") -> int:
+	if delta <= 0:
 		return delta
-	var factor := clampf((100.0 - current) / 50.0, 0.15, 1.0)
+	var factor := 0.85
+	if current >= 40:
+		factor = 0.8 * clampf(pow((100.0 - current) / 60.0, 1.3), 0.06, 1.0)
+	if stat_name == "finans" or stat_name == "saglik" or stat_name == "ruh":
+		# Sağlık ve ruh bakım ister ama cezalandırıcı olmasın: eski yumuşak tavan
+		factor = 1.0 if current < 50 else clampf((100.0 - current) / 50.0, 0.15, 1.0)
 	var scaled_delta := delta * factor
 	var whole := int(scaled_delta)
 	if randf() < scaled_delta - whole:
@@ -679,7 +700,7 @@ func _soft_gain(current: int, delta: int) -> int:
 func modify_stat(stat_name: String, delta: int) -> void:
 	if stats.has(stat_name):
 		var cur := int(stats[stat_name])
-		stats[stat_name] = clampi(cur + _soft_gain(cur, delta), 0, 100)
+		stats[stat_name] = clampi(cur + _soft_gain(cur, delta, stat_name), 0, 100)
 		stats_changed.emit()
 	elif hidden_stats.has(stat_name):
 		if stat_name == "siyasi_egilim":
@@ -802,8 +823,10 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	ders_puan = 0.0
 	ders_hafta = 0
 	son_karne = -1
+	kumbara = {}
 	karneler = []
-	stats = { "zeka": 50, "sosyallik": 50, "saglik": 60, "ruh": 65, "finans": int(diff()["finans"]) }
+	# Herkes sıradan başlar; yükselmek emek ister.
+	stats = { "zeka": 42 + randi_range(-4, 4), "sosyallik": 40 + randi_range(-4, 4), "saglik": 55, "ruh": 58, "finans": int(diff()["finans"]) }
 	hidden_stats = { "sicil": 70, "sans": 50, "siyasi_egilim": 0, "itibar": 40, "baglanti": 20, "yozlasma": 0, "ozsaygi": 50 }
 	current_week = WEEKS_PER_YEAR * 7 # oyun 7 yaşında başlıyor
 	life_stage = "dogum"

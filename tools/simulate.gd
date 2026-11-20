@@ -45,6 +45,8 @@ func _run() -> void:
 	var yoz_sum := 0.0
 	var death_ages := {}
 	var age_sum := 0.0
+	var snap_ages := [10, 14, 18, 25, 35, 50, 65]
+	var snaps := {} # yaş -> { stat: toplam, "n": sayı }
 
 	for life in range(lives):
 		gs.reset_new_game("male" if rng.randf() < 0.5 else "female", difficulty)
@@ -60,7 +62,15 @@ func _run() -> void:
 				gs.torpil_patron = gs.best_patron()
 				counters["torpil"] += 1
 				events_this_life += _resolve(engine, engine.events["torpil_talebi"], rng, event_counts)
+			var age_before: int = gs.get_age()
 			gs.advance_week()
+			if gs.get_age() != age_before and snap_ages.has(gs.get_age()):
+				var sn: Dictionary = snaps.get(gs.get_age(), { "n": 0 })
+				sn["n"] = int(sn["n"]) + 1
+				for k in ["zeka", "sosyallik", "saglik", "ruh", "ozsaygi"]:
+					sn[k] = float(sn.get(k, 0.0)) + gs.get_value(k)
+				sn["para"] = float(sn.get("para", 0.0)) + gs.money / gs.price_index
+				snaps[gs.get_age()] = sn
 			for ev in engine.check_events():
 				events_this_life += _resolve(engine, ev, rng, event_counts)
 			gs.pending_messages.clear()
@@ -108,6 +118,12 @@ func _run() -> void:
 	print("\n===== ZARGONYA DENGE RAPORU (%d hayat, zorluk: %s, %d ms) =====" % [lives, difficulty, Time.get_ticks_msec() - start_time])
 	print("Ortalama statlar: zeka %.1f | sosyallik %.1f | sağlık %.1f | ruh %.1f" % [sums["zeka"] / n, sums["sosyallik"] / n, sums["saglik"] / n, sums["ruh"] / n])
 	print("Ortalama reel servet (7 yaş fiyatlarıyla): %.0f ZL | hayat başına olay: %.1f | hayat puanı: %.1f" % [sums["real_money"] / n, sums["events"] / n, sums["score"] / n])
+	print("Yaşa göre ortalamalar (para: 7 yaş fiyatlarıyla nakit):")
+	for a in snap_ages:
+		if snaps.has(a):
+			var sn: Dictionary = snaps[a]
+			var c := float(sn["n"])
+			print("  %2d yaş: zeka %4.1f  sosyallik %4.1f  sağlık %4.1f  ruh %4.1f  özsaygı %4.1f  para %7.0f" % [a, sn["zeka"] / c, sn["sosyallik"] / c, sn["saglik"] / c, sn["ruh"] / c, sn["ozsaygi"] / c, sn["para"] / c])
 	print("Ortalama yozlaşmışlık: %.1f (torpil sayısı hayat başına x100)" % [yoz_sum / n])
 	print("Ters torpil (hayat başına): %.2f kayırma | %.2f geri çevirme" % [favor_sum / n, refuse_sum / n])
 	for k in counters.keys():

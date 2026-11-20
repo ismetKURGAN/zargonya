@@ -70,6 +70,12 @@ func check_events() -> Array:
 		triggered.append(Politics.build_election_event())
 		GameState.next_election_week = week + GameState.WEEKS_PER_YEAR * Politics.ELECTION_INTERVAL_YEARS
 
+	var kb: Dictionary = GameState.kumbara
+	if GameState.kumbara_active() and int(kb.get("amount", 0)) >= int(kb.get("capacity", 1)) and events.has("kumbara_doldu"):
+		kb["rate"] = 0.0 # doldu: artık para almıyor, kesilmeyi bekliyor
+		var full: Dictionary = events["kumbara_doldu"].duplicate(true)
+		full["description"] = String(full["description"]).replace("{tutar}", str(int(kb["amount"])))
+		triggered.append(full)
 	if is_school() and GameState.ders_hafta >= KARNE_WEEKS:
 		triggered.append(build_karne_event())
 	triggered.append_array(_check_scheduled(week))
@@ -266,6 +272,14 @@ func _apply_weekly_plan(age: int) -> void:
 			s.modify_stat(focus["cost"], -1)
 		if (key == "sosyal" or key == "is") and age >= 14 and _rng.randf() < 0.03:
 			s.modify_stat("baglanti", 1)
+	# Okul da az da olsa öğretir (derse oturmasan bile)
+	if is_school() and _rng.randf() < 0.04:
+		s.modify_stat("zeka", 1)
+	# Kullanmadığın körelir: yüksek zeka ders/okumayla, yüksek sosyallik insanla korunur.
+	if age >= 16 and s.get_value("zeka") > 55 and not s.weekly_plan.has("ders") and _rng.randf() < 0.035:
+		s.modify_stat("zeka", -1)
+	if age >= 10 and s.get_value("sosyallik") > 55 and not s.weekly_plan.has("sosyal") and _rng.randf() < 0.035:
+		s.modify_stat("sosyallik", -1)
 	if not s.weekly_plan.has("dinlen") and _rng.randf() < 0.06:
 		s.modify_stat("saglik", -1)
 	# Özsaygısı dibe vurmuş biri kendini iyi hissetmekte zorlanır.
@@ -348,6 +362,8 @@ func _check_random(age: int) -> Array:
 			continue
 		if week < int(GameState.event_cooldowns.get(id, 0)):
 			continue
+		if ev.has("yilda_en_fazla") and int(GameState.event_cooldowns.get("%s@%d" % [id, age], 0)) >= int(ev["yilda_en_fazla"]):
+			continue
 		if not _conditions_match(ev.get("conditions", {}), age):
 			continue
 		if ev.get("isteyen", false) and GameState.requester_pool().is_empty():
@@ -361,6 +377,9 @@ func _check_random(age: int) -> Array:
 	if picked.get("once", false):
 		GameState.triggered_event_ids.append(pid)
 	GameState.event_cooldowns[pid] = week + int(picked.get("cooldown_weeks", 26))
+	if picked.has("yilda_en_fazla"):
+		var yk := "%s@%d" % [pid, age]
+		GameState.event_cooldowns[yk] = int(GameState.event_cooldowns.get(yk, 0)) + 1
 	return [picked]
 
 
@@ -560,6 +579,36 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 
 
 ## Mini oyun sonucu gibi, bir seçeneğe bağlı olmayan ek sonucu uygular.
+## Plastik kumbara sonuçları:
+##   { "baslat": oran }        kumbarayı başlatır, harçlığın bu oranı her hafta içine gider
+##   { "ekle": tutar }         kumbaraya para atar (yoksa nakde gider)
+##   { "kes": oran }           kumbarayı keser; içindekinin bu oranı harcanır, kalanı cebe
+##   { "yeni": çarpan }        kesmeden yeni ve daha büyük bir hedef koyar
+func _kumbara_outcome(k: Dictionary) -> String:
+	var s := GameState
+	if k.has("baslat"):
+		s.kumbara = { "rate": float(k["baslat"]), "amount": int(s.kumbara.get("amount", 0)), "capacity": s.scaled(int(k.get("hedef", 220))) }
+		return "[Kumbara hedefi: %d ZL]" % s.kumbara["capacity"]
+	if k.has("ekle"):
+		var amt := s.scaled(int(k["ekle"]))
+		if s.kumbara_active():
+			s.kumbara["amount"] = int(s.kumbara["amount"]) + amt
+			return "[Kumbaraya +%d ZL: %s]" % [amt, s.kumbara_text()]
+		s.add_money(amt)
+		return "[+%d ZL]" % amt
+	if k.has("yeni"):
+		s.kumbara["capacity"] = int(int(s.kumbara.get("capacity", 0)) * float(k["yeni"]))
+		s.kumbara["rate"] = float(k.get("oran", 0.5))
+		return "[Yeni kumbara hedefi: %d ZL]" % s.kumbara["capacity"]
+	if k.has("kes"):
+		var total := int(s.kumbara.get("amount", 0))
+		var spent := int(total * float(k["kes"]))
+		s.kumbara = {}
+		s.add_money(total - spent)
+		return "[Kumbaradan %d ZL çıktı%s]" % [total, (", %d ZL cebine kaldı" % (total - spent)) if total > spent else ""]
+	return ""
+
+
 ## Arayüz cesaret / kader mini oyununu kendisi oynattıysa true yapar; yoksa (simülasyon, testler)
 ## motor sonucu kendisi zar atarak seçer.
 var mini_handled := false
@@ -593,6 +642,8 @@ func _apply_outcome(choice: Dictionary) -> String:
 			o = cards[_rng.randi() % cards.size()]
 		result += apply_extra(o) + " "
 	mini_handled = false
+	if choice.has("kumbara"):
+		result += _kumbara_outcome(choice["kumbara"]) + " "
 	if choice.has("hayal"):
 		Goals.set_dream(String(choice["hayal"]))
 		result += "[Hayalin: %s] " % Goals.dream_title()
