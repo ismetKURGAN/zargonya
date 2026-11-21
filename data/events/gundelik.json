@@ -1,0 +1,565 @@
+[
+  {
+    "id": "kombi_bozuldu",
+    "type": "random",
+    "conditions": {
+      "min_age": 20,
+      "not_living": "aile"
+    },
+    "probability": 0.012,
+    "cooldown_weeks": 104,
+    "title": "Kombi Bozuldu",
+    "description": "Ocak ayı, sabah duşu, buz gibi su. Kombi bir kez öksürdü ve sustu. Usta telefonda 'Parçası yurt dışından geliyor abla/abi' diyor; sesi tatil yerinden geliyor gibi.",
+    "choices": [
+      {
+        "text": "Yetkili servisi çağır, faturayı kalbin kaldırırsa",
+        "cost": 900,
+        "effects": {
+          "saglik": 1
+        }
+      },
+      {
+        "text": "İnternetten video izle, kendin tamir et",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 60,
+          "success": {
+            "text": "Bir vida, bir düğme, bir dua. Kombi çalıştı! Artık apartmanın gayriresmî tamircisisin.",
+            "effects": {
+              "ozsaygi": 4,
+              "sosyallik": 1
+            }
+          },
+          "fail": {
+            "text": "Kombiyi açtın, kapatamadın. Usta geldi, iki katını istedi: 'Kurcalamasaydınız.'",
+            "effects": {
+              "para": -1400,
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Bir hafta elektrikli ısıtıcıyla idare et",
+        "effects": {
+          "saglik": -3,
+          "ruh": -2,
+          "para": -150
+        }
+      }
+    ]
+  },
+  {
+    "id": "komsu_matkap",
+    "type": "random",
+    "conditions": {
+      "min_age": 20,
+      "not_living": "aile"
+    },
+    "probability": 0.012,
+    "cooldown_weeks": 104,
+    "title": "Pazar Sabahı Matkap",
+    "description": "Pazar, sabah 8.02. Üst kattan matkap sesi. Saat 9'da çekiç eklendi. Saat 10'da birisi şarkı söylemeye başladı.",
+    "choices": [
+      {
+        "text": "Kapısını çal, kibarca konuş",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 45,
+          "success": {
+            "text": "Komşu utandı, bir tabak börekle özür diledi. Börek iyiydi; matkap öğleden sonraya kaldı.",
+            "effects": {
+              "ruh": 2,
+              "sosyallik": 2
+            }
+          },
+          "fail": {
+            "text": "'Benim evim, benim matkabım' dedi. Kapının önünde sınır çizildi.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Apartman grubuna pasif-agresif mesaj at",
+        "effects": {
+          "ruh": 1,
+          "sosyallik": -1,
+          "itibar": -1
+        }
+      },
+      {
+        "text": "Kulaklık tak, sen de kalkıp temizlik yap",
+        "effects": {
+          "saglik": 1,
+          "ruh": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "kredi_karti_teklifi",
+    "type": "random",
+    "conditions": {
+      "min_age": 19,
+      "max_age": 60
+    },
+    "probability": 0.01,
+    "cooldown_weeks": 156,
+    "title": "Size Özel Limit",
+    "description": "Bankadan arayan ses çok neşeli: 'Size özel, ilk yıl aidatsız, puan kazandıran, taksitli…' Limit, yıllık maaşından fazla.",
+    "choices": [
+      {
+        "text": "Kabul et; 'acil durumlar için'",
+        "add_loan": {
+          "name": "Kart borcu",
+          "weekly": 60,
+          "weeks": 52
+        },
+        "effects": {
+          "para": 2500,
+          "ruh": 2
+        },
+        "set_flags": [
+          "kredi_karti"
+        ]
+      },
+      {
+        "text": "'Teşekkürler, ihtiyacım yok' de, kapat",
+        "effects": {
+          "ozsaygi": 2
+        }
+      },
+      {
+        "text": "Neşeli sese gününün nasıl geçtiğini sor",
+        "effects": {
+          "sosyallik": 1,
+          "ruh": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "spor_salonu",
+    "type": "random",
+    "conditions": {
+      "min_age": 18,
+      "max_age": 65
+    },
+    "probability": 0.012,
+    "cooldown_weeks": 104,
+    "title": "Yeni Yıl, Yeni Ben",
+    "description": "Spor salonu yıllık üyelikte 'son gün' indirimi yapıyor (her gün son gün). Aynadaki kişi ikna olmuş görünüyor.",
+    "choices": [
+      {
+        "text": "Yıllık üyelik al, bu sefer gerçekten",
+        "cost": 1200,
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Haftada üç gün gittin! Merdivenleri koşarak çıkıyorsun.",
+            "effects": {
+              "saglik": 8,
+              "ruh": 3,
+              "ozsaygi": 3
+            }
+          },
+          {
+            "agirlik": 2,
+            "text": "İlk iki hafta harikaydı. Sonra kartın cüzdanda emekli oldu.",
+            "effects": {
+              "saglik": 1,
+              "ozsaygi": -2
+            }
+          }
+        ]
+      },
+      {
+        "text": "Parkta bedava koşuya başla",
+        "effects": {
+          "saglik": 4,
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Spor kıyafeti al, evde giy",
+        "cost": 300,
+        "effects": {
+          "ruh": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "is_whatsapp",
+    "type": "random",
+    "conditions": {
+      "min_age": 20,
+      "has_job": true
+    },
+    "probability": 0.012,
+    "cooldown_weeks": 104,
+    "title": "Saat 23.47, İş Grubu",
+    "description": "Müdür iş grubuna yazdı: 'Arkadaşlar, yarına kısa bir sunum rica edebilir miyim? Acil değil, sabah 9'da.' Herkes 'görüldü'.",
+    "choices": [
+      {
+        "text": "Gece yarısı sunumu hazırla",
+        "effects": {
+          "saglik": -3,
+          "ruh": -2,
+          "itibar": 2
+        },
+        "salary_raise": 3
+      },
+      {
+        "text": "Sabah 'mesaj sessizdeydi' de",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Müdür 'olur öyle' dedi; o gün sunum unutuldu.",
+            "effects": {
+              "ruh": 2,
+              "ozsaygi": 2
+            }
+          },
+          "fail": {
+            "text": "Müdür seni toplantıda adınla andı: 'Bazı arkadaşlar…'",
+            "effects": {
+              "itibar": -2,
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "'Mesai saatleri' üzerine nazik bir mesaj yaz",
+        "effects": {
+          "ozsaygi": 4,
+          "itibar": -1,
+          "sosyallik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "eski_sevgili_mesaj",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 24,
+      "max_age": 50
+    },
+    "probability": 0.008,
+    "title": "'Naber?'",
+    "description": "Yıllar sonra ekranda eski sevgilinin adı: 'Naber? Bir şarkı duydum, aklıma geldin.' Üç nokta yanıp sönüyor; senin de kalbin.",
+    "choices": [
+      {
+        "text": "Kısa ve kibar cevap ver, uzatma",
+        "effects": {
+          "ruh": 1,
+          "ozsaygi": 2
+        }
+      },
+      {
+        "text": "Bir kahve içelim de",
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Konuştunuz, güldünüz, vedalaştınız. Kapanmamış bir sayfa kapandı.",
+            "effects": {
+              "ruh": 4
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "Kahve uzadı, eski kavgalar da masaya geldi. Neden ayrıldığınızı hatırladın.",
+            "effects": {
+              "ruh": -3
+            }
+          }
+        ]
+      },
+      {
+        "text": "Görüldü bırak, telefonu ters çevir",
+        "effects": {
+          "ozsaygi": 1,
+          "ruh": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "internet_indirimi",
+    "type": "random",
+    "conditions": {
+      "min_age": 16
+    },
+    "probability": 0.012,
+    "cooldown_weeks": 78,
+    "title": "Sepette %70",
+    "description": "Gece 2. Uygulama bildirim gönderdi: 'Sepetindeki ürünler seni özledi! Son 14 dakika.' Sepette üç tava, bir ayak masaj aleti, bir de neden eklediğini hatırlamadığın bir şemsiye var.",
+    "choices": [
+      {
+        "text": "Hepsini al, indirim kaçmaz",
+        "cost": 700,
+        "effects": {
+          "ruh": 3
+        },
+        "rastgele": [
+          {
+            "agirlik": 2,
+            "text": "Kargo geldi; masaj aleti fena değilmiş.",
+            "effects": {}
+          },
+          {
+            "agirlik": 1,
+            "text": "Tavalar mini boy çıktı. Bir yumurta sığıyor, yarısı.",
+            "effects": {
+              "ruh": -3
+            }
+          }
+        ]
+      },
+      {
+        "text": "Sadece masaj aletini al",
+        "cost": 200,
+        "effects": {
+          "ruh": 2,
+          "saglik": 1
+        }
+      },
+      {
+        "text": "Uygulamayı sil",
+        "effects": {
+          "ozsaygi": 3,
+          "ruh": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "aidat_toplantisi",
+    "type": "random",
+    "conditions": {
+      "min_age": 25,
+      "livings": [
+        "kendi_ev",
+        "ev"
+      ]
+    },
+    "probability": 0.008,
+    "cooldown_weeks": 156,
+    "title": "Kat Malikleri Kurulu",
+    "description": "Yıllık apartman toplantısı. Gündem: asansör, aidat, çatı ve 3 numaranın balkona koyduğu süs havuzu. Kimse yönetici olmak istemiyor; herkes sana bakıyor.",
+    "choices": [
+      {
+        "text": "Yöneticiliği kabul et",
+        "effects": {
+          "sosyallik": 3,
+          "ruh": -3,
+          "itibar": 2,
+          "baglanti": 2
+        },
+        "set_flags": [
+          "apartman_yoneticisi"
+        ]
+      },
+      {
+        "text": "Asansör tamiri için bağış topla",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Asansör çalışıyor! Yaşlı komşular sana dua ediyor.",
+            "effects": {
+              "itibar": 3,
+              "ruh": 3
+            }
+          },
+          "fail": {
+            "text": "Herkes 'ben kullanmıyorum ki' dedi. Asansör hâlâ 4. katta asılı.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Tuvalete gidiyorum deyip toplantı bitene kadar dönme",
+        "effects": {
+          "ruh": 1,
+          "itibar": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "yilbasi_hediye",
+    "type": "random",
+    "conditions": {
+      "min_age": 18,
+      "has_job": true
+    },
+    "probability": 0.01,
+    "cooldown_weeks": 104,
+    "title": "Yılbaşı Çekilişi",
+    "description": "İş yerinde 'gizli Noel Baba' çekilişi. Sana muhasebeden hiç konuşmadığın Nevzat Bey çıktı. Bütçe sınırı var ama herkes aşıyor.",
+    "choices": [
+      {
+        "text": "Ona kâğıttan bir turna kutusu katla, içine çay koy",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 45,
+          "success": {
+            "text": "Nevzat Bey kutuyu masasına koydu; ertesi gün sana gülümsedi. Muhasebe artık dost.",
+            "effects": {
+              "sosyallik": 3,
+              "itibar": 2,
+              "ruh": 2
+            }
+          },
+          "fail": {
+            "text": "Kutu açılırken çay döküldü; Nevzat Bey'in faturaları ıslandı.",
+            "effects": {
+              "itibar": -1,
+              "ruh": -1
+            }
+          }
+        }
+      },
+      {
+        "text": "Sınırı aş, pahalı bir şey al",
+        "cost": 400,
+        "effects": {
+          "sosyallik": 2,
+          "itibar": 1
+        }
+      },
+      {
+        "text": "Son dakika market çikolatası",
+        "effects": {
+          "itibar": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "emlakci_satiyor",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 22,
+      "living": "ev"
+    },
+    "probability": 0.008,
+    "title": "Ev Sahibi Satıyor",
+    "description": "Ev sahibi aradı: 'Evi satıyorum, alıcı Pazar günü bakmaya gelecek, uygun musunuz?' Pazar günü, saat 10, çorap kurutmalığın salonda.",
+    "choices": [
+      {
+        "text": "Evi pırıl pırıl yap, alıcıya kibar ol",
+        "effects": {
+          "ruh": -1,
+          "sosyallik": 1
+        },
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Yeni ev sahibi seni sevdi: 'Kiracım kalsın' dedi.",
+            "effects": {
+              "ruh": 3
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "Yeni sahibi oğlunu yerleştirecekmiş. Üç ay içinde çıkman lazım.",
+            "effects": {
+              "ruh": -4,
+              "para": -800
+            }
+          }
+        ]
+      },
+      {
+        "text": "Evi alıcıya biraz… az çekici göster",
+        "effects": {
+          "ozsaygi": -2,
+          "ruh": 1
+        },
+        "rastgele": [
+          {
+            "agirlik": 2,
+            "text": "Alıcı rutubet lekesini görünce vazgeçti. Ev sahibi şüphelendi ama kanıtı yok.",
+            "effects": {}
+          },
+          {
+            "agirlik": 1,
+            "text": "Ev sahibi oyunu anladı; kirana sürpriz zam geldi.",
+            "rent_increase": 60
+          }
+        ]
+      },
+      {
+        "text": "Kendin almayı teklif et",
+        "requires": {
+          "min": {
+            "finans": 60
+          }
+        },
+        "effects": {
+          "ozsaygi": 3,
+          "finans": -10
+        },
+        "set_asset": {
+          "ev": 1
+        },
+        "set_living": "kendi_ev"
+      }
+    ]
+  },
+  {
+    "id": "gec_kalmis_hayal",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 33,
+      "max_age": 50,
+      "hayal_bitmedi": true
+    },
+    "probability": 0.02,
+    "title": "Geç Kalmış Hayaller",
+    "description": "Bir akşam eski bir defter buldun. İlkokulda 'Büyüyünce ne olacaksın?' sorusuna yazdığın cevap orada, yamuk harflerle duruyor. Aradan yıllar geçti; hayal hâlâ yarım.",
+    "choices": [
+      {
+        "text": "Vazgeçmek yok: kaldığın yerden devam",
+        "effects": {
+          "ozsaygi": 3,
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Yeni bir hayal: kendi evim olsun",
+        "hayal": "ev",
+        "effects": {
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Yeni bir hayal: kendi işimin patronu olayım",
+        "hayal": "patron",
+        "effects": {
+          "ruh": 2,
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Yeni bir hayal: sadece huzur",
+        "hayal": "huzur",
+        "effects": {
+          "ruh": 3
+        }
+      }
+    ]
+  }
+]

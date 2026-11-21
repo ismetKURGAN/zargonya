@@ -361,7 +361,7 @@
       "max_age": 85
     },
     "probability": 0.014,
-    "cooldown_weeks": 40,
+    "cooldown_weeks": 90,
     "title": "Pazar Bulmacası",
     "description": "Pazar gazetesinin son sayfasında renkli bir kat bulmacası var: 'Doğru çözen ilk on okura kitap çeki!' Çay demlendi, kalem elinde, kimse rahatsız etmesin.",
     "choices": [

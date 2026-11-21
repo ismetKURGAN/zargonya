@@ -207,8 +207,8 @@
       "min_age": 17,
       "not_living": "aile"
     },
-    "probability": 0.05,
-    "cooldown_weeks": 10,
+    "probability": 0.03,
+    "cooldown_weeks": 26,
     "title": "Pazar Kahvaltısı",
     "description": "Annen aradı: 'Pazar kahvaltıya gel, börek yaptım. Dönüşte de buzdolabına sığmayacak kadar erzak koyarım.'",
     "choices": [
@@ -398,7 +398,7 @@
       ]
     },
     "probability": 0.03,
-    "cooldown_weeks": 52,
+    "cooldown_weeks": 78,
     "title": "{arkadas}'ın Doğum Günü",
     "description": "{arkadas}'ın doğum günü bu hafta. Herkes ortak hediye için para topluyor; para toplayan da hep aynı kişi.",
     "choices": [
@@ -747,7 +747,8 @@
     "conditions": {
       "has_rel": [
         "partner"
-      ]
+      ],
+      "max_age": 60
     },
     "probability": 0.025,
     "cooldown_weeks": 30,
@@ -869,7 +870,7 @@
         ]
       },
       {
-        "text": "Son bir şans iste, kahve dök gibi değil",
+        "text": "Son bir şans iste, bu sefer gerçekten dinleyeceğine söz ver",
         "check": {
           "stat": "sosyallik",
           "difficulty": 60,

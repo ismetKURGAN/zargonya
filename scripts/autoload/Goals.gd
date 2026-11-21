@@ -43,16 +43,32 @@ var DREAMS := {
 		["Adın duyulsun (itibar 65)", func(s): return s.get_value("itibar") >= 65],
 		["Herkes seni tanısın (itibar 85)", func(s): return s.get_value("itibar") >= 85],
 	] },
+	# Yetişkinlikte seçilebilen hayaller (Geç Kalmış Hayaller olayıyla)
+	"ev": { "title": "Kendi evim olsun", "short": "Ev", "steps": [
+		["Kenarda 20.000 ZL olsun", func(s): return _worth(s) >= s.scaled(20000)],
+		["Tapuyu al: kendi evin", func(s): return s.asset_tier("ev") > 0],
+		["Evde borçsuz otur", func(s): return s.asset_tier("ev") > 0 and s.loans.is_empty()],
+	] },
+	"patron": { "title": "Kendi işimin patronu olmak", "short": "Patron", "steps": [
+		["Çevreni genişlet (bağlantı 40)", func(s): return s.get_value("baglanti") >= 40],
+		["Kendi işini kur", func(s): return _title(s).contains("sahibi") or s.flags.has("esnaf_yolu") or s.flags.has("serbest_yolu")],
+		["İşin büyüsün (piyasanın 2 katı kazan)", func(s): return int(s.job.get("salary", 0)) >= 2 * s.market_wage()],
+	] },
+	"huzur": { "title": "Huzurlu bir hayat", "short": "Huzur", "steps": [
+		["Ruhun 65'e çıksın", func(s): return s.get_value("ruh") >= 65],
+		["Sağlığın 65'e çıksın", func(s): return s.get_value("saglik") >= 65],
+		["İkisi birden 75", func(s): return s.get_value("ruh") >= 75 and s.get_value("saglik") >= 75],
+	] },
 }
-const DREAM_ORDER := ["doktor", "ogretmen", "hakim", "muhendis", "zengin", "aile", "unlu"]
+const DREAM_ORDER := ["doktor", "ogretmen", "hakim", "muhendis", "zengin", "aile", "unlu", "ev", "patron", "huzur"]
 
 ## Yıllık hedef havuzu. make(s) hedefi oyuncunun bugünkü durumuna göre kurar; null dönerse uygun değil.
 ## Hedef sözlüğü: { id, text, hint, key, target, kind }  kind: "stat" | "money" | "rel" | "debt"
 const STAT_GOALS := {
-	"zeka": ["Karneyi parlat: Zeka'nı %d'e çıkar", "Akşamları ders çalış"],
-	"sosyallik": ["Yeni dostlar edin: Sosyallik'i %d'e çıkar", "Sosyalleşmeye vakit ayır"],
-	"saglik": ["Formunu topla: Sağlık'ı %d'e çıkar", "Hafta sonu dinlen / spor yap"],
-	"ruh": ["Kendine iyi bak: Ruh'unu %d'e çıkar", "Dinlen ya da sevdiklerine vakit ayır"],
+	"zeka": ["Karneyi parlat: Zeka'nı %s çıkar", "Akşamları ders çalış"],
+	"sosyallik": ["Yeni dostlar edin: Sosyallik'i %s çıkar", "Sosyalleşmeye vakit ayır"],
+	"saglik": ["Formunu topla: Sağlık'ı %s çıkar", "Hafta sonu dinlen / spor yap"],
+	"ruh": ["Kendine iyi bak: Ruh'unu %s çıkar", "Dinlen ya da sevdiklerine vakit ayır"],
 }
 const STAR_REWARDS := [
 	["ruh", 3, "içine bir ferahlık doldu"], ["sans", 3, "şansın açıldı"], ["itibar", 2, "çevrende takdir gördün"],
@@ -159,7 +175,7 @@ func new_goal() -> Dictionary:
 		if key == "ruh" and v >= 75:
 			continue
 		options.append({ "id": key, "kind": "stat", "key": key, "start": v, "target": mini(100, v + step),
-			"text": STAT_GOALS[key][0] % mini(100, v + step), "hint": STAT_GOALS[key][1] })
+			"text": STAT_GOALS[key][0] % TrEk.num(mini(100, v + step), "e"), "hint": STAT_GOALS[key][1] })
 	var save := s.scaled(120 if age < 12 else (400 if age < 18 else (1500 if age < 25 else 4000)))
 	if s.money < 0:
 		options.append({ "id": "borc", "kind": "debt", "key": "para", "start": s.money, "target": 0,

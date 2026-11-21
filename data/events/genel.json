@@ -5,8 +5,8 @@
     "conditions": {
       "min_age": 7
     },
-    "probability": 0.03,
-    "cooldown_weeks": 40,
+    "probability": 0.022,
+    "cooldown_weeks": 52,
     "title": "Hastalandın",
     "description": "Ateşin 39. Annen kolonyayla ovuyor, komşu 'ıhlamur iç geçer' diyor, internet 'ölümcül' diyor.",
     "choices": [
@@ -66,6 +66,56 @@
         },
         "set_flags": [
           "deprem_yasadi"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bitkin",
+    "type": "scheduled",
+    "title": "Bitkin Düştün",
+    "description": "Sabah yataktan kalkarken başın döndü, merdivenleri çıkarken nefesin kesildi. Bedenin aylardır imzasız dilekçe veriyordu; bugün mühürlü bir ihtarname gönderdi.",
+    "choices": [
+      {
+        "text": "Doktora git, tahlil yaptır, söyleneni yap",
+        "cost": 250,
+        "effects": {
+          "saglik": 14,
+          "ruh": 2
+        },
+        "set_flags": [
+          "check_up"
+        ]
+      },
+      {
+        "text": "Bir hafta her şeyi bırak, uyu ve yürü",
+        "effects": {
+          "saglik": 8,
+          "ruh": 3,
+          "sosyallik": -1
+        },
+        "end_day": true
+      },
+      {
+        "text": "Bir enerji içeceği aç, devam",
+        "effects": {
+          "saglik": -3,
+          "ruh": -2
+        },
+        "rastgele": [
+          {
+            "agirlik": 3,
+            "text": "Kafein bir süre idare etti. Bir süre."
+          },
+          {
+            "agirlik": 1,
+            "text": "Öğle arasında bayıldın; acilde serum takarlarken hemşire 'bu yaşta?' dedi.",
+            "effects": {
+              "saglik": 4,
+              "ruh": -4,
+              "para": -400
+            }
+          }
         ]
       }
     ]

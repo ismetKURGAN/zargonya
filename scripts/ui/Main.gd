@@ -633,16 +633,14 @@ func _update_goal_ui() -> void:
 	var dholder: Control = dream_box.get_meta("holder")
 	dholder.visible = s.hayal != "" or s.yildiz > 0
 	if s.hayal != "":
-		var lines: Array = ["[b]Hayalin: %s[/b]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), s.yildiz]]
-		var first_open := true
-		for st in Goals.dream_steps():
-			if st["done"]:
-				lines.append("[color=#3F7A3A]✓[/color] [s]%s[/s]" % st["label"])
-			elif first_open:
+		# Kenar çubuğu kısa kalsın: başlık, ilerleme ve yalnızca sıradaki adım
+		var steps: Array = Goals.dream_steps()
+		var done_n := steps.filter(func(st): return st["done"]).size()
+		var lines: Array = ["[b]Hayalin: %s[/b]  [color=#6B5B45]%d/%d[/color]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), done_n, steps.size(), s.yildiz]]
+		for st in steps:
+			if not st["done"]:
 				lines.append("➜ [b]%s[/b]" % st["label"])
-				first_open = false
-			else:
-				lines.append("[color=#8C7F60]○ %s[/color]" % st["label"])
+				break
 		if Goals.dream_done():
 			lines[0] = "[b]Hayalin gerçek oldu: %s[/b]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), s.yildiz]
 		dream_label.text = "\n".join(lines)
@@ -843,9 +841,7 @@ func _puzzle_start(ev: Dictionary, choice_index: int, diff: String, mode: String
 		_puzzle_text())
 	choices_container.add_child(reset)
 	var give := _choice_button("Vazgeç", 1)
-	give.pressed.connect(func():
-		if not view.busy():
-			_puzzle_finished(false))
+	give.pressed.connect(func(): _puzzle_finished(false))
 	choices_container.add_child(give)
 	_puzzle_text()
 
@@ -1147,7 +1143,7 @@ func _layout_screen() -> void:
 	if real.x <= 0 or real.y <= 0:
 		return
 	portrait_mode = real.x < real.y * 0.9
-	var base := Vector2i(720, 1280) if portrait_mode else Vector2i(1280, 760)
+	var base := Vector2i(540, int(540.0 * real.y / real.x)) if portrait_mode else Vector2i(1280, 760)
 	if win.content_scale_size != base:
 		win.content_scale_size = base
 	var root: BoxContainer = $Margin/Root
@@ -1301,13 +1297,15 @@ func _apply_tab() -> void:
 			for n in compact_nodes:
 				n.visible = not busy
 			week_panel.visible = not busy
-			portrait.custom_minimum_size.y = 240.0 if busy else 440.0
+			# Ekran yüksekliğine göre: plan paneli ve sekmeler her zaman sığsın
+			var vh := float(get_window().content_scale_size.y)
+			portrait.custom_minimum_size.y = clampf(vh * 0.2, 170.0, 240.0) if busy else clampf(vh - 760.0, 200.0, 440.0)
 		"durum":
 			sidebar.visible = true
 			main_col.visible = false
 			sidebar.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-			portrait.custom_minimum_size.y = 440.0
+			portrait.custom_minimum_size.y = clampf(float(get_window().content_scale_size.y) * 0.3, 240.0, 440.0)
 			for n in side_extra + compact_nodes:
 				n.visible = true
 		"defter":
@@ -1396,6 +1394,11 @@ func _update_plan_hint() -> void:
 		if GameState.get_age() < int(focus.get("min_age", 0)):
 			fx = ["%d yaşından önce ders sayılır" % int(focus["min_age"])]
 		parts.append("%s: %s" % [pair[0], ", ".join(fx) if not fx.is_empty() else "-"])
+	var warn := {"saglik": "Dinlen/spor", "ruh": "Dinlen ya da sevdiklerinle vakit", "sosyallik": "Arkadaşlarla vakit", "zeka": "Ders/okuma"}
+	for k in warn.keys():
+		if GameState.get_value(k) < 20:
+			parts.append("[!] %s dipte: %s iyi gelir" % [STAT_NAMES.get(k, k), warn[k]])
+			break
 	if EventEngine.is_school() and GameState.ders_hafta > 0:
 		parts.append("Bu dönem ders: %%%d · tahmini karne ~%d" % [int(round(EventEngine.study_ratio() * 100)), EventEngine.karne_estimate()])
 	plan_hint.text = "   ·   ".join(parts)
@@ -1583,7 +1586,7 @@ func _add_choice_buttons(ev: Dictionary, indices: Array, shown: int = 0, tag: St
 				stat_label = "%s ile bağ" % GameState.get_rel_name(GameState.resolve_rel(stat_key.substr(4)))
 			var chance_color: Color = SAGE if chance >= 65 else (OCHRE if chance >= 40 else BURGUNDY)
 			chips.append(["%s %%%d" % [stat_label, chance], chance_color if open else Color("#A9A398")])
-		var btn := _choice_button(EventEngine.format_text(choice.get("text", "Devam et")), shown)
+		var btn := _choice_button(EventEngine.choice_text(choice) if choice.has("text") else "Devam et", shown)
 		_add_chips(btn, chips)
 		shown += 1
 		btn.disabled = not open
@@ -1707,7 +1710,11 @@ func _fit_event() -> void:
 	_fit_pending = false
 	if not event_panel.visible:
 		return
-	var overflow: float = ($Margin as Control).get_combined_minimum_size().y - size.y
+	# Yalnızca olayın durduğu sütunun taşmasına bak: kenar çubuğu kendi içinde kayar.
+	var margin := $Margin as MarginContainer
+	var avail := size.y - margin.get_theme_constant("margin_top") - margin.get_theme_constant("margin_bottom")
+	var col: Control = $Margin/Root/MainCol
+	var overflow: float = (col.get_combined_minimum_size().y - avail) if not portrait_mode else (margin.get_combined_minimum_size().y - size.y)
 	if overflow <= 0.0:
 		return
 	var log_panel: Control = get_node(MAIN + "LogPanel")
@@ -1839,7 +1846,7 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 		return
 	haggle = {}
 	_reset_baseline()
-	var choice_text: String = EventEngine.format_text(choice.get("text", ""))
+	var choice_text: String = EventEngine.choice_text(choice)
 	var title: String = EventEngine.format_text(ev.get("title", ""))
 	_fx_hold = true
 	EventEngine.mini_handled = mini.get("done", false)
@@ -2474,14 +2481,20 @@ func _update_ui() -> void:
 			txt += " [color=#%s]%+d[/color]" % [(POSITIVE if delta > 0 else NEGATIVE).to_html(false), delta]
 		stat_values[key].text = txt
 
-	var job_text := "İşsiz" if not s.has_job() else "%s (%d ZL/hf)" % [s.job["title"], int(s.job["salary"])]
+	var job_text := "İşsiz" if not s.has_job() else "%s (%s/hf)" % [s.job["title"], s.zl(int(s.job["salary"]))]
+	if s.has_job():
+		var mw := s.market_wage()
+		var r := float(s.job["salary"]) / maxf(1.0, mw)
+		job_text += " · piyasa ~%s%s" % [s.zl(mw), " (üstündesin)" if r > 1.6 else (" (altındasın)" if r < 0.8 else "")]
 	if s.pension > 0 and not s.has_job():
 		job_text = "Emekli (%d ZL/hf aylık)" % s.pension
-	money_tag.text = "%d ZL" % s.money
+	money_tag.text = s.zl(s.money)
+	var mlen := money_tag.text.length()
+	money_tag.add_theme_font_size_override("font_size", 24 if mlen <= 8 else (19 if mlen <= 11 else 16))
 	var old_money := int(_shown.get("para", s.money))
 	if s.money != old_money and _fx_live and fx and money_tag.is_visible_in_tree():
 		var dm := s.money - old_money
-		fx.chip(_fx_point(money_tag.get_global_rect().get_center() + Vector2(0, -18)), ("+%d ZL" if dm > 0 else "-%d ZL") % absi(dm), SAGE if dm > 0 else BURGUNDY)
+		fx.chip(_fx_point(money_tag.get_global_rect().get_center() + Vector2(0, -18)), ("+" if dm > 0 else "") + s.zl(dm), SAGE if dm > 0 else BURGUNDY)
 		money_tag.pivot_offset = money_tag.size / 2.0
 		var mt := money_tag.create_tween()
 		mt.tween_property(money_tag, "scale", Vector2(1.12, 1.12), 0.08)
@@ -2489,8 +2502,8 @@ func _update_ui() -> void:
 	_shown["para"] = s.money
 	money_tag.add_theme_color_override("font_color", LIGHT if s.money < 0 else INK)
 	money_paper.paper_color = BURGUNDY if s.money < 0 else MUSTARD
-	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+%d ZL[/color]  [color=#%s]-%d ZL[/color]" % [
-		MUTED.to_html(false), POSITIVE.to_html(false), s.last_income, NEGATIVE.to_html(false), s.last_expense]
+	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+%s[/color]  [color=#%s]-%s[/color]" % [
+		MUTED.to_html(false), POSITIVE.to_html(false), s.zl(s.last_income), NEGATIVE.to_html(false), s.zl(s.last_expense)]
 	var key := "[color=#%s]%%s[/color]  %%s" % MUTED.to_html(false)
 	var lines: Array = [
 		key % ["Aile", s.family_text()],

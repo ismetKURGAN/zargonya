@@ -733,7 +733,10 @@
               "ozsaygi": -3,
               "yozlasma": 2,
               "rel:arkadas": 3
-            }
+            },
+            "set_flags": [
+              "sakiz_caldi"
+            ]
           },
           "fail": {
             "text": "Cemal abi aynadan gördü. Kulağından tutup babana götürdü; mahallede 'hırsız' lafı bir ay dolaştı.",
@@ -743,7 +746,10 @@
               "itibar": -3,
               "rel:baba": -6,
               "ruh": -3
-            }
+            },
+            "set_flags": [
+              "sakiz_caldi"
+            ]
           }
         }
       },

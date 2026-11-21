@@ -152,3 +152,23 @@ func _run() -> void:
 			if e["id"] == "harclik_bayram":
 				bayram += 1
 	_check(bayram <= 2, "bayram harçlığı bir yılda en fazla 2 (%d)" % bayram)
+
+	# Ebeveynlik: çocuğun yaşına bağlı olaylar
+	gs.reset_new_game("female", "normal")
+	gs.current_week = 30 * 52
+	gs.add_rel("cocuk", "Defne", "cocuk", 85)
+	_check(gs.child_age() == 0, "yeni doğan çocuk 0 yaşında")
+	var okul: Dictionary = engine.events["cocuk_okul"]
+	_check(not engine._conditions_match(okul["conditions"], gs.get_age()), "bebekken okul olayı gelmez")
+	gs.current_week += 6 * 52
+	_check(gs.child_age() == 6 and engine._conditions_match(okul["conditions"], gs.get_age()), "6 yaşında ilk okul günü gelebilir")
+	_check(engine.format_text("{cocuk}'ın karnesi").begins_with("Defne'nin"), "çocuğun adı ekle uyumlu")
+
+	# Maaş: piyasanın çok üstündeyken zam kırpılır
+	gs.reset_new_game("male", "normal")
+	gs.current_week = 25 * 52
+	gs.job = { "title": "Uzman", "salary": gs.market_wage() * 3 }
+	_check(gs.effective_raise(30.0) == 0.0, "piyasanın 3 katı maaşa zam yok")
+	gs.job["salary"] = int(gs.market_wage() * 0.8)
+	_check(gs.effective_raise(30.0) == 30.0, "piyasanın altındaysan zam tam")
+	_check(gs.zl(7194194) == "7.194.194 ZL" and gs.zl(-1500) == "-1.500 ZL" and gs.zl(12300000) == "12,3 milyon ZL", "para okunur yazılıyor")

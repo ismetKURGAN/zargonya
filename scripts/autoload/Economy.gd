@@ -61,7 +61,8 @@ func yearly() -> float:
 	if salary > 0:
 		s.job["salary"] = int(salary * (1.0 + inflation * 0.6))
 	if s.pension > 0:
-		s.pension = int(s.pension * (1.0 + inflation * 0.5))
+		# Emekliye zam yine az (enflasyonun dörtte üçü) ama en düşük aylığın altına inmez
+		s.pension = maxi(int(s.pension * (1.0 + inflation * 0.75)), s.scaled(150))
 	if eco < 35:
 		s.modify_stat("finans", -3)
 	return inflation

@@ -25,10 +25,10 @@ SHEET_NAMES = {
     "meslek": "Meslek ve sınavlar", "iliskiler": "İlişkiler", "aile": "Aile", "ekonomi": "Ekonomi",
     "yasam": "Yaşam", "varlik": "Ev ve araba", "ruh": "Ruh sağlığı", "zincirler": "Zincirler",
     "yozlasma": "Yozlaşma", "ters_torpil": "Ters torpil", "yaslilik": "Yaşlılık", "genel": "Genel",
-    "oyunlar": "Mini oyunlar ve hayal",
+    "oyunlar": "Mini oyunlar ve hayal", "ebeveynlik": "Ebeveynlik", "gundelik": "Gündelik hayat",
 }
 SHEET_ORDER = ["cocukluk", "lise", "universite", "meslek", "kariyer", "iliskiler", "aile", "ekonomi",
-               "yasam", "varlik", "ruh", "yozlasma", "ters_torpil", "zincirler", "yaslilik", "oyunlar", "genel"]
+               "yasam", "varlik", "ruh", "yozlasma", "ters_torpil", "zincirler", "yaslilik", "oyunlar", "ebeveynlik", "gundelik", "genel"]
 
 STAT = {
     "zeka": "Zeka", "sosyallik": "Sosyallik", "saglik": "Sağlık", "ruh": "Ruh", "finans": "Aile serveti",
