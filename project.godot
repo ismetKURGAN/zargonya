@@ -28,6 +28,7 @@ Politics="*res://scripts/autoload/Politics.gd"
 Chronicle="*res://scripts/autoload/Chronicle.gd"
 Achievements="*res://scripts/autoload/Achievements.gd"
 Goals="*res://scripts/autoload/Goals.gd"
+Sfx="*res://scripts/autoload/Sfx.gd"
 
 [display]
 

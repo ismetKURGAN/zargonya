@@ -188,6 +188,11 @@ func _ready() -> void:
 		menu_overlay.visible = false
 		_show_achievements())
 	quit_button.pressed.connect(func(): get_tree().quit())
+	for b in [save_button, achievements_button, menu_button, leave_button, invest_button, torpil_button,
+			continue_button, new_game_button, menu_achievements_button, advance_button]:
+		b.pressed.connect(Sfx.play.bind("tik"))
+	evening_option.item_selected.connect(func(_i): Sfx.play("tik"))
+	weekend_option.item_selected.connect(func(_i): Sfx.play("tik"))
 	quit_button.visible = not OS.has_feature("web")
 	difficulty_option.item_selected.connect(func(_i): _update_difficulty_info())
 	gender_option.item_selected.connect(func(_i): _fill_character_option())
@@ -390,6 +395,24 @@ func _build_start_points() -> void:
 	start_toggle.toggled.connect(func(on):
 		start_box.visible = on
 		_layout_menu())
+	# Ses ayarları: müzik ve efektler ayrı ayrı açılıp kapanır
+	var sound_row := HBoxContainer.new()
+	sound_row.add_theme_constant_override("separation", 18)
+	start_box.add_sibling(sound_row)
+	for item in [["Müzik", Sfx.music_on, Sfx.set_music_on], ["Ses efektleri", Sfx.sfx_on, Sfx.set_sfx_on]]:
+		var cb := CheckButton.new()
+		cb.text = item[0]
+		cb.button_pressed = item[1]
+		cb.focus_mode = Control.FOCUS_NONE
+		for c in ["font_color", "font_pressed_color", "font_hover_pressed_color"]:
+			cb.add_theme_color_override(c, Color("#2B2622"))
+		cb.add_theme_color_override("font_hover_color", Color("#2E3B55"))
+		cb.add_theme_font_size_override("font_size", 14)
+		var setter: Callable = item[2]
+		cb.toggled.connect(func(on):
+			setter.call(on)
+			Sfx.play("tik"))
+		sound_row.add_child(cb)
 	_refresh_start_points()
 
 
@@ -717,6 +740,7 @@ func _sync_shown() -> void:
 
 func _mini_start(ev: Dictionary, choice_index: int) -> void:
 	var choice: Dictionary = ev["choices"][choice_index]
+	Sfx.play("kat")
 	mini = { "ev": ev, "choice": choice_index }
 	_clear_choices()
 	voice_label.visible = false
@@ -776,6 +800,7 @@ func _mini_finished(ok: bool) -> void:
 	if mini["kind"] == "cesaret":
 		outcome = choice["cesaret"].get("success" if ok else "fail", {})
 		text = "Cesaretini topladın!" if ok else "Kalbin ağzına geldi, dilin tutuldu."
+		Sfx.play("basari" if ok else "olmadi")
 		if fx and is_instance_valid(view):
 			fx.stamp(_fx_point(view.get_global_rect().get_center()), "CESUR!" if ok else "OLMADI", Color("#3F7A3A") if ok else BURGUNDY, 0.7)
 	else:
@@ -1430,6 +1455,7 @@ func _advance_one_week() -> Array:
 func _on_advance_pressed() -> void:
 	if GameState.game_over:
 		return
+	Sfx.play("hafta")
 	_reset_baseline()
 	var before := _week_snapshot()
 	_fx_hold = true
@@ -1442,6 +1468,7 @@ func _on_advance_pressed() -> void:
 func _on_skip_pressed() -> void:
 	if GameState.game_over:
 		return
+	Sfx.play("hafta")
 	_reset_baseline()
 	var before := _week_snapshot()
 	_fx_hold = true
@@ -1758,6 +1785,7 @@ func _stat_total() -> int:
 func _event_pop() -> void:
 	if not _fx_live or not event_panel.is_visible_in_tree():
 		return
+	Sfx.play("kagit")
 	event_panel.pivot_offset = event_panel.size / 2.0
 	event_panel.scale = Vector2(0.94, 0.9)
 	event_panel.rotation = deg_to_rad(-1.6)
@@ -1772,6 +1800,8 @@ func _outcome_juice(stat_delta: int, money_delta: int) -> void:
 		return
 	var c := _fx_point(event_panel.get_global_rect().get_center())
 	var big_money := GameState.scaled(400)
+	if money_delta >= big_money:
+		Sfx.play("para")
 	if stat_delta >= 7 or money_delta >= big_money:
 		fx.confetti(c + Vector2(0, -40), 34)
 		event_panel.pivot_offset = event_panel.size / 2.0
@@ -1780,6 +1810,7 @@ func _outcome_juice(stat_delta: int, money_delta: int) -> void:
 		tw.tween_property(event_panel, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	elif stat_delta <= -7 or money_delta <= -big_money:
 		_shake(event_panel, 9.0)
+		Sfx.play("olmadi", -4.0)
 		fx.stamp(c + Vector2(0, -30), "AH BE…", BURGUNDY, 0.5)
 
 
@@ -2290,6 +2321,7 @@ func _haggle_lost(msg: String) -> void:
 func _show_ending() -> void:
 	if portrait_mode and current_tab != "hayat":
 		_set_tab("hayat")
+	Sfx.ending()
 	Achievements.check(true)
 	_drain_messages()
 	_set_controls_enabled(false)
@@ -2375,6 +2407,7 @@ func _on_new_game_button() -> void:
 func _on_new_game_pressed() -> void:
 	_disarm_new_game()
 	_fx_live = false # eski hayatın değerlerinden yenisine geçerken etiket uçmasın
+	Sfx.new_life()
 	GameState.reset_new_game(GENDERS[gender_option.selected], DIFF_KEYS[difficulty_option.selected], name_edit.text, _selected_character())
 	if start_toggle and start_toggle.button_pressed:
 		GameState.apply_start_points(start_alloc)

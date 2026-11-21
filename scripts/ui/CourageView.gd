@@ -46,6 +46,7 @@ func press() -> void:
 	var w: float = ZONES[round_i]
 	var ok := absf(_pos - _zone_center) <= w / 2.0
 	hits.append(ok)
+	Ses.play("kat" if ok else "olmadi", 0.0 if ok else -8.0)
 	_flash = 0.55
 	var good := hits.count(true)
 	var bad := hits.count(false)

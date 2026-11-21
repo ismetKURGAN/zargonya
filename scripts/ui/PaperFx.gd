@@ -68,6 +68,7 @@ func chip(at: Vector2, text: String, color: Color, big := false) -> void:
 
 ## Kağıt konfeti: renkli kırpıntılar havaya fırlar, dönerek düşer.
 func confetti(at: Vector2, n := 30, spread := 1.0) -> void:
+	Ses.play("konfeti")
 	for i in range(n):
 		var bit := Polygon2D.new()
 		var s := _rng.randf_range(5, 10)
@@ -112,6 +113,7 @@ func stamp(center: Vector2, text: String, color: Color, hold := 0.9) -> void:
 	var tw := box.create_tween()
 	tw.tween_property(box, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(box, "modulate:a", 1.0, 0.1)
+	tw.tween_callback(Ses.play.bind("muhur"))
 	tw.tween_property(box, "scale", Vector2(1.06, 1.06), 0.05)
 	tw.tween_property(box, "scale", Vector2.ONE, 0.08)
 	tw.tween_interval(hold)
@@ -144,6 +146,7 @@ func dice(center: Vector2, title: String, chance: int, roll: int, success: bool)
 		card.landed = true
 		card.queue_redraw()
 		stamp(center + Vector2(0, 18), "BAŞARILI" if success else "BAŞARISIZ", GOOD if success else BAD, 0.55)
+		Ses.play("basari" if success else "olmadi")
 		if success:
 			confetti(center, 18, 0.7)
 		var out := card.create_tween()
@@ -153,6 +156,7 @@ func dice(center: Vector2, title: String, chance: int, roll: int, success: bool)
 			card.queue_free()
 			dice_done.emit())
 	card.skip.connect(finish)
+	Ses.play("zar")
 	var tw := card.create_tween()
 	tw.tween_property(card, "scale", Vector2(1, 0.05), 0.12)
 	tw.tween_property(card, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -172,6 +176,10 @@ func dice(center: Vector2, title: String, chance: int, roll: int, success: bool)
 
 ## Takvim yaprağı: köşedeki küçük kağıt kopar ve dönerek düşer.
 func page_flip(at: Vector2, label: String, delay := 0.0) -> void:
+	if delay > 0.0:
+		get_tree().create_timer(delay).timeout.connect(Ses.play.bind("sayfa"))
+	else:
+		Ses.play("sayfa")
 	var p := TornPaper.new()
 	p.paper_color = SHEET
 	p.tear = 2.0
@@ -210,6 +218,7 @@ func page_flip(at: Vector2, label: String, delay := 0.0) -> void:
 
 ## Kapanan olay kağıdı: önce ortadan katlanır, küçülür, kağıt uçağa dönüşüp hedefe (deftere) uçar.
 func fold_away(rect: Rect2, to: Vector2) -> void:
+	Ses.play("kat")
 	var p := TornPaper.new()
 	p.paper_color = SHEET
 	p.tear = 4.0
@@ -230,6 +239,7 @@ func fold_away(rect: Rect2, to: Vector2) -> void:
 
 
 func plane(from: Vector2, to: Vector2) -> void:
+	Ses.play("vuss", -6.0)
 	var pl := OrigamiDeco.new()
 	pl.kind = "plane"
 	pl.color = SHEET

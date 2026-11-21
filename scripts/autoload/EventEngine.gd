@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil", "oyunlar", "ebeveynlik", "gundelik"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil", "oyunlar", "ebeveynlik", "gundelik", "orta_yas_yaslilik"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -650,6 +650,7 @@ func _kumbara_outcome(k: Dictionary) -> String:
 	if k.has("kes"):
 		var total := int(s.kumbara.get("amount", 0))
 		var spent := int(total * float(k["kes"]))
+		Ses.play("para")
 		s.kumbara = {}
 		s.add_money(total - spent)
 		return "[Kumbaradan %d ZL çıktı%s]" % [total, (", %d ZL cebine kaldı" % (total - spent)) if total > spent else ""]
@@ -725,14 +726,23 @@ func _apply_outcome(choice: Dictionary) -> String:
 	if choice.has("add_loan"):
 		var ln: Dictionary = choice["add_loan"]
 		Economy.add_loan(ln.get("name", "Kredi"), int(ln.get("weekly", 100)), int(ln.get("weeks", 52)))
-		result += "[%s: %d hafta boyunca %d ZL/hafta] " % [ln.get("name", "Kredi"), int(ln.get("weeks", 52)), s.scaled(ln.get("weekly", 100))]
+		result += "[%s: %d hafta boyunca %s/hafta] " % [ln.get("name", "Kredi"), int(ln.get("weeks", 52)), s.zl(s.scaled(ln.get("weekly", 100)))]
+
+	# Borç yapılandırma: eksi bakiye faiziyle birlikte uzun vadeli krediye çevrilir
+	if choice.has("yapilandir") and s.money < 0:
+		var weeks := int(choice["yapilandir"])
+		var debt := -s.money
+		var weekly_now := int(ceil(debt * 1.35 / weeks))
+		s.money = 0
+		Economy.add_loan("Borç yapılandırma", int(ceil(weekly_now / maxf(0.01, s.price_index))), weeks)
+		result += "[Borç yapılandırıldı: %d hafta boyunca ~%s/hafta] " % [weeks, s.zl(weekly_now)]
 
 	if choice.has("sell_asset"):
 		var kind := String(choice["sell_asset"])
 		var sold_name := s.asset_name(kind)
 		var got := s.sell_asset(kind)
 		if got > 0:
-			result += "[%s satıldı: +%d ZL] " % [sold_name, got]
+			result += "[%s satıldı: +%s] " % [sold_name, s.zl(got)]
 
 	if choice.has("set_asset"):
 		for k in choice["set_asset"].keys():
