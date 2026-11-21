@@ -231,8 +231,8 @@
       "min_age": 7,
       "max_age": 13
     },
-    "probability": 0.05,
-    "cooldown_weeks": 20,
+    "probability": 0.018,
+    "cooldown_weeks": 52,
     "title": "Mahallede Maç Var",
     "description": "Sokaktan top sesleri geliyor; arkadaşların camın altında 'iki kişi eksiğiz!' diye bağırıyor. Masada da yarına teslim edilecek bir 'atatürk köşesi' ödevi duruyor.",
     "choices": [
@@ -342,7 +342,8 @@
           "sosyallik": 1
         }
       }
-    ]
+    ],
+    "once": true
   },
   {
     "id": "tablet_bagimliligi",
@@ -480,15 +481,17 @@
       "min_age": 7,
       "max_age": 14
     },
-    "probability": 0.03,
-    "cooldown_weeks": 26,
+    "probability": 0.04,
+    "cooldown_weeks": 20,
     "title": "Bayram Harçlığı",
     "description": "Bayramda el öptün, cebin harçlıkla doldu. Bir dedenin verdiği para hâlâ eski banknot.",
     "choices": [
       {
         "text": "Kumbaraya at, büyüyünce ne alacağını hayal et",
+        "kumbara": {
+          "ekle": 120
+        },
         "effects": {
-          "para": 120,
           "rel:anne": 2
         }
       },
@@ -501,7 +504,8 @@
           "rel:kardes": 3
         }
       }
-    ]
+    ],
+    "yilda_en_fazla": 2
   },
   {
     "id": "akrabalar_geldi",
@@ -557,6 +561,561 @@
           "sosyallik": 2,
           "ruh": -1,
           "siyasi_egilim": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "ucurtma_yarisi",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max_age": 13
+    },
+    "probability": 0.015,
+    "cooldown_weeks": 52,
+    "title": "Uçurtma Günü",
+    "description": "Rüzgâr tam kıvamında. Mahallenin çocukları gazete kâğıdı, çıta ve mutfak ipiyle tepeye çıkmış. Senin uçurtman yok ama evde bir gazete, bir de annenin örgü ipi var.",
+    "choices": [
+      {
+        "text": "Gazeteden uçurtma katla, tepeye koş",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 45,
+          "success": {
+            "text": "Uçurtman herkesinkinden yükseğe çıktı. Kuyruğuna bağladığın poşet bayrak gibi dalgalandı.",
+            "effects": {
+              "sosyallik": 3,
+              "ruh": 3
+            }
+          },
+          "fail": {
+            "text": "Uçurtma üç metre yükselip ağaca asıldı. Annenin örgü ipi de onunla gitti.",
+            "effects": {
+              "ruh": -1,
+              "rel:anne": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Başkasının uçurtmasının ipini tut",
+        "effects": {
+          "sosyallik": 2,
+          "rel:arkadas": 2
+        }
+      },
+      {
+        "text": "Evde kal, uçurtmaları camdan say",
+        "effects": {
+          "zeka": 1,
+          "sosyallik": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "saklambac",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max_age": 12
+    },
+    "probability": 0.015,
+    "cooldown_weeks": 52,
+    "title": "Akşam Ezanına Kadar Saklambaç",
+    "description": "Sokak lambaları yanmadan oyun bitmez kuralı var. Ebe sayıyor: 'Önüm arkam sağım solum sobe!' Saklanacak yer: çöp konteynerinin arkası, apartman bodrumu ya da Hüsnü amcanın arabasının altı.",
+    "choices": [
+      {
+        "text": "Bodruma saklan, karanlıktan korkma",
+        "check": {
+          "stat": "ruh",
+          "difficulty": 45,
+          "success": {
+            "text": "Kimse bulamadı, oyun bitti, sen hâlâ bodrumdaydın. Efsane oldun.",
+            "effects": {
+              "sosyallik": 3,
+              "ozsaygi": 2
+            }
+          },
+          "fail": {
+            "text": "Bodrumda bir şey tıkırdadı, çığlık atarak çıktın. Ebe sobeledi, mahalle güldü.",
+            "effects": {
+              "ruh": -2,
+              "sosyallik": -1
+            }
+          }
+        }
+      },
+      {
+        "text": "Ebe ol, herkesi tek tek bul",
+        "effects": {
+          "saglik": 2,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "Annen balkondan çağırdı, eve gir",
+        "effects": {
+          "rel:anne": 2,
+          "sosyallik": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "misket_turnuvasi",
+    "type": "random",
+    "conditions": {
+      "min_age": 7,
+      "max_age": 11
+    },
+    "probability": 0.012,
+    "cooldown_weeks": 52,
+    "title": "Misket Turnuvası",
+    "description": "Okulun arkasındaki toprak alanda büyük misket turnuvası. Herkes en iyi 'camlı'sını getirmiş. Senin cebinde üç misket var, biri çatlak.",
+    "choices": [
+      {
+        "text": "Hepsini ortaya koy",
+        "check": {
+          "stat": "sans",
+          "difficulty": 50,
+          "success": {
+            "text": "Bir torba misketle eve döndün. Ceplerin şıngırdıyor.",
+            "effects": {
+              "ruh": 3,
+              "sosyallik": 2,
+              "ozsaygi": 2
+            }
+          },
+          "fail": {
+            "text": "Üç misketin de gitti. Çatlak olanı en çok sevdiğindi.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Seyirci ol, kimin hile yaptığını not et",
+        "effects": {
+          "zeka": 1,
+          "sosyallik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "bakkal_sakiz",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 8,
+      "max_age": 13,
+      "max": {
+        "finans": 35
+      }
+    },
+    "probability": 0.02,
+    "title": "Bakkaldan Sakız",
+    "description": "{arkadas} kulağına eğildi: 'Bakkal Cemal abi arkaya gidince cebine iki sakız at, kimse anlamaz. Herkes yapıyor.' Cebinde beş kuruş yok, sakızların kartları da tam koleksiyonluk.",
+    "choices": [
+      {
+        "text": "Tamam, iki sakız",
+        "check": {
+          "stat": "sans",
+          "difficulty": 55,
+          "success": {
+            "text": "Sakızlar cebinde, kalbin ağzında. Kartlardan biri eksik koleksiyonundu ama tadı biraz acıydı.",
+            "effects": {
+              "ruh": 1,
+              "sosyallik": 2,
+              "ozsaygi": -3,
+              "yozlasma": 2,
+              "rel:arkadas": 3
+            }
+          },
+          "fail": {
+            "text": "Cemal abi aynadan gördü. Kulağından tutup babana götürdü; mahallede 'hırsız' lafı bir ay dolaştı.",
+            "effects": {
+              "ozsaygi": -5,
+              "sicil": -3,
+              "itibar": -3,
+              "rel:baba": -6,
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "'Yapmam, Cemal abi bize veresiye veriyor' de",
+        "effects": {
+          "ozsaygi": 4,
+          "sosyallik": -2,
+          "rel:arkadas": -3
+        }
+      },
+      {
+        "text": "Kapıda gözcülük yap ama elini sürme",
+        "effects": {
+          "rel:arkadas": 2,
+          "ozsaygi": -2,
+          "yozlasma": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "erik_calma",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 8,
+      "max_age": 14,
+      "max": {
+        "finans": 35
+      }
+    },
+    "probability": 0.02,
+    "title": "Erik Zamanı",
+    "description": "Sokağın aşağısındaki bahçede erik ağacı dalları duvardan sarkıtmış. Duvarda 'Özel mülk, köpek var' yazıyor ama köpeği gören olmamış. Arkadaşların seni çağırıyor: 'Sen en hafifimizsin, sen çık.'",
+    "choices": [
+      {
+        "text": "Duvara tırman, ceplerini doldur",
+        "check": {
+          "stat": "saglik",
+          "difficulty": 50,
+          "success": {
+            "text": "Ekşi, yeşil, harika. Ceplerin dolu kaçtınız; 'köpek' hâlâ efsane.",
+            "effects": {
+              "ruh": 3,
+              "sosyallik": 3,
+              "ozsaygi": -1,
+              "rel:arkadas": 3
+            }
+          },
+          "fail": {
+            "text": "Köpek varmış. Pantolonun duvarda kaldı, sen yere düştün; dizin bir hafta mor.",
+            "effects": {
+              "saglik": -6,
+              "ruh": -2,
+              "rel:anne": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Kapıyı çal, sahibinden iste",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 45,
+          "success": {
+            "text": "Yaşlı bir amca çıktı, bir poşet erik verdi: 'Sorduğun için.' Arkadaşların şaşkın.",
+            "effects": {
+              "ozsaygi": 4,
+              "sosyallik": 2,
+              "ruh": 2
+            }
+          },
+          "fail": {
+            "text": "Kapıyı açan bağırdı, kapıyı kapadı. Arkadaşların bir hafta 'izin çocuk' dedi.",
+            "effects": {
+              "ozsaygi": 1,
+              "sosyallik": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Aşağıda gözcülük yap",
+        "effects": {
+          "rel:arkadas": 2,
+          "ozsaygi": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "esek_arisi",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 8,
+      "max_age": 14
+    },
+    "probability": 0.015,
+    "title": "Eşek Arısı Yuvası",
+    "description": "Arka mahalledeki yıkık evin saçağında top kadar bir eşek arısı yuvası var. {arkadas} elinde uzun bir çomakla geldi: 'Biri dürtse, biz kaçarız. Sen dürt.'",
+    "choices": [
+      {
+        "text": "Çomağı al, dürt",
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Dürttün ve hayatının en hızlı koşusunu yaptın. Kimse sokulmadı. Artık mahallenin kahramanısın.",
+            "effects": {
+              "sosyallik": 4,
+              "ozsaygi": 3,
+              "saglik": 1
+            }
+          },
+          {
+            "agirlik": 1.3,
+            "text": "Üç yerinden sokuldun. Yüzün balon gibi şişti, annen sirkeli bezle başında bekledi.",
+            "effects": {
+              "saglik": -7,
+              "ruh": -3,
+              "rel:anne": 2
+            }
+          },
+          {
+            "agirlik": 0.7,
+            "text": "Yuva yere düştü, içinden arı değil bir sürü kuru yaprak çıktı. Boşmuş. Rezil oldunuz ama güldünüz.",
+            "effects": {
+              "sosyallik": 2,
+              "ruh": 2
+            }
+          }
+        ]
+      },
+      {
+        "text": "'Siz dürtün, ben kamerayı tutarım'",
+        "effects": {
+          "sosyallik": 1,
+          "rel:arkadas": -1
+        }
+      },
+      {
+        "text": "Muhtara söyle, yuvayı itfaiye alsın",
+        "effects": {
+          "zeka": 1,
+          "sosyallik": -2,
+          "ozsaygi": 2,
+          "itibar": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "atari_salonu",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 9,
+      "max_age": 15,
+      "min": {
+        "finans": 60
+      }
+    },
+    "probability": 0.02,
+    "title": "Atari Salonu",
+    "description": "{arkadas} AVM'nin üst katındaki oyun salonuna çağırıyor: dans makinesi, yarış simülatörü, bir de ödül veren pençe makinesi. Jetonlar pahalı ama annen kartını vermişti.",
+    "choices": [
+      {
+        "text": "Herkese jeton al, gecenin patronu ol",
+        "cost": 150,
+        "effects": {
+          "sosyallik": 4,
+          "ruh": 3,
+          "rel:arkadas": 4,
+          "zeka": -1
+        }
+      },
+      {
+        "text": "Pençe makinesinden peluş çıkarmayı dene",
+        "cost": 40,
+        "check": {
+          "stat": "sans",
+          "difficulty": 65,
+          "success": {
+            "text": "Pençe peluşu sıkıca tuttu, çıkardın! Salon alkışladı.",
+            "effects": {
+              "ruh": 4,
+              "sosyallik": 2,
+              "ozsaygi": 2
+            }
+          },
+          "fail": {
+            "text": "Pençe yine bıraktı. Bu makine kimseye bir şey vermiyor ki.",
+            "effects": {
+              "ruh": -1
+            }
+          }
+        }
+      },
+      {
+        "text": "Dans makinesinde rekor kır",
+        "cost": 20,
+        "effects": {
+          "saglik": 2,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "'Ödevim var' de, eve dön",
+        "effects": {
+          "zeka": 1,
+          "sosyallik": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "havuz_partisi",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 9,
+      "max_age": 15,
+      "min": {
+        "finans": 60
+      }
+    },
+    "probability": 0.02,
+    "title": "Havuz Partisi",
+    "description": "Sitenin havuzunda {arkadas}'ın doğum günü partisi var. Herkes mayosuyla, kenarda bir DJ amca, köpük makinesi bile getirmişler. Annen 'güneş kremi!' diye arkandan bağırıyor.",
+    "choices": [
+      {
+        "text": "Kafa üstü atla",
+        "check": {
+          "stat": "saglik",
+          "difficulty": 45,
+          "success": {
+            "text": "Mükemmel bir dalış. Herkes alkışladı, telefonlarda videon dolaşıyor.",
+            "effects": {
+              "sosyallik": 4,
+              "ruh": 3,
+              "ozsaygi": 2
+            }
+          },
+          "fail": {
+            "text": "Göbekten düştün. Ses bütün siteyi inletti; video yine dolaşıyor ama başka sebeple.",
+            "effects": {
+              "ruh": -2,
+              "sosyallik": 1,
+              "ozsaygi": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Yüzmeyi bilmediğini itiraf et, sığ tarafta oyna",
+        "effects": {
+          "ozsaygi": 2,
+          "sosyallik": 1,
+          "saglik": 1
+        }
+      },
+      {
+        "text": "Gelecek ay kendi partini vereceğini ilan et",
+        "cost": 300,
+        "effects": {
+          "sosyallik": 5,
+          "itibar": 2,
+          "rel:arkadas": 4
+        }
+      }
+    ]
+  },
+  {
+    "id": "komsu_kedisi",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 7,
+      "max_age": 13
+    },
+    "probability": 0.015,
+    "title": "Komşunun Kedisi",
+    "description": "Alt kattaki Feride hanımın kedisi Pamuk merdiven altında beş yavru doğurdu. Feride hanım tatile gidiyor: 'Bir hafta bakar mısın, sana harçlık veririm.'",
+    "choices": [
+      {
+        "text": "Bak, her gün mama ve su götür",
+        "effects": {
+          "para": 40,
+          "ruh": 3,
+          "ozsaygi": 2,
+          "zeka": 1
+        }
+      },
+      {
+        "text": "Bir yavruyu sahiplenmek için anneni ikna et",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Annen 'tek şartla: kumu sen temizleyeceksin' dedi. Artık bir kedin var.",
+            "effects": {
+              "ruh": 5,
+              "rel:anne": 1
+            },
+            "set_flags": [
+              "kedi"
+            ]
+          },
+          "fail": {
+            "text": "'Bu evde benden başka canlı bakılmaz' dedi annen. Konu kapandı.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "'Alerjim var' de (yok)",
+        "effects": {
+          "ozsaygi": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "apartman_toplantisi",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "min_age": 8,
+      "max_age": 13
+    },
+    "probability": 0.012,
+    "title": "Apartman Toplantısı",
+    "description": "Apartman yöneticisi kapıya not astı: 'Bahçede top oynayan çocuklar yüzünden camlar tehlikede. Gündem: çocuklar.' Gündemin sen olduğunu fark ettin.",
+    "choices": [
+      {
+        "text": "Toplantıya git, çocuklar adına konuş",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Konuşman o kadar iyiydi ki bahçeye bir de file kalesi kararı çıktı.",
+            "effects": {
+              "sosyallik": 3,
+              "ozsaygi": 3,
+              "itibar": 2
+            }
+          },
+          "fail": {
+            "text": "Sesin titredi, yönetici 'büyükler konuşuyor' dedi. Top yasağı geldi.",
+            "effects": {
+              "ruh": -2,
+              "sosyallik": -1
+            }
+          }
+        }
+      },
+      {
+        "text": "Topu park tarafına taşı, kimseyi kızdırma",
+        "effects": {
+          "saglik": 1,
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Yöneticinin arabasının camına 'çocuklar da insandır' notu bırak",
+        "effects": {
+          "ozsaygi": 2,
+          "rel:baba": -2,
+          "sicil": -1
         }
       }
     ]

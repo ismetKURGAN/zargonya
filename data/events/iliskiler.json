@@ -1054,8 +1054,8 @@
     "conditions": {
       "min_age": 15
     },
-    "probability": 0.03,
-    "cooldown_weeks": 20,
+    "probability": 0.012,
+    "cooldown_weeks": 26,
     "title": "Hafta Sonu Planı",
     "description": "Grupta mesaj: '{arkadas}: Bu akşam çıkalım mı? Bu sefer bahane yok.' Cüzdanına baktın; cüzdan da sana baktı.",
     "choices": [

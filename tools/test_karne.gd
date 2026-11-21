@@ -122,3 +122,33 @@ func _run() -> void:
 	gs.add_rel("partner", "Deniz", "es", 60)
 	gs.add_flag("evli")
 	_check(engine.is_choice_available(bg["choices"][2]), "evliyken 'eşinle git' seçeneği")
+
+	# Plastik kumbara: harçlığın yarısı içine gider, dolunca kesilir
+	var eco = root.get_node("Economy")
+	gs.reset_new_game("male", "normal")
+	engine.apply_choice(engine.events["kumbara"], 0)
+	_check(gs.kumbara_active(), "kumbara başladı")
+	var m0: int = gs.money
+	eco.weekly(8)
+	_check(int(gs.kumbara["amount"]) > 0, "harçlığın bir kısmı kumbaraya gitti")
+	engine.apply_choice(engine.events["harclik_bayram"], 0)
+	_check(int(gs.kumbara["amount"]) >= 120, "bayram harçlığı kumbaraya atıldı")
+	gs.kumbara["amount"] = int(gs.kumbara["capacity"])
+	var full_evs: Array = engine.check_events()
+	var kd: Array = full_evs.filter(func(e): return e.get("id", "") == "kumbara_doldu")
+	_check(kd.size() == 1 and String(kd[0]["description"]).contains(str(gs.kumbara["amount"])), "kumbara dolunca 'Kumbara Doldu' geliyor")
+	var cap: int = gs.kumbara["amount"]
+	m0 = gs.money
+	engine.apply_choice(kd[0], 2) # ansiklopedi: %60 harca, kalanı cebe
+	_check(gs.kumbara.is_empty() and gs.money - m0 == cap - int(cap * 0.6), "kesilen kumbaradan artan para cebe girdi")
+	_check(gs.flags.has("ansiklopedi"), "alınan şey kaydedildi")
+
+	# Bayram harçlığı yılda en fazla iki kez
+	gs.reset_new_game("female", "normal")
+	var bayram := 0
+	for wk in range(52):
+		gs.current_week = 9 * 52 + wk
+		for e in engine._check_random(9):
+			if e["id"] == "harclik_bayram":
+				bayram += 1
+	_check(bayram <= 2, "bayram harçlığı bir yılda en fazla 2 (%d)" % bayram)

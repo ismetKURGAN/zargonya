@@ -1525,6 +1525,13 @@ func _show_event(ev: Dictionary) -> void:
 		event_title_label.text += "   " + "●".repeat(int(day["energy"])) + "○".repeat(int(day["max"]) - int(day["energy"]))
 		desc = "Kritik gün · enerji %d/%d\n%s" % [int(day["energy"]), int(day["max"]), desc]
 	event_desc_label.text = desc
+	_event_pop()
+	if ev.get("id", "") == "kumbara_doldu" and fx and _fx_live:
+		get_tree().create_timer(0.3).timeout.connect(func():
+			if is_instance_valid(event_title_label):
+				var c := _fx_point(event_title_label.get_global_rect().get_center())
+				fx.stamp(c, "KUMBARA DOLDU!", OCHRE, 1.0)
+				fx.confetti(c, 40))
 	if ev.get("id", "") == "karne" and fx and _fx_live:
 		var band := String(ev.get("band", ""))
 		if band == "takdir" or band == "tesekkur":
@@ -1732,6 +1739,53 @@ func _animate_unfold() -> void:
 
 
 ## Seçenek şeritleri yukarıdan sırayla, hafif yaylanarak belirir.
+## Görünür statların toplamı (sonuç büyüklüğünü ölçmek için).
+func _stat_total() -> int:
+	var t := 0
+	for k in ["zeka", "sosyallik", "saglik", "ruh"]:
+		t += GameState.get_value(k)
+	return t
+
+
+## Olay kartı kâğıt gibi açılır: hafif eğik ve küçük başlar, yaylanarak yerine oturur.
+func _event_pop() -> void:
+	if not _fx_live or not event_panel.is_visible_in_tree():
+		return
+	event_panel.pivot_offset = event_panel.size / 2.0
+	event_panel.scale = Vector2(0.94, 0.9)
+	event_panel.rotation = deg_to_rad(-1.6)
+	var tw := event_panel.create_tween().set_parallel()
+	tw.tween_property(event_panel, "scale", Vector2.ONE, 0.32).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(event_panel, "rotation", 0.0, 0.38).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## Büyük iyi sonuç: konfeti ve zıplama. Büyük kötü sonuç: kart sarsılır, kırmızı mühür.
+func _outcome_juice(stat_delta: int, money_delta: int) -> void:
+	if not _fx_live or not fx or not event_panel.is_visible_in_tree():
+		return
+	var c := _fx_point(event_panel.get_global_rect().get_center())
+	var big_money := GameState.scaled(400)
+	if stat_delta >= 7 or money_delta >= big_money:
+		fx.confetti(c + Vector2(0, -40), 34)
+		event_panel.pivot_offset = event_panel.size / 2.0
+		var tw := event_panel.create_tween()
+		tw.tween_property(event_panel, "scale", Vector2(1.025, 1.025), 0.09)
+		tw.tween_property(event_panel, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	elif stat_delta <= -7 or money_delta <= -big_money:
+		_shake(event_panel, 9.0)
+		fx.stamp(c + Vector2(0, -30), "AH BE…", BURGUNDY, 0.5)
+
+
+func _shake(node: Control, strength: float) -> void:
+	var tw := node.create_tween()
+	var base_rot := node.rotation
+	node.pivot_offset = node.size / 2.0
+	for i in range(6):
+		var k := strength * (1.0 - i / 6.0)
+		tw.tween_property(node, "rotation", base_rot + deg_to_rad(k * 0.25 * (1 if i % 2 == 0 else -1)), 0.04)
+	tw.tween_property(node, "rotation", base_rot, 0.06)
+
+
 func _stagger_choices(delay := 0.0) -> void:
 	var i := 0
 	for c in choices_container.get_children():
@@ -1789,6 +1843,8 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	var title: String = EventEngine.format_text(ev.get("title", ""))
 	_fx_hold = true
 	EventEngine.mini_handled = mini.get("done", false)
+	var stat_before := _stat_total()
+	var money_before := GameState.money
 	var result := EventEngine.apply_choice(ev, choice_index)
 	var plane_result: Dictionary = plane.get("outcome", {}) if plane.get("done", false) else {}
 	if not plane_result.is_empty():
@@ -1825,6 +1881,7 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 	_fx_hold = false
 	_update_ui()
 	_show_goal_notes()
+	_outcome_juice(_stat_total() - stat_before, GameState.money - money_before)
 	event_desc_label.text = "» " + choice_text + "\n\n" + (result if result != "" else "Hayat devam ediyor.")
 	var idx := 0
 	if ev.get("id", "") == "yatirim_menusu" and choice_index < ev["choices"].size() - 1:
@@ -2453,6 +2510,12 @@ func _update_ui() -> void:
 	if s.son_karne >= 0:
 		oz_line += "   " + key % ["Son karne", str(s.son_karne)]
 	lines.append(oz_line)
+	if s.kumbara_active() or int(s.kumbara.get("amount", 0)) > 0:
+		var cap := maxi(1, int(s.kumbara.get("capacity", 1)))
+		var amt := int(s.kumbara.get("amount", 0))
+		var cells := 10
+		var full := clampi(int(float(amt) / cap * cells), 0, cells)
+		lines.append(key % ["Kumbara", "[color=#B23A6A]%s[/color][color=#C9B9A0]%s[/color] %s" % ["●".repeat(full), "○".repeat(cells - full), s.kumbara_text()]])
 	if s.kayirma + s.reddetme > 0:
 		lines.append(key % ["Torpil isteyenler", "%d kayırdın · %d geri çevirdin" % [s.kayirma, s.reddetme]])
 	lines.append(key % ["Fiyatlar", "x%.2f · enflasyon %%%d" % [s.price_index, int(s.inflation_rate * 100)]])

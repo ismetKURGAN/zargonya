@@ -6,72 +6,214 @@
     "title": "Büyüyünce Ne Olacaksın?",
     "description": "Öğretmen tahtaya kocaman harflerle yazdı: BÜYÜYÜNCE NE OLACAKSIN? Sıra sana geldi. Bütün sınıf sana bakıyor; arka sıradan biri 'futbolcu!' diye bağırıp kıkırdıyor.",
     "choices": [
-      { "text": "Doktor! İnsanları iyileştireceğim", "hayal": "doktor", "effects": { "zeka": 1 } },
-      { "text": "Öğretmen, tıpkı sizin gibi (öğretmen duygulandı)", "hayal": "ogretmen", "effects": { "sosyallik": 1 } },
-      { "text": "Hakim! Herkese adalet dağıtacağım", "hayal": "hakim", "effects": { "itibar": 1 } },
-      { "text": "Mühendis, kocaman köprüler yapacağım", "hayal": "muhendis", "effects": { "zeka": 1 } },
-      { "text": "Zengin! Hem de çok zengin (sınıf alkışladı)", "hayal": "zengin", "effects": { "sans": 1 } },
-      { "text": "Kocaman, mutlu bir ailem olacak", "hayal": "aile", "effects": { "ruh": 1 } },
-      { "text": "Ünlü! Televizyona çıkacağım", "hayal": "unlu", "effects": { "sosyallik": 1 } }
+      {
+        "text": "Doktor! İnsanları iyileştireceğim",
+        "hayal": "doktor",
+        "effects": {
+          "zeka": 1
+        }
+      },
+      {
+        "text": "Öğretmen, tıpkı sizin gibi (öğretmen duygulandı)",
+        "hayal": "ogretmen",
+        "effects": {
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Hakim! Herkese adalet dağıtacağım",
+        "hayal": "hakim",
+        "effects": {
+          "itibar": 1
+        }
+      },
+      {
+        "text": "Mühendis, kocaman köprüler yapacağım",
+        "hayal": "muhendis",
+        "effects": {
+          "zeka": 1
+        }
+      },
+      {
+        "text": "Zengin! Hem de çok zengin (sınıf alkışladı)",
+        "hayal": "zengin",
+        "effects": {
+          "sans": 1
+        }
+      },
+      {
+        "text": "Kocaman, mutlu bir ailem olacak",
+        "hayal": "aile",
+        "effects": {
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Ünlü! Televizyona çıkacağım",
+        "hayal": "unlu",
+        "effects": {
+          "sosyallik": 1
+        }
+      }
     ]
   },
   {
     "id": "ucak_yarisi",
     "type": "random",
-    "conditions": { "min_age": 7, "max_age": 14 },
+    "conditions": {
+      "min_age": 7,
+      "max_age": 14
+    },
     "probability": 0.035,
     "cooldown_weeks": 18,
     "title": "Kağıt Uçak Yarışı",
     "description": "Mahallenin çocukları defter yapraklarından uçak katlamış; matematik defterinin yarısı gitti. Tebeşirle bir başlangıç çizgisi çizildi; en uzağa uçuran bir hafta boyunca 'kaptan' olacak.",
     "voices": [
-      { "if_flag": "ucak_sampiyonu", "text": "[Ruh] Geçen sefer kaptan sendin. Herkes seni yenmek için katlıyor." }
+      {
+        "if_flag": "ucak_sampiyonu",
+        "text": "[Ruh] Geçen sefer kaptan sendin. Herkes seni yenmek için katlıyor."
+      }
     ],
     "choices": [
       {
         "text": "Bir yaprak kopar, yarışa katıl",
         "ucak": true,
         "ucak_sonuc": {
-          "1": { "text": "Uçağın herkesin bayrağının üstünden süzüldü. Kaptan sensin!", "set_flags": ["ucak_sampiyonu"], "effects": { "sosyallik": 3, "ruh": 4, "itibar": 1 } },
-          "2": { "text": "Az farkla ikinci! Kaptan bir dahakine 'rövanş' dedi.", "effects": { "sosyallik": 2, "ruh": 2 } },
-          "3": { "text": "Üçüncü oldun. Fena değil; uçağının kanadını biraz daha düz katlamalısın.", "effects": { "sosyallik": 1, "ruh": 1 } },
-          "4": { "text": "Uçağın burnunun üstüne çakıldı. Herkes güldü; sen de güldün.", "effects": { "sosyallik": 1, "ruh": -1 } }
+          "1": {
+            "text": "Uçağın herkesin bayrağının üstünden süzüldü. Kaptan sensin!",
+            "set_flags": [
+              "ucak_sampiyonu"
+            ],
+            "effects": {
+              "sosyallik": 3,
+              "ruh": 4,
+              "itibar": 1
+            }
+          },
+          "2": {
+            "text": "Az farkla ikinci! Kaptan bir dahakine 'rövanş' dedi.",
+            "effects": {
+              "sosyallik": 2,
+              "ruh": 2
+            }
+          },
+          "3": {
+            "text": "Üçüncü oldun. Fena değil; uçağının kanadını biraz daha düz katlamalısın.",
+            "effects": {
+              "sosyallik": 1,
+              "ruh": 1
+            }
+          },
+          "4": {
+            "text": "Uçağın burnunun üstüne çakıldı. Herkes güldü; sen de güldün.",
+            "effects": {
+              "sosyallik": 1,
+              "ruh": -1
+            }
+          }
         }
       },
-      { "text": "Kenardan izle, kimin kazanacağına iddiaya gir (sakız)", "effects": { "zeka": 1, "sosyallik": -1 } }
+      {
+        "text": "Kenardan izle, kimin kazanacağına iddiaya gir (sakız)",
+        "effects": {
+          "zeka": 1,
+          "sosyallik": -1
+        }
+      }
     ]
   },
   {
     "id": "origami_kulubu",
     "type": "random",
     "once": true,
-    "conditions": { "min_age": 8, "max_age": 13 },
+    "conditions": {
+      "min_age": 8,
+      "max_age": 13
+    },
     "probability": 0.03,
     "title": "Origami Kulübü",
     "description": "Okulda yeni bir kulüp açıldı: Origami. Öğretmen bin turna katlayanın bir dileğinin gerçek olacağını söylüyor. Masada renk renk kâğıtlar duruyor; parasını veliler ödedi.",
     "choices": [
-      { "text": "Bin turna için katlamaya başla", "set_flags": ["turna"], "effects": { "zeka": 2, "ruh": 3, "sosyallik": -1 } },
-      { "text": "Hastanedeki arkadaşın için turna katla", "requires": { "has_rel": ["arkadas"] }, "effects": { "rel:arkadas": 8, "ruh": 3 } },
-      { "text": "Kâğıt işi bana göre değil; futbol takımına yazıl", "effects": { "saglik": 3, "sosyallik": 2 } }
+      {
+        "text": "Bin turna için katlamaya başla",
+        "set_flags": [
+          "turna"
+        ],
+        "effects": {
+          "zeka": 2,
+          "ruh": 3,
+          "sosyallik": -1
+        }
+      },
+      {
+        "text": "Hastanedeki arkadaşın için turna katla",
+        "requires": {
+          "has_rel": [
+            "arkadas"
+          ]
+        },
+        "effects": {
+          "rel:arkadas": 8,
+          "ruh": 3
+        }
+      },
+      {
+        "text": "Kâğıt işi bana göre değil; futbol takımına yazıl",
+        "effects": {
+          "saglik": 3,
+          "sosyallik": 2
+        }
+      }
     ]
   },
   {
     "id": "kumbara",
     "type": "random",
     "once": true,
-    "conditions": { "min_age": 7, "max_age": 11 },
+    "conditions": {
+      "min_age": 7,
+      "max_age": 11
+    },
     "probability": 0.03,
-    "title": "Toprak Kumbara",
-    "description": "Babaannen pazardan bir toprak kumbara getirdi: 'Dolunca kırarsın, istediğini alırsın.' İçinde şimdiden birkaç bozukluk şıkırdıyor; biri yabancı para.",
+    "title": "Plastik Kumbara",
+    "description": "Babaannen pazardan pembe, plastik bir domuz kumbara getirdi: 'Bunun tıpası yok, kırılmaz da. Dolunca keseriz, istediğini alırsın.' İçine şimdiden iki bozukluk attı; biri yabancı para.",
     "choices": [
-      { "text": "Her hafta harçlığının yarısını at", "effects": { "para": 60, "zeka": 1, "ruh": 1 } },
-      { "text": "Hemen kır, mahallenin en güzel topunu al", "effects": { "ruh": 3, "sosyallik": 2, "saglik": 1 } },
-      { "text": "Kardeşinle ortak kumbara yap", "requires": { "has_rel": ["kardes"] }, "effects": { "rel:kardes": 7, "para": 30 } }
+      {
+        "text": "Her hafta harçlığının yarısını at",
+        "kumbara": {
+          "baslat": 0.5,
+          "hedef": 220
+        },
+        "effects": {
+          "ozsaygi": 1
+        }
+      },
+      {
+        "text": "Neredeyse hepsini at, bakkalı unut",
+        "kumbara": {
+          "baslat": 0.8,
+          "hedef": 220
+        },
+        "effects": {
+          "ruh": -1,
+          "ozsaygi": 2
+        }
+      },
+      {
+        "text": "Kumbarayı rafa koy, harçlık cepte daha güzel",
+        "effects": {
+          "ruh": 1
+        }
+      }
     ]
   },
   {
     "id": "kayip_kedi",
     "type": "random",
-    "conditions": { "min_age": 7, "max_age": 13 },
+    "conditions": {
+      "min_age": 7,
+      "max_age": 13
+    },
     "probability": 0.025,
     "cooldown_weeks": 60,
     "title": "Kayıp Kedi",
@@ -82,8 +224,21 @@
         "check": {
           "stat": "sans",
           "difficulty": 45,
-          "success": { "text": "Pamuk eski bir kolinin içindeydi! Sahibi sana sarıldı, eline harçlık sıkıştırdı.", "effects": { "para": 50, "ruh": 4, "itibar": 2 } },
-          "fail": { "text": "Bodrum karanlıktı; miyavlayan Pamuk değil, kapıcının huysuz kedisiydi. Kolunda iki çizik.", "effects": { "saglik": -2, "ruh": -1 } }
+          "success": {
+            "text": "Pamuk eski bir kolinin içindeydi! Sahibi sana sarıldı, eline harçlık sıkıştırdı.",
+            "effects": {
+              "para": 50,
+              "ruh": 4,
+              "itibar": 2
+            }
+          },
+          "fail": {
+            "text": "Bodrum karanlıktı; miyavlayan Pamuk değil, kapıcının huysuz kedisiydi. Kolunda iki çizik.",
+            "effects": {
+              "saglik": -2,
+              "ruh": -1
+            }
+          }
         }
       },
       {
@@ -91,17 +246,36 @@
         "check": {
           "stat": "sosyallik",
           "difficulty": 45,
-          "success": { "text": "Çocuklar ekip oldu; Pamuk'u çatıda buldunuz. Kahramanlar gibi karşılandınız.", "effects": { "sosyallik": 3, "ruh": 3 } },
-          "fail": { "text": "Arama saklambaca döndü, Pamuk ertesi gün kendiliğinden geldi.", "effects": { "sosyallik": 1 } }
+          "success": {
+            "text": "Çocuklar ekip oldu; Pamuk'u çatıda buldunuz. Kahramanlar gibi karşılandınız.",
+            "effects": {
+              "sosyallik": 3,
+              "ruh": 3
+            }
+          },
+          "fail": {
+            "text": "Arama saklambaca döndü, Pamuk ertesi gün kendiliğinden geldi.",
+            "effects": {
+              "sosyallik": 1
+            }
+          }
         }
       },
-      { "text": "Ödevin var, uğraşma (Pamuk anlayışla karşılar)", "effects": { "zeka": 1 } }
+      {
+        "text": "Ödevin var, uğraşma (Pamuk anlayışla karşılar)",
+        "effects": {
+          "zeka": 1
+        }
+      }
     ]
   },
   {
     "id": "mahalle_kutuphanesi",
     "type": "random",
-    "conditions": { "min_age": 8, "max_age": 14 },
+    "conditions": {
+      "min_age": 8,
+      "max_age": 14
+    },
     "probability": 0.025,
     "cooldown_weeks": 70,
     "title": "Mahalle Kütüphanesi",
@@ -112,32 +286,80 @@
         "check": {
           "stat": "zeka",
           "difficulty": 50,
-          "success": { "text": "Otuz iki kitap! Adın belediye gazetesinin köşesinde.", "effects": { "zeka": 4, "itibar": 2, "ruh": 2 } },
-          "fail": { "text": "On dokuz kitapla ikinci oldun; ayraç başkasına gitti ama kitapların hepsi sende kaldı.", "effects": { "zeka": 3 } }
+          "success": {
+            "text": "Otuz iki kitap! Adın belediye gazetesinin köşesinde.",
+            "effects": {
+              "zeka": 4,
+              "itibar": 2,
+              "ruh": 2
+            }
+          },
+          "fail": {
+            "text": "On dokuz kitapla ikinci oldun; ayraç başkasına gitti ama kitapların hepsi sende kaldı.",
+            "effects": {
+              "zeka": 3
+            }
+          }
         }
       },
-      { "text": "Sadece çizgi roman al", "effects": { "ruh": 2, "zeka": 1 } },
-      { "text": "Yaz bu; sokakta oyna, dizini kanat", "effects": { "saglik": 2, "sosyallik": 2 } }
+      {
+        "text": "Sadece çizgi roman al",
+        "effects": {
+          "ruh": 2,
+          "zeka": 1
+        }
+      },
+      {
+        "text": "Yaz bu; sokakta oyna, dizini kanat",
+        "effects": {
+          "saglik": 2,
+          "sosyallik": 2
+        }
+      }
     ]
   },
   {
     "id": "bakkal_defteri",
     "type": "random",
-    "conditions": { "min_age": 7, "max_age": 12 },
+    "conditions": {
+      "min_age": 7,
+      "max_age": 12
+    },
     "probability": 0.02,
     "cooldown_weeks": 80,
     "title": "Bakkal Amca'nın Defteri",
     "description": "Annen seni ekmek ve süt almaya yolladı. Kasada fark ettin: para eksik, enflasyon annenin hesabından hızlı. Bakkal Amca gözlüğünün üstünden bakıyor, arkada sıra var.",
     "choices": [
-      { "text": "'Deftere yazar mısınız?' de", "effects": { "rel:anne": -1, "sosyallik": 1 } },
-      { "text": "Sütü bırak, sadece ekmeği al", "effects": { "zeka": 1 } },
-      { "text": "Harçlığınla tamamla", "cost": 10, "effects": { "rel:anne": 3, "ruh": 1 } }
+      {
+        "text": "'Deftere yazar mısınız?' de",
+        "effects": {
+          "rel:anne": -1,
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Sütü bırak, sadece ekmeği al",
+        "effects": {
+          "zeka": 1
+        }
+      },
+      {
+        "text": "Harçlığınla tamamla",
+        "cost": 10,
+        "effects": {
+          "rel:anne": 3,
+          "ruh": 1
+        }
+      }
     ]
   },
   {
     "id": "pazar_bulmacasi",
     "type": "random",
-    "conditions": { "min_age": 11, "max_age": 85 },
+    "conditions": {
+      "min_age": 11,
+      "max_age": 85
+    },
     "probability": 0.014,
     "cooldown_weeks": 40,
     "title": "Pazar Bulmacası",
@@ -147,34 +369,149 @@
         "text": "Kalemi al, bulmacayı çöz",
         "bulmaca": {
           "zorluk": "orta",
-          "success": { "text": "Çözümü postaladın; iki hafta sonra adın gazetede, kitap çeki elinde.", "effects": { "para": 150, "zeka": 2, "ruh": 2 } },
-          "fail": { "text": "Son hamlede tıkandın. Gazeteyi katlayıp sehpaya bıraktın; çözümü haftaya göreceksin.", "effects": { "ruh": -1, "zeka": 1 } }
+          "success": {
+            "text": "Çözümü postaladın; iki hafta sonra adın gazetede, kitap çeki elinde.",
+            "effects": {
+              "para": 150,
+              "zeka": 2,
+              "ruh": 2
+            }
+          },
+          "fail": {
+            "text": "Son hamlede tıkandın. Gazeteyi katlayıp sehpaya bıraktın; çözümü haftaya göreceksin.",
+            "effects": {
+              "ruh": -1,
+              "zeka": 1
+            }
+          }
         }
       },
-      { "text": "Sayfayı çevir, spor haberlerine geç", "effects": { "ruh": 1 } }
+      {
+        "text": "Sayfayı çevir, spor haberlerine geç",
+        "effects": {
+          "ruh": 1
+        }
+      }
     ]
   },
   {
     "id": "origami_yarismasi",
     "type": "random",
     "once": true,
-    "conditions": { "min_age": 12, "max_age": 17 },
+    "conditions": {
+      "min_age": 12,
+      "max_age": 17
+    },
     "probability": 0.03,
     "title": "Okullar Arası Kat Yarışması",
     "description": "Şehrin bütün okulları spor salonunda. Masalarda renkli kâğıtlar, jüride bir origami ustası. Final sorusu herkese aynı: zor bir kat bulmacası, süre yok, hamle sayısı sınırlı.",
     "voices": [
-      { "if_flag": "turna", "text": "[Zeka] Origami kulübündeki o bin turna boşuna değildi." }
+      {
+        "if_flag": "turna",
+        "text": "[Zeka] Origami kulübündeki o bin turna boşuna değildi."
+      }
     ],
     "choices": [
       {
         "text": "Finale çık, bulmacayı çöz",
         "bulmaca": {
           "zorluk": "zor",
-          "success": { "text": "Jüri ayağa kalktı. Kupa okulunun vitrininde, adın kupanın üstünde.", "set_flags": ["kat_birincisi"], "effects": { "zeka": 3, "itibar": 3, "ruh": 4 } },
-          "fail": { "text": "Son hamle bir eksik kaldı. Usta omzuna dokundu: 'Kâğıt da sabır ister.'", "effects": { "zeka": 1, "sosyallik": 1 } }
+          "success": {
+            "text": "Jüri ayağa kalktı. Kupa okulunun vitrininde, adın kupanın üstünde.",
+            "set_flags": [
+              "kat_birincisi"
+            ],
+            "effects": {
+              "zeka": 3,
+              "itibar": 3,
+              "ruh": 4
+            }
+          },
+          "fail": {
+            "text": "Son hamle bir eksik kaldı. Usta omzuna dokundu: 'Kâğıt da sabır ister.'",
+            "effects": {
+              "zeka": 1,
+              "sosyallik": 1
+            }
+          }
         }
       },
-      { "text": "Seyirci sırasından takımını alkışla", "effects": { "sosyallik": 2 } }
+      {
+        "text": "Seyirci sırasından takımını alkışla",
+        "effects": {
+          "sosyallik": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "kumbara_doldu",
+    "type": "scheduled",
+    "title": "Kumbara Doldu!",
+    "description": "Plastik domuz artık sallayınca ses çıkarmıyor: tıka basa dolu, {tutar} ZL. Babaannen mutfaktan maket bıçağını getirdi: 'Hadi bakalım, ne alacaksın?'",
+    "choices": [
+      {
+        "text": "Bisiklet al, mahallenin en hızlısı ol",
+        "kumbara": {
+          "kes": 1.0
+        },
+        "effects": {
+          "saglik": 4,
+          "sosyallik": 3,
+          "ruh": 4
+        },
+        "set_flags": [
+          "bisiklet"
+        ]
+      },
+      {
+        "text": "Elde taşınan oyun konsolu al",
+        "kumbara": {
+          "kes": 1.0
+        },
+        "effects": {
+          "ruh": 5,
+          "sosyallik": 2,
+          "zeka": -1
+        },
+        "set_flags": [
+          "oyun_konsolu"
+        ]
+      },
+      {
+        "text": "Resimli ansiklopedi seti al, kalanı cebe",
+        "kumbara": {
+          "kes": 0.6
+        },
+        "effects": {
+          "zeka": 4,
+          "ruh": 1
+        },
+        "set_flags": [
+          "ansiklopedi"
+        ]
+      },
+      {
+        "text": "Top ve forma al, kalanı cebe",
+        "kumbara": {
+          "kes": 0.5
+        },
+        "effects": {
+          "sosyallik": 3,
+          "saglik": 2
+        }
+      },
+      {
+        "text": "Kesme! Daha büyük bir hedef koy",
+        "kumbara": {
+          "yeni": 2.0,
+          "oran": 0.5
+        },
+        "effects": {
+          "ozsaygi": 4,
+          "ruh": -1
+        }
+      }
     ]
   }
 ]

@@ -18,7 +18,13 @@ func weekly(age: int) -> void:
 	var income := 0
 	var salary := int(s.job.get("salary", 0))
 	if age < 18:
-		income += s.scaled(3 + s.get_value("finans") / 5.0)
+		var allowance := s.scaled(1 + s.get_value("finans") / 12.0)
+		# Plastik kumbara: harçlığın bir kısmı doğrudan kumbaraya gider, harcanamaz
+		if s.kumbara_active():
+			var dep := int(round(allowance * float(s.kumbara["rate"])))
+			s.kumbara["amount"] = int(s.kumbara.get("amount", 0)) + dep
+			allowance -= dep
+		income += allowance
 	elif SUPPORTED_STAGES.has(s.life_stage):
 		income += s.scaled(45 + s.get_value("finans") * 1.2)
 	income += salary + s.pension
@@ -87,8 +93,8 @@ func _update_investments() -> void:
 	var returns := {
 		"altin": infl_w * 1.1 + _rng.randfn(0.0, 0.012),
 		"doviz": infl_w + _rng.randfn(0.0, 0.01),
-		"borsa": infl_w * 0.8 + _rng.randfn(0.001, 0.03),
-		"kripto": _rng.randfn(0.002, 0.09),
+		"borsa": infl_w * 0.8 + _rng.randfn(0.0003, 0.025),
+		"kripto": _rng.randfn(-0.0015, 0.07),
 	}
 	if float(s.investments.get("kripto", 0.0)) > 0.0 and _rng.randf() < 0.004:
 		returns["kripto"] = -0.6

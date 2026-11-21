@@ -11,11 +11,11 @@ const OUTCOME_KEYS := ["text", "requires", "hide_locked", "check", "effects", "c
 	"family_closeness", "baglanti", "set_living", "set_job", "quit_job", "salary_raise", "rent_increase", "retire",
 	"set_life_stage", "set_exam_system", "schedule", "set_flags", "clear_flags", "exam", "result_text", "vote", "count",
 	"enerji", "yer", "end_day", "hayal", "ucak", "ucak_sonuc", "bulmaca",
-	"rastgele", "agirlik", "cesaret", "kader", "baslik", "stat"]
+	"rastgele", "agirlik", "cesaret", "kader", "baslik", "stat", "kumbara"]
 const EVENT_KEYS := ["id", "type", "title", "description", "choices", "conditions", "probability", "cooldown_weeks", "once",
-	"trigger_age", "voices", "critical_day", "isteyen", "no_log"]
+	"trigger_age", "voices", "critical_day", "isteyen", "no_log", "yilda_en_fazla"]
 const TYPES := ["random", "scheduled", "decision", "milestone", "manual"]
-const PLACEHOLDERS := ["isteyen", "makam", "patron"]
+const PLACEHOLDERS := ["isteyen", "makam", "patron", "tutar"]
 
 var _started := false
 var _fails := 0

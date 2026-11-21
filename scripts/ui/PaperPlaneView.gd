@@ -1,24 +1,27 @@
 class_name PaperPlaneView
 extends Control
-## Kağıt Uçak Yarışı sahnesi: okul bahçesi şeridi, metre çizgileri, rakip bayrakları ve uçağı atan
-## kişi olarak oyuncunun kendi kağıt karakteri.
+## Kağıt Uçak Yarışı sahnesi: kâğıttan tepeler, rüzgârda sallanan kağıt ağaçlar, okul bahçesi şeridi,
+## rakip bayrakları ve uçağı elinde tutan oyuncunun kendi kağıt karakteri.
 ##
-## Nişan (balık tutma mekaniği gibi): sağdaki dikey şeritte yeşil bölge sürekli değişen hızlarla
-## gidip geliyor. Kağıt uçak imleci fareyi / parmağı izler (klavyede ↑↓ ya da Boşluk'u basılı tut).
-## Uçak yeşilin içindeyken isabet çubuğu dolar, dışındayken boşalır. Çubuk dolunca ya da süre
-## bitince karakter kolunu savurup uçağı fırlatır; isabet ne kadar yüksekse atış o kadar iyi.
+## Nişan (balık tutma mekaniği gibi): sağdaki dikey kağıt şeritte yeşil bölge, hızı sürekli değişen
+## yumuşak bir dalgayla süzülür; arada birden fırlar. Kağıt uçak imleci fareyi / parmağı izler
+## (klavyede Boşluk/↑ basılı tut, bırakınca düşer). Uçak yeşilin içindeyken isabet dolar, dışarıdayken
+## boşalır. Dolunca ya da süre bitince uçak elden çıkar; isabet ne kadar yüksekse atış o kadar iyi.
 
 signal thrown(distance: float)
 signal phase_changed(phase: String)
 
 const INK := Color("#2B2622")
-const GROUND := Color("#D9C79E")
-const GROUND_DARK := Color("#C4B083")
-const SKY := Color("#E9F0EC")
 const PAPER := Color("#FBF4E2")
 const RED := Color("#8E3B3B")
 const GREEN := Color("#7FA36F")
 const GREEN_DARK := Color("#3F7A3A")
+const SKY_TOP := Color("#DCE9E6")
+const SKY_LOW := Color("#F3EEDD")
+const HILL_FAR := Color("#B9CDB4")
+const HILL_NEAR := Color("#9DBB92")
+const GROUND := Color("#D9C79E")
+const GROUND_DARK := Color("#C4B083")
 const COLORS := [Color("#4E8C88"), Color("#6B4E71"), Color("#B8674A")]
 const RANGE_M := 32.0
 const AIM_TIME := 7.0 # saniye; süre bitince eldeki isabetle atılır
@@ -26,49 +29,56 @@ const FILL_IN := 0.40 # içerdeyken saniyede dolma
 const DRAIN_OUT := 0.28 # dışarıdayken saniyede boşalma
 const START_METER := 0.3
 const KEY_SPEED := 1.5 # klavyeyle imlecin hızı (şerit/sn)
-const WINDUP_TIME := 0.45
+const RELEASE_TIME := 0.3
 
 var design := "sivri"
 var wind := 0.0
 var rivals: Array = []
 var marks: Array = [] # oyuncunun önceki atışları (metre)
 var rng: RandomNumberGenerator
-var character: Texture2D: # oyuncunun kağıt karakteri (yoksa basit figür)
-	set(t):
-		character = t
-		_sample_colors()
-var sleeve := Color("#2E3B55")
-var skin := Color("#E8C9A6")
-var _arm := -1.2 # atan kolun açısı (radyan, 0 = ileri, eksi = yukarı)
+var character: Texture2D # oyuncunun kağıt karakteri (yoksa basit figür)
 
 var phase := "hazir" # hazir | nisan | atis | ucus | bekle
 var meter := START_METER # isabet çubuğu 0-1
 var quality := 0.0 # atışta kullanılan isabet
-var marker := 0.5 # uçak imleci: 0 alt, 1 üst
+var marker := 0.5 # uçak imleci (yumuşatılmış): 0 alt, 1 üst
 var zone := 0.5 # yeşil bölgenin merkezi
 var zone_size := 0.25
 var inside := false
 var angle := 30.0
 var power := 0.0
-var _zone_vel := 0.0
-var _zone_target_vel := 0.0
-var _zone_timer := 0.0
+var _target := 0.5 # imlecin gitmek istediği yer (fare / parmak)
+var _wave := 0.0 # yeşil bölgenin dalga zamanı (hızı sürekli değişir)
+var _phases := [0.0, 0.0, 0.0, 0.0]
+var _dart := 0.0 # ani fırlama hızı (söner)
 var _aim_t := 0.0
 var _keyboard := false
 var _t := 0.0
-var _anim := 0.0 # atış animasyonu süresi
-var _lean := 0.0 # karakterin eğimi (radyan; eksi = geriye)
+var _anim := 0.0
 var _path := PackedVector2Array()
 var _shown := 0.0
 var _result := 0.0
 var _profile := {}
 var _release_off := Vector2.ZERO
+var _sparkle := 0.0 # yeşile girince kısa parıltı
+var _trees: Array = [] # [x oranı, boy, renk tonu]
+var _hill_seed := 0.0
 
 
 func _init() -> void:
-	custom_minimum_size = Vector2(320, 270)
+	custom_minimum_size = Vector2(320, 280)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_build_scenery()
+
+
+func _build_scenery() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 4711
+	_hill_seed = r.randf() * 10.0
+	_trees.clear()
+	for i in range(7):
+		_trees.append([0.18 + i * 0.105 + r.randf_range(-0.03, 0.03), r.randf_range(0.7, 1.15), r.randf_range(-0.08, 0.08)])
 
 
 func start_throw() -> void:
@@ -79,11 +89,13 @@ func start_throw() -> void:
 	_release_off = Vector2.ZERO
 	meter = START_METER
 	marker = 0.5
+	_target = 0.5
 	zone = 0.5
-	_zone_vel = 0.0
-	_zone_timer = 0.0
+	_dart = 0.0
 	_profile = PaperPlane.aim_profile(design, wind)
 	zone_size = float(_profile["zone"])
+	for i in range(_phases.size()):
+		_phases[i] = rng.randf() * TAU if rng else i * 1.7
 	phase_changed.emit(phase)
 	queue_redraw()
 
@@ -104,7 +116,7 @@ func is_aiming() -> bool:
 ## Nişan şeridinin ekrandaki yeri (sağ kenarda dikey).
 func track_rect() -> Rect2:
 	var ground := size.y - 46.0
-	return Rect2(size.x - 46.0, 30.0, 26.0, ground - 44.0)
+	return Rect2(size.x - 46.0, 34.0, 26.0, ground - 50.0)
 
 
 ## Ekran y'sini şerit değerine (0 alt, 1 üst) çevirir.
@@ -113,9 +125,9 @@ func value_at(y: float) -> float:
 	return clampf(1.0 - (y - tr.position.y) / tr.size.y, 0.0, 1.0)
 
 
-## İmleci doğrudan bir değere koyar (fare / parmak / test botu).
+## İmlecin hedefini koyar (fare / parmak / test botu); imleç oraya yumuşakça süzülür.
 func set_marker(v: float) -> void:
-	marker = clampf(v, 0.0, 1.0)
+	_target = clampf(v, 0.0, 1.0)
 	_keyboard = false
 
 
@@ -133,45 +145,36 @@ func _gui_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_t += delta
+	_sparkle = maxf(0.0, _sparkle - delta * 2.5)
 	match phase:
 		"hazir":
-			_move_zone(delta * 0.5)
-			_lean = lerpf(_lean, 0.0, delta * 6.0)
-			_arm = lerpf(_arm, -1.2 + sin(_t * 2.0) * 0.08, delta * 6.0)
+			_move_zone(delta * 0.6)
+			marker = lerpf(marker, _target, minf(1.0, delta * 14.0))
 		"nisan":
 			_aim_t += delta
 			_read_keys(delta)
+			marker = lerpf(marker, _target, minf(1.0, delta * 20.0))
 			_move_zone(delta)
+			var was := inside
 			inside = absf(marker - zone) <= zone_size / 2.0
+			if inside and not was:
+				_sparkle = 1.0
 			meter = clampf(meter + (FILL_IN if inside else -DRAIN_OUT) * delta, 0.0, 1.0)
-			# İsabet arttıkça karakter kolunu geriye alır (gerilir)
-			_lean = lerpf(_lean, -0.05 - 0.13 * meter, delta * 5.0)
-			# Kol geriye kurulur: isabet arttıkça başın arkasına doğru
-			_arm = lerpf(_arm, -1.5 - 0.9 * meter, delta * 6.0)
 			if meter >= 1.0 or meter <= 0.0 or _aim_t >= AIM_TIME:
 				_release()
 		"atis":
 			_anim += delta
-			var k := clampf(_anim / WINDUP_TIME, 0.0, 1.0)
-			_lean = lerpf(-0.18 * maxf(quality, 0.3), 0.16, ease(k, 0.35))
-			_arm = lerpf(-1.5 - 0.9 * quality, -0.25, ease(k, 0.3))
-			if _anim >= WINDUP_TIME:
-				# Uçak elden çıktığı yerden yola girsin: yolun başını ele bağlayan kayma
-				_release_off = _figure()["hand"] - _to_screen(_path[0])
+			if _anim >= RELEASE_TIME:
+				_release_off = _hand() - _to_screen(_path[0])
 				phase = "ucus"
 				phase_changed.emit(phase)
 		"ucus":
-			_lean = lerpf(_lean, 0.0, delta * 3.0)
-			_arm = lerpf(_arm, 1.2, delta * 4.0)
 			_shown += delta / PaperPlane.DT * 2.2
 			if _shown >= _path.size() - 1:
 				_shown = _path.size() - 1
 				phase = "bekle"
 				marks.append(_result)
 				thrown.emit(_result)
-		_:
-			_lean = lerpf(_lean, 0.0, delta * 3.0)
-			_arm = lerpf(_arm, 1.35, delta * 3.0)
 	queue_redraw()
 
 
@@ -183,33 +186,25 @@ func _read_keys(delta: float) -> void:
 	if _keyboard:
 		# Boşluk/↑ basılıyken yükselir, bırakınca yavaşça düşer (olta makarası gibi)
 		var v := KEY_SPEED if up else (-KEY_SPEED if down else -KEY_SPEED * 0.6)
-		marker = clampf(marker + v * delta, 0.0, 1.0)
+		_target = clampf(_target + v * delta, 0.0, 1.0)
+		marker = _target
 
 
-## Yeşil bölge: her birkaç yüz milisaniyede yeni bir hız ve yön seçer, arada ani fırlar.
+## Yeşil bölge: üç farklı frekanslı dalganın toplamı üzerinde süzülür. Dalganın akış hızı da kendi
+## yavaş dalgasıyla sürekli değişir (bazen tembel, bazen telaşlı). Arada bir ani fırlama eklenir.
 func _move_zone(delta: float) -> void:
-	_zone_timer -= delta
-	if _zone_timer <= 0.0:
-		_zone_timer = rng.randf_range(0.35, 1.3) if rng else 0.8
-		var sp := rng.randf_range(float(_profile["speed_min"]), float(_profile["speed_max"])) if rng else 0.4
-		if rng and rng.randf() < float(_profile["dart"]):
-			sp *= 1.9
-			_zone_timer *= 0.5
-		var dir := (-1.0 if rng.randf() < 0.5 else 1.0) if rng else 1.0
-		# Kenara yakınsa içeri dön
-		var half := zone_size / 2.0
-		if zone < half + 0.12:
-			dir = 1.0
-		elif zone > 1.0 - half - 0.12:
-			dir = -1.0
-		_zone_target_vel = sp * dir
-	_zone_vel = lerpf(_zone_vel, _zone_target_vel, minf(1.0, delta * 6.0))
-	zone += _zone_vel * delta
-	var h := zone_size / 2.0
-	if zone < h or zone > 1.0 - h:
-		zone = clampf(zone, h, 1.0 - h)
-		_zone_vel = -_zone_vel * 0.5
-		_zone_target_vel = -_zone_target_vel
+	var smin := float(_profile.get("speed_min", 0.2))
+	var smax := float(_profile.get("speed_max", 0.8))
+	var mood := 0.5 + 0.5 * sin(_t * 0.43 + _phases[3])
+	_wave += delta * lerpf(smin, smax, mood * mood) * 2.2
+	if rng and rng.randf() < float(_profile.get("dart", 0.15)) * delta * 0.9:
+		_dart = (1.0 if rng.randf() < 0.5 else -1.0) * rng.randf_range(0.8, 1.4)
+	_dart = lerpf(_dart, 0.0, minf(1.0, delta * 3.0))
+	var half := zone_size / 2.0
+	var span := 0.5 - half - 0.02
+	var raw := 0.55 * sin(_wave + _phases[0]) + 0.3 * sin(_wave * 1.73 + _phases[1]) + 0.15 * sin(_wave * 3.1 + _phases[2])
+	var target_zone := 0.5 + raw * span
+	zone = clampf(lerpf(zone, target_zone, minf(1.0, delta * 8.0)) + _dart * delta, half, 1.0 - half)
 
 
 func _release() -> void:
@@ -245,96 +240,210 @@ func _path_point(i: int) -> Vector2:
 	return _to_screen(_path[i]) + _release_off * fade * fade
 
 
-## Karakterin ayakları, boyu ve uçağı tuttuğu el.
-func _figure() -> Dictionary:
-	var ground := size.y - 46.0
-	var h := clampf(size.y * 0.62, 100.0, 200.0)
-	var feet := Vector2(50.0, ground + 4.0)
-	var shoulder := Vector2(h * 0.11, -h * 0.57)
-	var hand_local := shoulder + Vector2.from_angle(_arm) * h * 0.27
-	var hand := feet + hand_local.rotated(_lean)
-	return { "feet": feet, "h": h, "hand": hand, "shoulder": shoulder, "hand_local": hand_local }
+func _fig_h() -> float:
+	return clampf(size.y * 0.58, 100.0, 190.0)
 
 
-## Kolu karakterin kendi renkleriyle çizmek için gömlek ve ten rengini dokudan örnekler.
-func _sample_colors() -> void:
-	if character == null:
-		return
-	var img := character.get_image()
-	if img == null or img.is_empty():
-		return
-	if img.is_compressed():
-		img.decompress()
-	var sz := img.get_size()
-	var shirt := img.get_pixel(int(sz.x * 0.42), int(sz.y * 0.47))
-	var face := img.get_pixel(int(sz.x * 0.5), int(sz.y * 0.22))
-	if shirt.a > 0.5:
-		sleeve = Color(shirt, 1.0)
-	if face.a > 0.5:
-		skin = Color(face, 1.0)
+func _feet() -> Vector2:
+	return Vector2(48.0, size.y - 42.0)
+
+
+## Uçağı tutan el: karakterin sağ eli hizası.
+func _hand() -> Vector2:
+	var h := _fig_h()
+	return _feet() + Vector2(h * 0.2, -h * 0.33)
 
 
 func _draw() -> void:
 	var font := get_theme_default_font()
 	var w := size.x
-	var h := size.y
-	var ground := h - 46.0
-	draw_rect(Rect2(0, 0, w, h), SKY)
+	var ground := size.y - 46.0
+	_draw_backdrop(w, ground)
+	_draw_field(font, w, ground)
+	_draw_thrower()
+	if phase == "ucus" or phase == "bekle":
+		var n := int(_shown)
+		# İz: uçağın arkasında solan kesik çizgi
+		var trail := PackedVector2Array()
+		for i in range(0, n + 1, 3):
+			trail.append(_path_point(i))
+		for i in range(trail.size() - 1):
+			if i % 2 == 0:
+				var fade := 0.12 + 0.3 * float(i) / maxf(1.0, trail.size())
+				draw_line(trail[i], trail[i + 1], Color(INK, fade), 1.3)
+		var p := _path_point(n)
+		var prev := _path_point(maxi(0, n - 2))
+		var rot := (p - prev).angle() if p != prev else 0.0
+		var flap := 1.0
+		if phase == "ucus":
+			rot += sin(_t * 17.0) * 0.06 # kağıdın havadaki titreşimi
+			flap = 0.75 + 0.25 * absf(cos(_t * 9.0))
+		_draw_plane(p, rot, 1.0, flap)
+	else:
+		# Uçak elde; nişan sırasında yeşilin dışındaysan el hafifçe titrer, atışta uçak öne kayar
+		var shake := Vector2.ZERO
+		if phase == "nisan" and not inside:
+			shake = Vector2(sin(_t * 31.0), cos(_t * 27.0)) * 1.3
+		if phase == "atis":
+			var k := ease(_anim / RELEASE_TIME, 0.4)
+			shake = Vector2(k * 14.0, -k * 6.0)
+		_draw_plane(_hand() + shake, -0.18, 1.0, 1.0)
+	_draw_track(font)
+	_draw_wind(font, w)
+	_draw_tip(font, w, ground)
+
+
+## Gökyüzü, kağıt güneş, iki kat kağıt tepe ve rüzgârda sallanan ağaçlar.
+func _draw_backdrop(w: float, ground: float) -> void:
+	var bands := 6
+	for i in range(bands):
+		var y0 := ground * i / bands
+		draw_rect(Rect2(0, y0, w, ground / bands + 1), SKY_TOP.lerp(SKY_LOW, float(i) / (bands - 1)))
+	# Güneş: kat izli kağıt daire
+	var sun := Vector2(w * 0.62, 46)
+	draw_circle(sun + Vector2(2, 3), 19, Color(0, 0, 0, 0.06))
+	draw_circle(sun, 19, Color("#F2C870"))
+	draw_colored_polygon(PackedVector2Array([sun, sun + Vector2(19, 0).rotated(-0.6), sun + Vector2(19, 0).rotated(0.9)]), Color("#E8B85A"))
 	# Bulutlar: rüzgâr yönünde kayan kağıt bulutlar
 	for i in range(3):
-		var cx := fposmod(60.0 + i * w / 3.0 + _t * wind * 18.0, w + 80.0) - 40.0
-		var cy := 26.0 + i * 13.0
-		draw_circle(Vector2(cx, cy), 13, Color(1, 1, 1, 0.9))
-		draw_circle(Vector2(cx + 15, cy + 3), 10, Color(1, 1, 1, 0.9))
-		draw_circle(Vector2(cx - 14, cy + 4), 9, Color(1, 1, 1, 0.9))
-	# Zemin ve metre çizgileri
-	draw_rect(Rect2(0, ground, w, h - ground), GROUND)
-	draw_rect(Rect2(0, ground, w, 4), GROUND_DARK)
+		var cx := fposmod(60.0 + i * w / 3.0 + _t * (wind * 18.0 + 3.0), w + 80.0) - 40.0
+		var cy := 26.0 + i * 15.0
+		for c in [[Vector2(0, 0), 13.0], [Vector2(15, 3), 10.0], [Vector2(-14, 4), 9.0]]:
+			draw_circle(Vector2(cx, cy) + c[0] + Vector2(1.5, 2), c[1], Color(0, 0, 0, 0.04))
+			draw_circle(Vector2(cx, cy) + c[0], c[1], Color(1, 1, 1, 0.92))
+	# Tepeler
+	for layer in range(2):
+		var col := HILL_FAR if layer == 0 else HILL_NEAR
+		var base := ground - (34.0 if layer == 0 else 14.0)
+		var amp := 22.0 if layer == 0 else 14.0
+		var pts := PackedVector2Array([Vector2(0, ground)])
+		var steps := 24
+		for i in range(steps + 1):
+			var x := w * i / steps
+			var y := base - amp * (0.6 + 0.4 * sin(x * (0.011 + layer * 0.006) + _hill_seed + layer * 2.0)) - amp * 0.3 * sin(x * 0.031 + layer)
+			pts.append(Vector2(x, y))
+		pts.append(Vector2(w, ground))
+		var shadow := PackedVector2Array()
+		for p in pts:
+			shadow.append(p + Vector2(0, -3))
+		draw_colored_polygon(shadow, col.lightened(0.18))
+		draw_colored_polygon(pts, col)
+	# Kağıt ağaçlar (sap + katlanmış taç), rüzgârla eğilir
+	for tr in _trees:
+		var x: float = float(tr[0]) * (w - 60.0)
+		var hgt: float = 34.0 * float(tr[1])
+		var sway := sin(_t * 1.6 + x * 0.05) * 0.04 + wind * 0.05
+		var foot := Vector2(x, ground - 6.0)
+		var top := foot + Vector2(0, -hgt).rotated(sway)
+		draw_line(foot, top, Color("#7A5A3C"), 3.0)
+		var crown := HILL_NEAR.darkened(0.12 + float(tr[2]))
+		var r := hgt * 0.42
+		var center := top + Vector2(0, -r * 0.4)
+		var poly := PackedVector2Array()
+		for k in range(6):
+			poly.append(center + Vector2(r, 0).rotated(TAU * k / 6.0 + sway) * Vector2(1.0, 1.15))
+		draw_colored_polygon(poly, crown)
+		draw_colored_polygon(PackedVector2Array([poly[0], poly[1], poly[2], center]), crown.lightened(0.12))
+
+
+## Okul bahçesi zemini, metre çizgileri, çimen tutamları, rakip bayrakları ve önceki atışların izi.
+func _draw_field(font: Font, w: float, ground: float) -> void:
+	draw_rect(Rect2(0, ground, w, size.y - ground), GROUND)
+	var edge := PackedVector2Array()
+	for i in range(41):
+		edge.append(Vector2(w * i / 40.0, ground - 1.5 + sin(i * 2.7) * 1.5))
+	edge.append(Vector2(w, ground + 6))
+	edge.append(Vector2(0, ground + 6))
+	draw_colored_polygon(edge, GROUND_DARK)
+	for i in range(18):
+		var gx := fposmod(i * 61.0 + 17.0, w)
+		var sw := sin(_t * 2.0 + i) * 1.5 + wind * 2.0
+		for k in range(3):
+			draw_line(Vector2(gx + k * 3.0, ground + 1), Vector2(gx + k * 3.0 + sw + (k - 1) * 2.0, ground - 7.0 - (k % 2) * 3.0), Color("#7E9A6A"), 1.4)
 	var m := 0
 	while m <= int(RANGE_M):
 		var x := _to_screen(Vector2(m, 0)).x
 		if m % 5 == 0:
-			draw_line(Vector2(x, ground + 4), Vector2(x, ground + 16), Color(INK, 0.45), 1.5)
+			draw_line(Vector2(x, ground + 6), Vector2(x, ground + 16), Color(INK, 0.45), 1.5)
 			draw_string(font, Vector2(x - 10, ground + 32), "%d m" % m, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(INK, 0.6))
 		else:
-			draw_line(Vector2(x, ground + 4), Vector2(x, ground + 9), Color(INK, 0.25), 1.0)
+			draw_line(Vector2(x, ground + 6), Vector2(x, ground + 10), Color(INK, 0.25), 1.0)
 		m += 1
-	# Rakip bayrakları
 	for i in range(rivals.size()):
 		var r: Dictionary = rivals[i]
 		var x := _to_screen(Vector2(float(r["distance"]), 0)).x
 		var col: Color = COLORS[i % COLORS.size()]
 		var top := ground - 34.0 - (i % 2) * 14.0
+		var flap := sin(_t * 5.0 + i) * 2.0 + wind * 3.0
 		draw_line(Vector2(x, ground), Vector2(x, top), INK, 1.5)
-		draw_colored_polygon(PackedVector2Array([Vector2(x, top), Vector2(x + 16, top + 5), Vector2(x, top + 10)]), col)
+		draw_colored_polygon(PackedVector2Array([Vector2(x, top), Vector2(x + 16, top + 5 + flap * 0.3), Vector2(x + 2, top + 10)]), col)
 		draw_string(font, Vector2(x + 3, top - 3), String(r["name"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col.darkened(0.2))
-	# Önceki atışlar
 	for i in range(marks.size()):
 		var x := _to_screen(Vector2(float(marks[i]), 0)).x
 		draw_line(Vector2(x - 6, ground - 6), Vector2(x + 6, ground + 6), RED, 2.5)
 		draw_line(Vector2(x + 6, ground - 6), Vector2(x - 6, ground + 6), RED, 2.5)
 		draw_string(font, Vector2(x - 14, ground - 10), "%.1f m" % marks[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, RED)
 
-	_draw_thrower()
-	var fig := _figure()
-	var hand: Vector2 = fig["hand"]
-	if phase == "ucus" or phase == "bekle":
-		var n := int(_shown)
-		var trail := PackedVector2Array()
-		for i in range(0, n + 1, 3):
-			trail.append(_path_point(i))
-		for i in range(trail.size() - 1):
-			if i % 2 == 0:
-				draw_line(trail[i], trail[i + 1], Color(INK, 0.35), 1.2)
-		var p := _path_point(n)
-		var prev := _path_point(maxi(0, n - 2))
-		_draw_plane(p, (p - prev).angle() if p != prev else 0.0)
+
+## Oyuncunun kendi kağıt karakteri; kıpırdamadan durur, uçak elinde.
+func _draw_thrower() -> void:
+	var feet := _feet()
+	var fh := _fig_h()
+	draw_set_transform(feet + Vector2(4, -1), 0.0, Vector2(1.0, 0.18))
+	draw_circle(Vector2.ZERO, fh * 0.17, Color(0, 0, 0, 0.12))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if character:
+		var ts := character.get_size()
+		var fw := fh * ts.x / ts.y
+		draw_texture_rect(character, Rect2(feet + Vector2(-fw / 2.0, -fh), Vector2(fw, fh)), false)
 	else:
-		# Uçak elde: nişanda hafifçe titrer, atışta öne savrulur
-		var shake := Vector2(0, sin(_t * 24.0) * 1.2) if phase == "nisan" and not inside else Vector2.ZERO
-		_draw_plane(hand + shake, -0.25 + _lean)
-	_draw_track(font)
-	# Rüzgâr oku
+		draw_rect(Rect2(feet + Vector2(-7, -fh * 0.6), Vector2(14, fh * 0.35)), Color("#2E3B55"))
+		draw_circle(feet + Vector2(0, -fh * 0.68), fh * 0.07, Color("#E8C9A6"))
+		draw_line(feet + Vector2(-4, -fh * 0.25), feet + Vector2(-5, 0), INK, 2)
+		draw_line(feet + Vector2(4, -fh * 0.25), feet + Vector2(5, 0), INK, 2)
+
+
+## Sağdaki nişan şeridi: kâğıt şerit, süzülen yeşil bölge, uçak imleci ve isabet çubuğu.
+func _draw_track(font: Font) -> void:
+	var tr := track_rect()
+	var active := phase == "hazir" or phase == "nisan"
+	draw_rect(Rect2(tr.position + Vector2(3, 4), tr.size), Color(0, 0, 0, 0.13))
+	draw_rect(tr, Color("#EFE4C8"))
+	for i in range(1, 8):
+		var y := tr.position.y + tr.size.y * i / 8.0
+		draw_line(Vector2(tr.position.x + 4, y), Vector2(tr.end.x - 4, y), Color(INK, 0.07), 1.0)
+	var zh := zone_size * tr.size.y
+	var zy := tr.position.y + (1.0 - zone) * tr.size.y - zh / 2.0
+	var zc := GREEN if active else Color(GREEN, 0.35)
+	if inside and phase == "nisan":
+		zc = GREEN.lightened(0.12 + 0.2 * _sparkle)
+	var zr := Rect2(tr.position.x + 1, zy, tr.size.x - 2, zh)
+	draw_rect(zr, zc)
+	# Katlanmış kâğıt izi: açık üçgen
+	draw_colored_polygon(PackedVector2Array([zr.position, Vector2(zr.end.x, zr.position.y), Vector2(zr.position.x, zr.position.y + zr.size.y * 0.45)]), Color(1, 1, 1, 0.12))
+	draw_line(Vector2(zr.position.x, zy), Vector2(zr.end.x, zy), Color(GREEN_DARK, 0.6), 1.0)
+	draw_line(Vector2(zr.position.x, zy + zh), Vector2(zr.end.x, zy + zh), Color(GREEN_DARK, 0.6), 1.0)
+	draw_rect(tr, Color(INK, 0.4), false, 1.0)
+	if active:
+		var my := tr.position.y + (1.0 - marker) * tr.size.y
+		if _sparkle > 0.0:
+			draw_circle(Vector2(tr.get_center().x, my), 10.0 + 10.0 * (1.0 - _sparkle), Color(GREEN.lightened(0.4), _sparkle * 0.5))
+		_draw_plane(Vector2(tr.get_center().x, my), sin(_t * 3.0) * 0.08, 0.62, 1.0)
+	var mb := Rect2(tr.position.x - 14, tr.position.y, 7, tr.size.y)
+	draw_rect(mb, Color(INK, 0.1))
+	var shown_meter := meter if active else quality
+	var fill := mb.size.y * shown_meter
+	draw_rect(Rect2(mb.position.x, mb.end.y - fill, mb.size.x, fill), RED.lerp(GREEN_DARK, shown_meter))
+	draw_rect(mb, Color(INK, 0.35), false, 1.0)
+	if phase == "nisan":
+		var left := 1.0 - _aim_t / AIM_TIME
+		draw_line(Vector2(mb.position.x, tr.position.y - 9), Vector2(mb.position.x + (tr.end.x - mb.position.x) * left, tr.position.y - 9), Color(INK, 0.5), 3.0)
+	var lbl := "İsabet %d%%" % int(round(shown_meter * 100))
+	var lw := font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	draw_string(font, Vector2(tr.end.x - lw, tr.end.y + 16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
+
+
+func _draw_wind(font: Font, w: float) -> void:
 	var wt := PaperPlane.wind_text(wind)
 	draw_string(font, Vector2(w / 2.0 - 60, 18), wt, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, INK)
 	if absf(wind) >= 0.2:
@@ -343,6 +452,9 @@ func _draw() -> void:
 		var sgn := signf(wind)
 		draw_line(Vector2(ax - len / 2.0 * sgn, 13), Vector2(ax + len / 2.0 * sgn, 13), INK, 2)
 		draw_colored_polygon(PackedVector2Array([Vector2(ax + len / 2.0 * sgn, 13), Vector2(ax + (len / 2.0 - 7) * sgn, 8), Vector2(ax + (len / 2.0 - 7) * sgn, 18)]), INK)
+
+
+func _draw_tip(font: Font, w: float, ground: float) -> void:
 	var tip := ""
 	match phase:
 		"hazir":
@@ -351,99 +463,30 @@ func _draw() -> void:
 			tip = "Uçağı yeşilin içinde tut!" if not inside else "Böyle devam…"
 		"atis":
 			tip = "Fırlat!" if quality >= 0.5 else "Eli titredi…"
-	if tip != "":
-		var tw := font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		var bx := Rect2((w - 60.0) / 2.0 - tw / 2.0, ground - 96, tw + 20, 26)
-		draw_rect(bx, Color(PAPER, 0.92))
-		draw_rect(bx, Color(INK, 0.3), false, 1.0)
-		draw_string(font, Vector2(bx.position.x + 10, bx.position.y + 19), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, GREEN_DARK if inside and phase == "nisan" else RED)
+	if tip == "":
+		return
+	var tw := font.get_string_size(tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	var bx := Rect2((w - 60.0) / 2.0 - tw / 2.0, ground - 110, tw + 20, 26)
+	draw_rect(Rect2(bx.position + Vector2(2, 3), bx.size), Color(0, 0, 0, 0.08))
+	draw_rect(bx, Color(PAPER, 0.95))
+	draw_rect(bx, Color(INK, 0.25), false, 1.0)
+	draw_string(font, Vector2(bx.position.x + 10, bx.position.y + 19), tip, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, GREEN_DARK if inside and phase == "nisan" else RED)
 
 
-## Oyuncunun kendi kağıt karakteri: ayaklarından menteşeli bir kağıt kukla gibi geriye gerilir,
-## sonra öne savrulur. Karakter dokusu yoksa basit bir figür çizilir.
-func _draw_thrower() -> void:
-	var fig := _figure()
-	var feet: Vector2 = fig["feet"]
-	var fh: float = fig["h"]
-	# Gölge
-	draw_set_transform(feet + Vector2(4, -2), 0.0, Vector2(1.0, 0.18))
-	draw_circle(Vector2.ZERO, fh * 0.17, Color(0, 0, 0, 0.12))
-	draw_set_transform(feet, _lean, Vector2.ONE)
-	if character:
-		var ts := character.get_size()
-		var fw := fh * ts.x / ts.y
-		draw_texture_rect(character, Rect2(Vector2(-fw / 2.0, -fh), Vector2(fw, fh)), false)
-	else:
-		draw_rect(Rect2(Vector2(-7, -fh * 0.6), Vector2(14, fh * 0.35)), Color("#2E3B55"))
-		draw_circle(Vector2(0, -fh * 0.68), fh * 0.07, Color("#E8C9A6"))
-		draw_line(Vector2(-4, -fh * 0.25), Vector2(-5, 0), INK, 2)
-		draw_line(Vector2(4, -fh * 0.25), Vector2(5, 0), INK, 2)
-	# Atan kol: omuzdan çıkan kağıt kol (karakterin kendi gömlek rengiyle) ve el
-	var shoulder: Vector2 = fig["shoulder"]
-	var hand_local: Vector2 = fig["hand_local"]
-	var dir := (hand_local - shoulder).normalized()
-	var nrm := Vector2(-dir.y, dir.x)
-	var aw := fh * 0.032
-	var elbow := shoulder + (hand_local - shoulder) * 0.62
-	var arm := PackedVector2Array([shoulder + nrm * aw, elbow + nrm * aw * 0.9, elbow - nrm * aw * 0.9, shoulder - nrm * aw])
-	draw_colored_polygon(PackedVector2Array(Array(arm).map(func(v): return v + Vector2(1.5, 2))), Color(0, 0, 0, 0.18))
-	draw_colored_polygon(arm, sleeve)
-	draw_line(shoulder, elbow, Color(sleeve.darkened(0.25), 0.8), 1.0)
-	var fore := PackedVector2Array([elbow + nrm * aw * 0.6, hand_local + nrm * aw * 0.55, hand_local - nrm * aw * 0.55, elbow - nrm * aw * 0.6])
-	draw_colored_polygon(fore, skin)
-	draw_circle(hand_local, aw * 0.8, skin.darkened(0.06))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## Sağdaki nişan şeridi: hareketli yeşil bölge, uçak imleci ve isabet çubuğu.
-func _draw_track(font: Font) -> void:
-	var tr := track_rect()
-	draw_rect(Rect2(tr.position + Vector2(2, 3), tr.size), Color(0, 0, 0, 0.15))
-	draw_rect(tr, Color("#E3D6B6"))
-	var active := phase == "hazir" or phase == "nisan"
-	# Yeşil bölge
-	var zh := zone_size * tr.size.y
-	var zy := tr.position.y + (1.0 - zone) * tr.size.y - zh / 2.0
-	var zc := GREEN if active else Color(GREEN, 0.35)
-	if inside and phase == "nisan":
-		zc = GREEN.lightened(0.15)
-	draw_rect(Rect2(tr.position.x, zy, tr.size.x, zh), zc)
-	draw_line(Vector2(tr.position.x, zy), Vector2(tr.end.x, zy), Color(GREEN_DARK, 0.6), 1.0)
-	draw_line(Vector2(tr.position.x, zy + zh), Vector2(tr.end.x, zy + zh), Color(GREEN_DARK, 0.6), 1.0)
-	draw_rect(tr, Color(INK, 0.45), false, 1.0)
-	# Uçak imleci
-	if active:
-		var my := tr.position.y + (1.0 - marker) * tr.size.y
-		draw_line(Vector2(tr.position.x - 4, my), Vector2(tr.end.x + 4, my), Color(INK, 0.5), 1.0)
-		_draw_plane(Vector2(tr.get_center().x, my), 0.0, 0.62)
-	# İsabet çubuğu (şeridin solunda ince dikey çubuk)
-	var mb := Rect2(tr.position.x - 14, tr.position.y, 7, tr.size.y)
-	draw_rect(mb, Color(INK, 0.12))
-	var shown_meter := meter if active else quality
-	var fill := mb.size.y * shown_meter
-	var mc := RED.lerp(GREEN_DARK, shown_meter)
-	draw_rect(Rect2(mb.position.x, mb.end.y - fill, mb.size.x, fill), mc)
-	draw_rect(mb, Color(INK, 0.4), false, 1.0)
-	# Kalan süre: şeridin üstünde küçük kum saati çizgisi
-	if phase == "nisan":
-		var left := 1.0 - _aim_t / AIM_TIME
-		draw_line(Vector2(mb.position.x, tr.position.y - 8), Vector2(mb.position.x + (tr.end.x - mb.position.x) * left, tr.position.y - 8), Color(INK, 0.5), 3.0)
-	var lbl := "İsabet %d%%" % int(round(shown_meter * 100))
-	var lw := font.get_string_size(lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-	draw_string(font, Vector2(tr.end.x - lw, tr.end.y + 16), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, INK)
-
-
-func _draw_plane(at: Vector2, rot: float, scale_k := 1.0) -> void:
+## Kağıt uçak: iki kanat yüzü ve gövde katı. flap: kanat açıklığı (uçuşta çırpınır).
+func _draw_plane(at: Vector2, rot: float, scale_k := 1.0, flap := 1.0) -> void:
 	var s := 15.0 * scale_k
-	var pts := [Vector2(1.0, 0.0), Vector2(-0.8, -0.55), Vector2(-0.45, 0.0), Vector2(-0.8, 0.5)]
-	var wide := design == "genis"
+	var wide := 1.5 if design == "genis" else 1.0
 	var tr := Transform2D(rot, at)
-	var top := PackedVector2Array()
-	for p in [pts[0], pts[1], pts[2]]:
-		top.append(tr * (Vector2(p.x, p.y * (1.5 if wide else 1.0)) * s))
-	var bottom := PackedVector2Array()
-	for p in [pts[0], pts[2], pts[3]]:
-		bottom.append(tr * (Vector2(p.x, p.y * (1.5 if wide else 1.0)) * s))
-	draw_colored_polygon(top, PAPER)
-	draw_colored_polygon(bottom, Color("#D9CDB0"))
-	draw_polyline(PackedVector2Array([top[0], top[1], top[2], bottom[2], bottom[0]]), Color(INK, 0.6), 1.0)
+	var nose: Vector2 = tr * (Vector2(1.0, 0.0) * s)
+	var tail: Vector2 = tr * (Vector2(-0.45, 0.0) * s)
+	var wing_t: Vector2 = tr * (Vector2(-0.8, -0.55 * wide * flap) * s)
+	var wing_b: Vector2 = tr * (Vector2(-0.8, 0.5 * wide * flap) * s)
+	var keel: Vector2 = tr * (Vector2(-0.7, 0.16) * s)
+	var sh := Vector2(1.5, 2.5)
+	draw_colored_polygon(PackedVector2Array([nose + sh, wing_t + sh, tail + sh, wing_b + sh]), Color(0, 0, 0, 0.12))
+	draw_colored_polygon(PackedVector2Array([nose, wing_t, tail]), PAPER)
+	draw_colored_polygon(PackedVector2Array([nose, tail, wing_b]), Color("#E2D6B8"))
+	draw_colored_polygon(PackedVector2Array([nose, tail, keel]), Color("#CDBF9E"))
+	draw_polyline(PackedVector2Array([nose, wing_t, tail, wing_b, nose]), Color(INK, 0.55), 1.0)
+	draw_line(nose, tail, Color(INK, 0.35), 1.0)
