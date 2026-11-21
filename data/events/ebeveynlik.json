@@ -1,0 +1,559 @@
+[
+  {
+    "id": "cocuk_ilk_adim",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        1,
+        2
+      ]
+    },
+    "probability": 0.08,
+    "title": "İlk Adımlar",
+    "description": "{cocuk} sehpaya tutunup doğruldu, sana baktı ve bırakıverdi. Bir, iki… Tam o sırada telefonun çaldı: patron arıyor.",
+    "choices": [
+      {
+        "text": "Telefonu kapat, yere çök, alkışla",
+        "effects": {
+          "rel:cocuk": 8,
+          "ruh": 6
+        },
+        "set_flags": [
+          "ilk_adimi_gordu"
+        ]
+      },
+      {
+        "text": "Aç, 'iki dakika' de; videoyu sonra izlersin",
+        "effects": {
+          "rel:cocuk": -2,
+          "ruh": -2,
+          "itibar": 1
+        }
+      },
+      {
+        "text": "Videoya çek, aile grubuna at",
+        "effects": {
+          "rel:cocuk": 4,
+          "ruh": 4,
+          "rel:anne": 3
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_ekran",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        3,
+        5
+      ]
+    },
+    "probability": 0.06,
+    "title": "Ekran mı, Masal mı?",
+    "description": "{cocuk} tableti eline verince susuyor, alınca dünyayı yıkıyor. Akşam yorgunsun; tablet de orada, şarjı dolu.",
+    "choices": [
+      {
+        "text": "Her akşam bir masal oku, kâğıttan kukla yap",
+        "effects": {
+          "rel:cocuk": 6,
+          "ruh": 2,
+          "saglik": -1
+        },
+        "set_flags": [
+          "masal_okudu"
+        ]
+      },
+      {
+        "text": "Tableti ver, biraz nefes al",
+        "effects": {
+          "rel:cocuk": -1,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Kurallı ekran saati koy, kum saatiyle",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Kum saati bitince tablet kapanıyor; şaşırtıcı biçimde işe yaradı.",
+            "effects": {
+              "rel:cocuk": 4,
+              "ozsaygi": 2
+            }
+          },
+          "fail": {
+            "text": "Kum saatini de tablete çevirdi: kum saati uygulaması indirdi.",
+            "effects": {
+              "ruh": -1
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_okul",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        6,
+        7
+      ]
+    },
+    "probability": 0.1,
+    "title": "İlk Okul Günü",
+    "description": "{cocuk} önlüğünü giydi, çantası kendisinden büyük. Okul kayıtları açıldı: mahalledeki devlet okulu mu, servisli özel okul mu? Kendi ilk günün aklına geldi; teneffüs zili, tebeşir kokusu.",
+    "choices": [
+      {
+        "text": "Mahalle okulu: yürüyerek gider, arkadaşları mahalleden",
+        "effects": {
+          "rel:cocuk": 3,
+          "ruh": 2
+        },
+        "set_flags": [
+          "cocuk_devlet_okulu"
+        ]
+      },
+      {
+        "text": "Özel okul: taksiti her ay seni ağlatsın",
+        "cost": 3000,
+        "effects": {
+          "rel:cocuk": 2,
+          "ruh": -1,
+          "finans": -2
+        },
+        "set_flags": [
+          "cocuk_ozel_okul"
+        ]
+      },
+      {
+        "text": "İlk gün kapıda bekle, son çıkan veli sen ol",
+        "effects": {
+          "rel:cocuk": 6,
+          "ruh": 4,
+          "itibar": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_karne",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        8,
+        10
+      ]
+    },
+    "probability": 0.08,
+    "title": "Veli Toplantısı",
+    "description": "{cocuk}'ın karnesi geldi: matematikten zayıf, resimden pekiyi. Öğretmen 'Çok hayalperest' dedi; sen de bir zamanlar karne gününü hatırlıyorsun.",
+    "choices": [
+      {
+        "text": "Kızma; matematiği birlikte, kâğıt katlayarak çalışın",
+        "effects": {
+          "rel:cocuk": 6,
+          "ruh": 1,
+          "zeka": 1
+        },
+        "set_flags": [
+          "cocuga_destek"
+        ]
+      },
+      {
+        "text": "Özel ders tut, 'bizim zamanımızda' diye başlayan bir konuşma yap",
+        "cost": 800,
+        "effects": {
+          "rel:cocuk": -3
+        },
+        "set_flags": [
+          "cocuga_baski"
+        ]
+      },
+      {
+        "text": "Resim kursuna yaz, matematiği de unutma",
+        "cost": 400,
+        "effects": {
+          "rel:cocuk": 5,
+          "ruh": 2
+        },
+        "set_flags": [
+          "cocuga_destek"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cocuk_sakiz_ayna",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        9,
+        12
+      ],
+      "flags_any": [
+        "sakiz_caldi"
+      ]
+    },
+    "probability": 0.08,
+    "title": "Tarih Tekerrür Ediyor",
+    "description": "Bakkaldan telefon: '{cocuk} cebine iki sakız atmış.' Aynı raf, aynı koleksiyon kartları. Otuz yıl önce Cemal abi seni kulağından tutup babana götürmüştü; kulağın hâlâ kızarıyor.",
+    "choices": [
+      {
+        "text": "Kendi hikâyeni anlat, birlikte gidip özür dileyin",
+        "effects": {
+          "rel:cocuk": 7,
+          "ozsaygi": 4,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Babanın yaptığını yap: kulağından tut",
+        "effects": {
+          "rel:cocuk": -6,
+          "ruh": -2
+        }
+      },
+      {
+        "text": "Parasını öde, konuyu kapat",
+        "cost": 20,
+        "effects": {
+          "rel:cocuk": 1,
+          "ozsaygi": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_sakiz",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        9,
+        12
+      ],
+      "flags_none": [
+        "sakiz_caldi"
+      ]
+    },
+    "probability": 0.05,
+    "title": "Bakkaldan Telefon",
+    "description": "Bakkal aradı: '{cocuk} cebine sakız atarken gördüm, size söyleyeyim dedim.' Çocuk odasına kapanmış, yüzü kıpkırmızı.",
+    "choices": [
+      {
+        "text": "Kapıyı çal, otur, sakin sakin konuş",
+        "effects": {
+          "rel:cocuk": 5,
+          "ozsaygi": 2
+        }
+      },
+      {
+        "text": "Bir ay harçlık yok",
+        "effects": {
+          "rel:cocuk": -4,
+          "para": 60
+        }
+      },
+      {
+        "text": "'Benim çocuğum yapmaz' diyip bakkalla kavga et",
+        "effects": {
+          "rel:cocuk": 2,
+          "itibar": -3,
+          "sosyallik": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_ergen",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        13,
+        15
+      ]
+    },
+    "probability": 0.07,
+    "title": "Kapı Çarpıldı",
+    "description": "{cocuk} artık 'iyiyim' ve 'bilmiyorum' dışında kelime kullanmıyor. Bugün kapı öyle bir çarpıldı ki duvardaki kağıt turna yere düştü.",
+    "choices": [
+      {
+        "text": "Turnayı yeniden katla, kapının önüne bırak",
+        "effects": {
+          "rel:cocuk": 6,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Kapıyı menteşesinden sök, 'bu evde kapı yok'",
+        "effects": {
+          "rel:cocuk": -8,
+          "ruh": -2
+        }
+      },
+      {
+        "text": "Hafta sonu ikinizin bir yolculuğu olsun",
+        "cost": 500,
+        "effects": {
+          "rel:cocuk": 8,
+          "ruh": 3,
+          "saglik": 1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_dershane",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        14,
+        16
+      ]
+    },
+    "probability": 0.07,
+    "title": "Dershane Meselesi (Veli Sensin)",
+    "description": "Okulda herkes dershaneye gidiyormuş. {cocuk} broşürü masaya bıraktı. Fiyatı görünce kendi babanın yüzündeki o ifade senin yüzüne yerleşti.",
+    "choices": [
+      {
+        "text": "Kaydını yaptır, gerekirse fazla mesai",
+        "cost": 2500,
+        "effects": {
+          "rel:cocuk": 3,
+          "saglik": -2
+        },
+        "set_flags": [
+          "cocuk_dershane"
+        ]
+      },
+      {
+        "text": "Evde birlikte çalışın, akşamlar ders masası",
+        "effects": {
+          "rel:cocuk": 5,
+          "ruh": -1,
+          "zeka": 1
+        },
+        "set_flags": [
+          "cocuga_destek"
+        ]
+      },
+      {
+        "text": "'Ben dershanesiz kazandım' de (kazanmadın)",
+        "effects": {
+          "rel:cocuk": -4,
+          "ozsaygi": -1
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_sinav",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        17,
+        18
+      ]
+    },
+    "probability": 0.12,
+    "title": "Çocuğunun Sınav Günü",
+    "description": "Sabah 7'de {cocuk}'ı sınav binasının önüne bıraktın. Kapı kapandı; sen de yüzlerce veliyle birlikte üç saat kaldırımda bekleyeceksin.",
+    "choices": [
+      {
+        "text": "Kapıda bekle, çıkınca hiçbir şey sorma",
+        "check": {
+          "stat": "rel:cocuk",
+          "difficulty": 55,
+          "success": {
+            "text": "İyi bir üniversiteye yerleşti! Sonucu ekranda görünce ikiniz de bağırdınız, komşular çay getirdi.",
+            "effects": {
+              "ruh": 8,
+              "rel:cocuk": 5,
+              "itibar": 3
+            },
+            "set_flags": [
+              "cocuk_uni_iyi"
+            ]
+          },
+          "fail": {
+            "text": "Puanı istediği yere yetmedi. Akşam balkonda oturdunuz; 'bir yıl daha' dedi, sen de 'yanındayım'.",
+            "effects": {
+              "ruh": -3,
+              "rel:cocuk": 3
+            }
+          }
+        }
+      },
+      {
+        "text": "Her yarım saatte 'nasıldı?' diye mesaj at",
+        "check": {
+          "stat": "rel:cocuk",
+          "difficulty": 75,
+          "success": {
+            "text": "Mesajlarına rağmen iyi geçmiş. Kazandı; yine de telefonunu bir ay sessize aldı.",
+            "effects": {
+              "ruh": 6,
+              "rel:cocuk": -1
+            },
+            "set_flags": [
+              "cocuk_uni_iyi"
+            ]
+          },
+          "fail": {
+            "text": "Telefon titreşimleri ikinci oturumda aklını dağıtmış. Sonuç kötü; suçlu belli.",
+            "effects": {
+              "ruh": -5,
+              "rel:cocuk": -6
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_yuvadan_ucus",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        18,
+        20
+      ]
+    },
+    "probability": 0.1,
+    "title": "Yuvadan Uçuş",
+    "description": "{cocuk} bavulunu topluyor: başka şehirde okuyacak. Odası birden kocaman görünüyor. Annenin yıllar önce senin bavuluna koyduğu kurabiye kavanozunu hatırladın.",
+    "choices": [
+      {
+        "text": "Bavula kurabiye, kâğıt turna ve bir mektup koy",
+        "effects": {
+          "rel:cocuk": 8,
+          "ruh": -2
+        },
+        "set_flags": [
+          "cocuk_ayrildi"
+        ]
+      },
+      {
+        "text": "Her hafta para gönder, 'okula odaklan' de",
+        "cost": 1000,
+        "effects": {
+          "rel:cocuk": 3
+        },
+        "set_flags": [
+          "cocuk_ayrildi"
+        ]
+      },
+      {
+        "text": "'Bu şehirde de okul var' diye son bir ikna turu",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 70,
+          "success": {
+            "text": "Kaldı. Evin sesi azalmadı; elektrik faturası da.",
+            "effects": {
+              "rel:cocuk": -2,
+              "ruh": 3
+            }
+          },
+          "fail": {
+            "text": "Gitti, ama gitmeden önce 'beni hiç anlamadın' dedi.",
+            "effects": {
+              "rel:cocuk": -8,
+              "ruh": -4
+            },
+            "set_flags": [
+              "cocuk_ayrildi"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "cocuk_bos_yuva",
+    "type": "random",
+    "once": true,
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        19,
+        26
+      ],
+      "flags_all": [
+        "cocuk_ayrildi"
+      ]
+    },
+    "probability": 0.05,
+    "title": "Boş Yuva",
+    "description": "Ev çok sessiz. {cocuk} haftada bir arıyor, o da annesinin/babasının ısrarıyla. Akşam yemeğinde fazladan bir tabak koyduğunu fark ettin.",
+    "choices": [
+      {
+        "text": "Yeni bir hobiye başla: origami kursu",
+        "cost": 300,
+        "effects": {
+          "ruh": 5,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "Her pazar görüntülü kahvaltı yapın",
+        "effects": {
+          "rel:cocuk": 5,
+          "ruh": 3
+        }
+      },
+      {
+        "text": "Odasını çalışma odası yap",
+        "effects": {
+          "ruh": 1,
+          "rel:cocuk": -3,
+          "zeka": 1
+        }
+      }
+    ]
+  }
+]

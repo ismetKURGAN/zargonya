@@ -254,7 +254,7 @@
       "has_job": true
     },
     "probability": 0.03,
-    "cooldown_weeks": 30,
+    "cooldown_weeks": 60,
     "title": "İş Görüşmesi",
     "description": "Daha iyi maaşlı bir pozisyon için görüşmeye çağrıldın. İK uzmanı gülümseyerek başladı: 'Beş yıl sonra kendinizi nerede görüyorsunuz?'",
     "choices": [

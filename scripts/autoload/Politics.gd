@@ -107,6 +107,10 @@ func build_newspaper(headlines: Array) -> Dictionary:
 	var lines: Array = []
 	for h in headlines:
 		lines.append("• " + String(h))
+	var mine := year_review()
+	if mine != "":
+		lines.append("")
+		lines.append(mine)
 	return {
 		"id": "gazete",
 		"type": "synthetic",
@@ -114,6 +118,51 @@ func build_newspaper(headlines: Array) -> Dictionary:
 		"description": "\n".join(lines),
 		"choices": [{ "text": "Gazeteyi katla, hayatına dön" }],
 	}
+
+
+## Gazetenin arka sayfası: senin geçen yılın. Statlardaki değişim, para ve en büyük kayıp/kazanç.
+## Böylece oyuncu bir yılda ne yaptığının hesabını görür.
+func year_review() -> String:
+	var s := GameState
+	var snap: Dictionary = s.year_snapshot
+	var now := {}
+	for k in ["zeka", "sosyallik", "saglik", "ruh"]:
+		now[k] = s.get_value(k)
+	now["money_real"] = int(s.money / maxf(0.01, s.price_index))
+	s.year_snapshot = now
+	if snap.is_empty():
+		return ""
+	var parts: Array = []
+	var best := ""
+	var worst := ""
+	var best_d := 0
+	var worst_d := 0
+	for k in ["zeka", "sosyallik", "saglik", "ruh"]:
+		var d := int(now[k]) - int(snap.get(k, now[k]))
+		if d != 0:
+			parts.append("%s %+d" % [s.STAT_LABELS.get(k, k), d])
+		if d > best_d:
+			best_d = d
+			best = k
+		if d < worst_d:
+			worst_d = d
+			worst = k
+	var md := int(now["money_real"]) - int(snap.get("money_real", now["money_real"]))
+	var line := "SENİN YILIN: " + (", ".join(parts) if not parts.is_empty() else "statların yerinde saydı")
+	line += ". Birikimin (bugünün parasıyla) %s." % ("arttı" if md > 0 else ("eridi" if md < 0 else "aynı kaldı"))
+	if worst_d <= -6:
+		line += " " + String(WORST_TIPS.get(worst, ""))
+	elif best_d >= 6:
+		line += " %s yılın yıldızıydı." % s.STAT_LABELS.get(best, best)
+	return line
+
+
+const WORST_TIPS := {
+	"zeka": "Zekan geriledi: haftalık plana ders/okuma koymadan körelir.",
+	"sosyallik": "Çevren daraldı: insanlarla vakit geçirmeyince sosyallik erir.",
+	"saglik": "Sağlığın düştü: haftalık plana Dinlen/spor eklemeyi düşün.",
+	"ruh": "Ruhun yoruldu: dinlenmek, sevdiklerin ve hobiler iyi gelir.",
+}
 
 
 func is_election_due() -> bool:

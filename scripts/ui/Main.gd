@@ -843,9 +843,7 @@ func _puzzle_start(ev: Dictionary, choice_index: int, diff: String, mode: String
 		_puzzle_text())
 	choices_container.add_child(reset)
 	var give := _choice_button("Vazgeç", 1)
-	give.pressed.connect(func():
-		if not view.busy():
-			_puzzle_finished(false))
+	give.pressed.connect(func(): _puzzle_finished(false))
 	choices_container.add_child(give)
 	_puzzle_text()
 
@@ -1396,6 +1394,11 @@ func _update_plan_hint() -> void:
 		if GameState.get_age() < int(focus.get("min_age", 0)):
 			fx = ["%d yaşından önce ders sayılır" % int(focus["min_age"])]
 		parts.append("%s: %s" % [pair[0], ", ".join(fx) if not fx.is_empty() else "-"])
+	var warn := {"saglik": "Dinlen/spor", "ruh": "Dinlen ya da sevdiklerinle vakit", "sosyallik": "Arkadaşlarla vakit", "zeka": "Ders/okuma"}
+	for k in warn.keys():
+		if GameState.get_value(k) < 20:
+			parts.append("[!] %s dipte: %s iyi gelir" % [STAT_NAMES.get(k, k), warn[k]])
+			break
 	if EventEngine.is_school() and GameState.ders_hafta > 0:
 		parts.append("Bu dönem ders: %%%d · tahmini karne ~%d" % [int(round(EventEngine.study_ratio() * 100)), EventEngine.karne_estimate()])
 	plan_hint.text = "   ·   ".join(parts)
@@ -2474,14 +2477,18 @@ func _update_ui() -> void:
 			txt += " [color=#%s]%+d[/color]" % [(POSITIVE if delta > 0 else NEGATIVE).to_html(false), delta]
 		stat_values[key].text = txt
 
-	var job_text := "İşsiz" if not s.has_job() else "%s (%d ZL/hf)" % [s.job["title"], int(s.job["salary"])]
+	var job_text := "İşsiz" if not s.has_job() else "%s (%s/hf)" % [s.job["title"], s.zl(int(s.job["salary"]))]
+	if s.has_job():
+		var mw := s.market_wage()
+		var r := float(s.job["salary"]) / maxf(1.0, mw)
+		job_text += " · piyasa ~%s%s" % [s.zl(mw), " (üstündesin)" if r > 1.6 else (" (altındasın)" if r < 0.8 else "")]
 	if s.pension > 0 and not s.has_job():
 		job_text = "Emekli (%d ZL/hf aylık)" % s.pension
-	money_tag.text = "%d ZL" % s.money
+	money_tag.text = s.zl(s.money)
 	var old_money := int(_shown.get("para", s.money))
 	if s.money != old_money and _fx_live and fx and money_tag.is_visible_in_tree():
 		var dm := s.money - old_money
-		fx.chip(_fx_point(money_tag.get_global_rect().get_center() + Vector2(0, -18)), ("+%d ZL" if dm > 0 else "-%d ZL") % absi(dm), SAGE if dm > 0 else BURGUNDY)
+		fx.chip(_fx_point(money_tag.get_global_rect().get_center() + Vector2(0, -18)), ("+" if dm > 0 else "") + s.zl(dm), SAGE if dm > 0 else BURGUNDY)
 		money_tag.pivot_offset = money_tag.size / 2.0
 		var mt := money_tag.create_tween()
 		mt.tween_property(money_tag, "scale", Vector2(1.12, 1.12), 0.08)
@@ -2489,8 +2496,8 @@ func _update_ui() -> void:
 	_shown["para"] = s.money
 	money_tag.add_theme_color_override("font_color", LIGHT if s.money < 0 else INK)
 	money_paper.paper_color = BURGUNDY if s.money < 0 else MUSTARD
-	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+%d ZL[/color]  [color=#%s]-%d ZL[/color]" % [
-		MUTED.to_html(false), POSITIVE.to_html(false), s.last_income, NEGATIVE.to_html(false), s.last_expense]
+	money_week.text = "[color=#%s]nakit · geçen hafta[/color]\n[color=#%s]+%s[/color]  [color=#%s]-%s[/color]" % [
+		MUTED.to_html(false), POSITIVE.to_html(false), s.zl(s.last_income), NEGATIVE.to_html(false), s.zl(s.last_expense)]
 	var key := "[color=#%s]%%s[/color]  %%s" % MUTED.to_html(false)
 	var lines: Array = [
 		key % ["Aile", s.family_text()],

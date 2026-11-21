@@ -107,6 +107,7 @@ var ders_hafta := 0 # bu dönem geçen okul haftası
 var son_karne := -1 # son karnenin ortalaması (yoksa -1)
 ## Plastik kumbara: { "rate": harçlığın ne kadarı atılır, "amount": içindeki, "capacity": dolma sınırı }
 var kumbara: Dictionary = {}
+var year_snapshot: Dictionary = {} # geçen doğum günündeki statlar (gazetenin "senin yılın" bölümü)
 var karneler: Array = [] # bütün karne ortalamaları
 ## stance: yandas | tarafsiz | muhalif (o anki iktidara göre); closeness: iktidar/muhalefetle iç içelik (0-100); origin: doğuş kademesi (0 Yoksul - 4 Zengin)
 var family := { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
@@ -179,7 +180,7 @@ const LIVING_COSTS := {
 }
 
 const SAVE_FIELDS := [
-	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "ders_hafta", "son_karne", "hedef", "bulmaca_cozulen", "bulmaca_sira", "ders_puan", "ders_hafta", "son_karne", "karneler", "kumbara", "current_week", "life_stage", "exam_system",
+	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "ders_hafta", "son_karne", "hedef", "bulmaca_cozulen", "bulmaca_sira", "ders_puan", "ders_hafta", "son_karne", "karneler", "kumbara", "year_snapshot", "current_week", "life_stage", "exam_system",
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
@@ -448,6 +449,50 @@ func resolve_rel(id: String) -> String:
 	return torpil_isteyen if id == "isteyen" else id
 
 
+## Piyasa maaşı: eğitimin, deneyimin ve zekan bu ülkede kabaca ne kadar eder (o günün fiyatlarıyla).
+## Zamlar maaşın bu değere oranına göre yumuşar: piyasanın çok üstündeysen zam almak zorlaşır.
+func market_wage() -> int:
+	var m := 460.0
+	if flags.has("uni_iyi"):
+		m *= 1.7
+	elif flags.has("uni_orta"):
+		m *= 1.4
+	elif flags.has("uni_kotu"):
+		m *= 1.2
+	m *= 1.0 + clampi(get_age() - 22, 0, 25) * 0.035
+	m *= 0.8 + get_value("zeka") / 250.0
+	return scaled(m)
+
+
+## Zam yüzdesini piyasaya göre ayarlar: piyasa maaşının altındaysan tam, 2,5 katına yaklaştıkça sıfıra iner.
+func effective_raise(pct: float) -> float:
+	var sal := float(job.get("salary", 0))
+	if sal <= 0.0 or pct <= 0.0:
+		return pct
+	var ratio := sal / maxf(1.0, float(market_wage()))
+	return pct * clampf((2.5 - ratio) / 1.5, 0.0, 1.0)
+
+
+## Parayı okunur yazar: 7194194 → "7.194.194 ZL", on milyonun üstünde "12,3 milyon ZL".
+static func zl(n: int) -> String:
+	var neg := n < 0
+	var a := absi(n)
+	var txt := ""
+	if a >= 10000000:
+		txt = ("%.1f milyon" % (a / 1000000.0)).replace(".", ",")
+	else:
+		var digits := str(a)
+		var out := ""
+		var c := 0
+		for i in range(digits.length() - 1, -1, -1):
+			out = digits[i] + out
+			c += 1
+			if c % 3 == 0 and i > 0:
+				out = "." + out
+		txt = out
+	return ("-" if neg else "") + txt + " ZL"
+
+
 func scaled(amount) -> int:
 	return int(round(float(amount) * price_index))
 
@@ -530,7 +575,18 @@ func add_rel(id: String, rel_name: String, rel_type: String, bond: int) -> void:
 	if rel_name == "" or rel_name == "$random":
 		rel_name = random_name()
 	relationships[id] = { "name": rel_name, "type": rel_type, "bond": clampi(bond, 0, 100) }
+	if rel_type == "cocuk" and not relationships[id].has("born"):
+		relationships[id]["born"] = current_week
 	stats_changed.emit()
+
+
+## Çocuğun yaşı (yoksa -1).
+func child_age() -> int:
+	for id in relationships.keys():
+		var r: Dictionary = relationships[id]
+		if r.get("type", "") == "cocuk":
+			return (current_week - int(r.get("born", current_week))) / WEEKS_PER_YEAR
+	return -1
 
 
 ## Yıllık ölüm olasılığı (Gompertz): 50'de ~%0.5, 80'de ~%9, her 10 yılda ~2.7 kat. Kötü sağlık riski artırır; 50'den sonra sağlık dibe vurursa risk sıçrar.
@@ -542,6 +598,8 @@ func mortality_chance(age: int, health: int) -> float:
 	var chance := base * factor
 	if health <= 5 and age >= 50:
 		chance += 0.05
+	elif health <= 10:
+		chance += 0.012 # yıllarca kendini hiç önemsememek gençken de bedel ister
 	return minf(chance, 0.9)
 
 
@@ -824,6 +882,7 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	ders_hafta = 0
 	son_karne = -1
 	kumbara = {}
+	year_snapshot = {}
 	karneler = []
 	# Herkes sıradan başlar; yükselmek emek ister.
 	stats = { "zeka": 42 + randi_range(-4, 4), "sosyallik": 40 + randi_range(-4, 4), "saglik": 55, "ruh": 58, "finans": int(diff()["finans"]) }

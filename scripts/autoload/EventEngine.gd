@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil", "oyunlar"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil", "oyunlar", "ebeveynlik"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -70,6 +70,10 @@ func check_events() -> Array:
 		triggered.append(Politics.build_election_event())
 		GameState.next_election_week = week + GameState.WEEKS_PER_YEAR * Politics.ELECTION_INTERVAL_YEARS
 
+	# Sağlık dibe vurduysa beden fren yapar
+	if GameState.get_value("saglik") < 15 and events.has("bitkin") and week >= int(GameState.event_cooldowns.get("bitkin", 0)):
+		GameState.event_cooldowns["bitkin"] = week + 30
+		triggered.append(events["bitkin"])
 	var kb: Dictionary = GameState.kumbara
 	if GameState.kumbara_active() and int(kb.get("amount", 0)) >= int(kb.get("capacity", 1)) and events.has("kumbara_doldu"):
 		kb["rate"] = 0.0 # doldu: artık para almıyor, kesilmeyi bekliyor
@@ -224,7 +228,7 @@ func build_karne_event() -> Dictionary:
 	s.son_karne = score
 	s.karneler.append(score)
 	var band := karne_band(score)
-	var head := "Karneni açtın: ortalaman %d. (Bu dönem zamanının %%%d'ini derse ayırdın.)\n\n" % [score, ratio]
+	var head := "Karneni açtın: ortalaman %d. (Bu dönem derse ayırdığın zaman: %%%d)\n\n" % [score, ratio]
 	var ev := { "id": "karne", "type": "scheduled", "title": "Karne Günü", "karne": score, "band": band }
 	match band:
 		"takdir":
@@ -280,8 +284,11 @@ func _apply_weekly_plan(age: int) -> void:
 		s.modify_stat("zeka", -1)
 	if age >= 10 and s.get_value("sosyallik") > 55 and not s.weekly_plan.has("sosyal") and _rng.randf() < 0.035:
 		s.modify_stat("sosyallik", -1)
-	if not s.weekly_plan.has("dinlen") and _rng.randf() < 0.06:
+	if not s.weekly_plan.has("dinlen") and _rng.randf() < (0.03 if age < 16 else 0.06):
 		s.modify_stat("saglik", -1)
+	# Çocuk bünyesi çabuk toparlar
+	if age < 16 and s.get_value("saglik") < 60 and _rng.randf() < 0.06:
+		s.modify_stat("saglik", 1)
 	# Özsaygısı dibe vurmuş biri kendini iyi hissetmekte zorlanır.
 	if s.get_value("ozsaygi") < 25 and _rng.randf() < 0.05:
 		s.modify_stat("ruh", -1)
@@ -388,6 +395,11 @@ func _conditions_match(cond: Dictionary, age: int) -> bool:
 		return false
 	if cond.has("max_age") and age > int(cond["max_age"]):
 		return false
+	if cond.has("cocuk_yas"):
+		var ca := GameState.child_age()
+		var rng_a: Array = cond["cocuk_yas"]
+		if ca < int(rng_a[0]) or ca > int(rng_a[1]):
+			return false
 	if cond.has("stage") and String(cond["stage"]) != GameState.life_stage:
 		return false
 	if cond.has("stages") and not (cond["stages"] as Array).has(GameState.life_stage):
@@ -485,6 +497,19 @@ func is_choice_available(choice: Dictionary) -> bool:
 
 ## {partner}, {kardes}, {arkadas} gibi yer tutucuları isimlerle değiştirir.
 func format_text(text: String) -> String:
+	text = _format_names(text)
+	# İsimlerden sonra gelen ekleri ünlü uyumuna göre düzelt (Zeynep'in, Arda'nın…)
+	if text.contains("'"):
+		var names := {}
+		for id in GameState.relationships.keys():
+			names[GameState.get_rel_name(id)] = true
+		names[GameState.character_name] = true
+		for n in names.keys():
+			text = TrEk.apply(text, String(n))
+	return text
+
+
+func _format_names(text: String) -> String:
 	for id in GameState.relationships.keys():
 		text = text.replace("{" + id + "}", GameState.get_rel_name(id))
 	if text.contains("{isteyen}"):
@@ -575,7 +600,7 @@ func apply_choice(event: Dictionary, choice_index: int) -> String:
 		result += _apply_outcome(outcome)
 	if event.has("day") and (event.get("day_end", false) or choice.get("end_day", false)):
 		_end_day(event["day"])
-	return result.strip_edges()
+	return format_text(result.strip_edges())
 
 
 ## Mini oyun sonucu gibi, bir seçeneğe bağlı olmayan ek sonucu uygular.
@@ -616,7 +641,7 @@ var mini_handled := false
 
 func apply_extra(outcome: Dictionary) -> String:
 	var text := String(outcome.get("text", ""))
-	return (text + " " + _apply_outcome(outcome)).strip_edges()
+	return format_text((text + " " + _apply_outcome(outcome)).strip_edges())
 
 
 func _apply_outcome(choice: Dictionary) -> String:
@@ -664,7 +689,7 @@ func _apply_outcome(choice: Dictionary) -> String:
 			c = int(round(c * price_factor))
 			price_factor = 1.0
 		s.add_money(-c)
-		result += "(-%d ZL) " % c
+		result += "(-%s) " % s.zl(c)
 
 	if choice.has("invest"):
 		for k in choice["invest"].keys():
@@ -673,7 +698,7 @@ func _apply_outcome(choice: Dictionary) -> String:
 				result += "[%s yatırımı: %d ZL] " % [Economy.INVEST_NAMES.get(k, k), amount]
 
 	if choice.get("sell_all", false):
-		result += "[Portföy bozduruldu: +%d ZL] " % Economy.sell_all()
+		result += "[Portföy bozduruldu: +%s] " % s.zl(Economy.sell_all())
 
 	if choice.has("add_loan"):
 		var ln: Dictionary = choice["add_loan"]
@@ -736,7 +761,7 @@ func _apply_outcome(choice: Dictionary) -> String:
 		if stat_key == "para":
 			var amount := s.scaled(delta)
 			s.add_money(amount)
-			parts.append("%+d ZL" % amount)
+			parts.append(("+" if amount > 0 else "") + s.zl(amount))
 		elif String(stat_key).begins_with("rel:"):
 			var rid: String = s.resolve_rel(String(stat_key).substr(4))
 			if s.relationships.has(rid):
@@ -766,15 +791,18 @@ func _apply_outcome(choice: Dictionary) -> String:
 	if choice.has("set_job"):
 		var sj: Dictionary = choice["set_job"]
 		s.job = { "title": sj.get("title", "Çalışan"), "salary": s.scaled(sj.get("salary", 300)) }
-		result += "[İş: %s, %d ZL/hafta] " % [s.job["title"], s.job["salary"]]
+		result += "[İş: %s, %s/hafta] " % [s.job["title"], s.zl(int(s.job["salary"]))]
 
 	if choice.get("quit_job", false):
 		s.job = { "title": "", "salary": 0 }
 		result += "[İşsiz kaldın] "
 
 	if choice.has("salary_raise") and int(s.job.get("salary", 0)) > 0:
-		s.job["salary"] = int(int(s.job["salary"]) * (1.0 + int(choice["salary_raise"]) / 100.0))
-		result += "[Maaş: %d ZL/hafta] " % s.job["salary"]
+		var pct := s.effective_raise(float(choice["salary_raise"]))
+		s.job["salary"] = int(int(s.job["salary"]) * (1.0 + pct / 100.0))
+		if pct < float(choice["salary_raise"]) * 0.5 and float(choice["salary_raise"]) > 0:
+			result += "(Piyasanın çok üstündesin; zam kırpıldı) "
+		result += "[Maaş: %s/hafta] " % s.zl(int(s.job["salary"]))
 
 	if choice.has("rent_increase"):
 		s.rent_extra += s.scaled(choice["rent_increase"])

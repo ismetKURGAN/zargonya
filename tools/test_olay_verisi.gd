@@ -5,7 +5,7 @@ extends SceneTree
 
 const COND_KEYS := ["min_age", "max_age", "stage", "stages", "exam_system", "gender", "family_stance", "family_min_closeness",
 	"election_within", "can_torpil", "makam", "makams", "min_makam_weeks", "min", "max", "flags_all", "flags_none", "flags_any",
-	"has_asset", "no_asset", "living", "livings", "not_living", "has_job", "has_rel", "no_rel"]
+	"has_asset", "no_asset", "living", "livings", "not_living", "has_job", "has_rel", "no_rel", "cocuk_yas"]
 const OUTCOME_KEYS := ["text", "requires", "hide_locked", "check", "effects", "cost", "cost_policy", "invest", "sell_all", "add_loan",
 	"sell_asset", "set_asset", "add_rel", "set_rel_type", "remove_rel", "torpil", "rusvet", "yozlas", "kayir", "reddet",
 	"family_closeness", "baglanti", "set_living", "set_job", "quit_job", "salary_raise", "rent_increase", "retire",
