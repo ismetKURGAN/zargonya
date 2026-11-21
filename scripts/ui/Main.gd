@@ -1143,7 +1143,7 @@ func _layout_screen() -> void:
 	if real.x <= 0 or real.y <= 0:
 		return
 	portrait_mode = real.x < real.y * 0.9
-	var base := Vector2i(720, 1280) if portrait_mode else Vector2i(1280, 760)
+	var base := Vector2i(540, int(540.0 * real.y / real.x)) if portrait_mode else Vector2i(1280, 760)
 	if win.content_scale_size != base:
 		win.content_scale_size = base
 	var root: BoxContainer = $Margin/Root
@@ -1297,13 +1297,15 @@ func _apply_tab() -> void:
 			for n in compact_nodes:
 				n.visible = not busy
 			week_panel.visible = not busy
-			portrait.custom_minimum_size.y = 240.0 if busy else 440.0
+			# Ekran yüksekliğine göre: plan paneli ve sekmeler her zaman sığsın
+			var vh := float(get_window().content_scale_size.y)
+			portrait.custom_minimum_size.y = clampf(vh * 0.2, 170.0, 240.0) if busy else clampf(vh - 760.0, 200.0, 440.0)
 		"durum":
 			sidebar.visible = true
 			main_col.visible = false
 			sidebar.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-			portrait.custom_minimum_size.y = 440.0
+			portrait.custom_minimum_size.y = clampf(float(get_window().content_scale_size.y) * 0.3, 240.0, 440.0)
 			for n in side_extra + compact_nodes:
 				n.visible = true
 		"defter":
@@ -2487,6 +2489,8 @@ func _update_ui() -> void:
 	if s.pension > 0 and not s.has_job():
 		job_text = "Emekli (%d ZL/hf aylık)" % s.pension
 	money_tag.text = s.zl(s.money)
+	var mlen := money_tag.text.length()
+	money_tag.add_theme_font_size_override("font_size", 24 if mlen <= 8 else (19 if mlen <= 11 else 16))
 	var old_money := int(_shown.get("para", s.money))
 	if s.money != old_money and _fx_live and fx and money_tag.is_visible_in_tree():
 		var dm := s.money - old_money

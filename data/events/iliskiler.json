@@ -747,7 +747,8 @@
     "conditions": {
       "has_rel": [
         "partner"
-      ]
+      ],
+      "max_age": 60
     },
     "probability": 0.025,
     "cooldown_weeks": 30,
