@@ -1,17 +1,21 @@
 extends Node
-## Ses: kağıt temalı efektler ve döngülü ana müzik. Hepsi tools/ses_uret.py ile koddan üretildi.
+## Ses: gerçek kağıt/kart kayıtlarından efektler (Kenney, CC0; assets/audio/sfx) ve
+## tools/ses_uret.py ile üretilen kalimba ezgileri ile döngülü ana müzik.
+## Bir efektin birden çok kaydı varsa (kagit_1, kagit_2…) her seferinde rastgele biri çalar.
 ## Ayarlar (efekt / müzik açık-kapalı) user://ayarlar.json'da saklanır.
 ##   Sfx.play("kat")            efekt çal (hafif perde oynamasıyla, her seferinde biraz farklı)
 ##   Sfx.set_music_on(false)    müziği kapat
 
 const SETTINGS_PATH := "user://ayarlar.json"
-const SOUND_NAMES := ["kagit", "kat", "sayfa", "tik", "muhur", "vuss", "para", "basari", "olmadi", "zar", "konfeti", "hafta", "son"]
-var SOUNDS := {} # ad -> AudioStream (açılışta yüklenir)
+const SFX_NAMES := ["kagit", "kat", "sayfa", "tik", "muhur", "vuss", "para", "zar", "konfeti", "hafta"]
+const TUNE_NAMES := ["basari", "olmadi", "son"] # kalimba ezgileri
+var SOUNDS := {} # ad -> [AudioStream, …] (açılışta yüklenir)
 const MUSIC_PATH := "res://assets/audio/muzik_ana.ogg"
 # Efektlerin birbirine göre ses düzeyi (dB)
-const LEVELS := { "tik": -10.0, "kagit": -6.0, "hafta": -8.0, "sayfa": -5.0, "kat": -4.0, "zar": -6.0, "konfeti": -6.0 }
+const LEVELS := { "tik": -9.0, "kagit": -4.0, "hafta": -5.0, "sayfa": -3.0, "kat": -2.0, "muhur": 0.0, "vuss": -3.0,
+	"para": -3.0, "zar": -3.0, "konfeti": -5.0, "basari": -7.0, "olmadi": -8.0, "son": -4.0 }
 const POOL := 8
-const MUSIC_DB := -14.0
+const MUSIC_DB := -17.0
 
 var sfx_on := true
 var music_on := true
@@ -29,10 +33,18 @@ func _ready() -> void:
 		set_process(false)
 		return
 	# preload yerine açılışta yükle: içe aktarma sırası yüzünden derleme hatası olmasın
-	for n in SOUND_NAMES:
+	for n in SFX_NAMES:
+		var list: Array = []
+		for i in range(1, 9):
+			var path := "res://assets/audio/sfx/%s_%d.ogg" % [n, i]
+			if ResourceLoader.exists(path):
+				list.append(load(path))
+		if not list.is_empty():
+			SOUNDS[n] = list
+	for n in TUNE_NAMES:
 		var path := "res://assets/audio/%s.ogg" % n
 		if ResourceLoader.exists(path):
-			SOUNDS[n] = load(path)
+			SOUNDS[n] = [load(path)]
 	for i in range(POOL):
 		var p := AudioStreamPlayer.new()
 		add_child(p)
@@ -58,7 +70,8 @@ func play(sound: String, volume_db := 0.0, pitch_var := 0.06) -> void:
 	_last_play[sound] = now
 	var p: AudioStreamPlayer = _pool[_next]
 	_next = (_next + 1) % _pool.size()
-	p.stream = SOUNDS[sound]
+	var list: Array = SOUNDS[sound]
+	p.stream = list[randi() % list.size()]
 	p.volume_db = float(LEVELS.get(sound, 0.0)) + volume_db
 	p.pitch_scale = 1.0 + randf_range(-pitch_var, pitch_var)
 	p.play()

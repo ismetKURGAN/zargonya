@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Zargonya ses efektleri ve müziği: hepsi koddan sentezlenir (telif derdi yok).
+"""Zargonya kalimba ezgileri ve ana müzik: koddan sentezlenir (telif derdi yok).
+Kağıt efektleri artık gerçek kayıtlardan geliyor (assets/audio/sfx, Kenney CC0); burada üretilen
+eski sentez efektleri oyunda kullanılmıyor, yalnızca basari/olmadi/son ezgileri ve müzik kullanılıyor.
 
 Kullanım: python3 tools/ses_uret.py   →  assets/audio/*.ogg
 
@@ -331,9 +333,7 @@ def muzik():
 
 
 def main():
-    for name, fn in [("kagit", kagit), ("kat", kat), ("sayfa", sayfa), ("tik", tik), ("muhur", muhur),
-                     ("vuss", vuss), ("para", para), ("basari", basari), ("olmadi", olmadi), ("zar", zar),
-                     ("konfeti", konfeti), ("hafta", hafta), ("son", son)]:
+    for name, fn in [("basari", basari), ("olmadi", olmadi), ("son", son)]:
         save(name, fn(), stereo_width=0.0)
     save("muzik_ana", muzik(), stereo_width=1.0, quality=4)
 

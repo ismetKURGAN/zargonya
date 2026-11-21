@@ -1,0 +1,4 @@
+Bu klasördeki efektler Kenney'in "Casino Audio" ve "RPG Audio" paketlerinden alınmıştır.
+Lisans: Creative Commons Zero (CC0) — kişisel ve ticari kullanım serbest, kaynak göstermek zorunlu değil.
+https://kenney.nl/assets/casino-audio  ·  https://kenney.nl/assets/rpg-audio
+Ses düzeyleri eşitlendi, baştaki sessizlik kırpıldı, tek kanala çevrildi.
