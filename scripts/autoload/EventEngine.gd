@@ -5,7 +5,7 @@ extends Node
 ## alanları (triggered_event_ids, scheduled_events) günceller.
 
 const EVENTS_DIR := "res://data/events/"
-const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil", "oyunlar", "ebeveynlik"]
+const EVENT_FILES := ["cocukluk", "lise", "universite", "kariyer", "iliskiler", "ekonomi", "genel", "meslek", "yasam", "ruh", "zincirler", "yozlasma", "yaslilik", "aile", "varlik", "ters_torpil", "oyunlar", "ebeveynlik", "gundelik"]
 
 var events: Dictionary = {} # id -> event tanımı
 var _rng := RandomNumberGenerator.new()
@@ -395,6 +395,8 @@ func _conditions_match(cond: Dictionary, age: int) -> bool:
 		return false
 	if cond.has("max_age") and age > int(cond["max_age"]):
 		return false
+	if cond.has("hayal_bitmedi") and (GameState.hayal == "" or Goals.dream_done()):
+		return false
 	if cond.has("cocuk_yas"):
 		var ca := GameState.child_age()
 		var rng_a: Array = cond["cocuk_yas"]
@@ -496,6 +498,26 @@ func is_choice_available(choice: Dictionary) -> bool:
 
 
 ## {partner}, {kardes}, {arkadas} gibi yer tutucuları isimlerle değiştirir.
+## Seçenek metni: yer tutucular + metinde yazan tutar (ör. "2.000 ZL yatır") o günün fiyatına çevrilir,
+## böylece yazı ile etiket aynı parayı söyler.
+func choice_text(choice: Dictionary) -> String:
+	var t := format_text(String(choice.get("text", "")))
+	if not t.contains("ZL"):
+		return t
+	var amount := -1
+	if choice.has("cost") or choice.has("cost_policy"):
+		amount = get_cost(choice)
+	elif choice.has("invest"):
+		var inv: Dictionary = choice["invest"]
+		if inv.size() == 1:
+			amount = GameState.scaled(int(inv.values()[0]))
+	if amount < 0:
+		return t
+	var re := RegEx.new()
+	re.compile("\\d[\\d.]*\\s*ZL")
+	return re.sub(t, GameState.zl(amount), false)
+
+
 func format_text(text: String) -> String:
 	text = _format_names(text)
 	# İsimlerden sonra gelen ekleri ünlü uyumuna göre düzelt (Zeynep'in, Arda'nın…)

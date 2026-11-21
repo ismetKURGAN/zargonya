@@ -21,6 +21,10 @@ var _pending := {}
 var _events := 0
 var _last_age := -1
 var _counts := {}
+var _shot_dir := ""
+var _shot_every := 50
+var _next_shot := 1
+var _shot_next := -1 # bu karede ekran görüntüsü alınacak mı (olay numarası)
 
 
 func _initialize() -> void:
@@ -31,6 +35,9 @@ func _initialize() -> void:
 	_rng.seed = int(args[2]) if args.size() > 2 else 1
 	if args.size() > 3:
 		_persona = args[3]
+	if args.size() > 4:
+		_shot_dir = args[4]
+		Engine.time_scale = 3.0
 	_out = FileAccess.open(path, FileAccess.WRITE)
 	Engine.time_scale = 12.0
 	for p in BACKUP:
@@ -78,6 +85,11 @@ func _process(_delta: float) -> bool:
 	if _frame < 3:
 		return false
 	var gs = root.get_node("GameState")
+	if _shot_next >= 0:
+		_shot_next -= 1
+		if _shot_next == 0:
+			_snap("%04d" % _events)
+		return false
 	for i in range(30):
 		if _done >= _lives:
 			_finish()
@@ -166,6 +178,8 @@ func _step(gs) -> bool:
 				pv.set_marker(pv.zone + _rng.randf_range(-0.15, 0.15))
 			return false
 		if gs.game_over:
+			if _shot_dir != "":
+				_snap("son")
 			_w("\n*** HAYAT BİTTİ: %d yaş · %s" % [gs.get_age(), _stats_line(gs)])
 			_w(_main.event_desc_label.text.left(1500))
 			_done += 1
@@ -191,9 +205,14 @@ func _step(gs) -> bool:
 			_events += 1
 			_counts[title] = int(_counts.get(title, 0)) + 1
 			_w("\n[%d] %s" % [gs.get_age(), title])
+			if _shot_dir != "" and _events >= _next_shot:
+				_next_shot = _events + _shot_every
+				_shot_next = 12 # birkaç kare bekle: kart açılış animasyonu otursun
 			_w("   " + desc.replace("\n", " ").left(700))
 			for i in range(texts.size()):
 				_w("   %d) %s" % [i + 1, texts[i]])
+		if _shot_next > 0:
+			return false
 		var best: Button = enabled[0]
 		var best_s := -1.0
 		for b in enabled:
@@ -221,6 +240,12 @@ func _balanced_plan(gs) -> Array:
 	var keys: Array = need.keys()
 	keys.sort_custom(func(a, b): return need[a] < need[b])
 	return [keys[0], keys[1]]
+
+
+func _snap(tag: String) -> void:
+	var img := root.get_texture().get_image()
+	if img:
+		img.save_png("%s/%s.png" % [_shot_dir, tag])
 
 
 func _btn_text(b: Button) -> String:

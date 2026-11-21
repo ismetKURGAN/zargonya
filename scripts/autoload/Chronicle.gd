@@ -89,6 +89,18 @@ const FLAG_STORIES := {
 	"torun": "Torununu şımartmayı ihmal etmedi.",
 	"vasiyet_cocuk": "Nesi varsa çocuğuna bıraktı.",
 	"vasiyet_vakif": "Mirasını bir burs vakfına bağışladı.",
+	"takdir_aldi": "Okulda takdir belgesi aldı; karne buzdolabında yıllarca asılı kaldı.",
+	"sakiz_caldi": "Çocukken bakkaldan sakız çaldı; o kartlar hâlâ bir kutuda.",
+	"bisiklet": "Kumbarasını kesip ilk bisikletini aldı.",
+	"ansiklopedi": "Kumbarasından çıkan parayla ansiklopedi aldı, hepsini okudu.",
+	"okulu_birakti": "Üniversiteyi bırakıp kendi yolunu çizdi.",
+	"sanayi_yolu": "Sanayide çıraklıktan yetişti.",
+	"sorulu_dershane": "Soruları önceden 'bilen' bir dershaneye gitti.",
+	"ilk_ask": "İlk aşkına açıldığı günü hiç unutmadı.",
+	"ilk_adimi_gordu": "Çocuğunun ilk adımını kendi gözleriyle gördü.",
+	"masal_okudu": "Çocuğuna her akşam masal okudu.",
+	"cocuk_uni_iyi": "Çocuğu iyi bir üniversiteye yerleşti.",
+	"apartman_yoneticisi": "Bir dönem apartman yöneticiliği yaptı; bunu da atlattı.",
 }
 
 var _rng := RandomNumberGenerator.new()
@@ -182,8 +194,10 @@ func build_summary() -> Dictionary:
 	lines.append(intro)
 	var origin := int(s.family.get("origin", 2))
 	var now := s.wealth_tier()
-	var path := "ve öyle kaldı" if now == origin else ("ama aile bir gün %s oldu" % s.wealth_name(now).to_lower())
-	lines.append("%s bir ailede doğdu, %s." % [s.wealth_name(origin), path])
+	if now == origin:
+		lines.append("%s bir ailede doğdu ve öyle kaldı." % s.wealth_name(origin))
+	else:
+		lines.append("%s bir ailede doğdu; aile bir gün %s oldu." % [s.wealth_name(origin), s.wealth_name(now).to_lower()])
 
 	var edu := "Üniversiteye hiç yerleşemedi."
 	for t in [["uni_iyi", "İyi bir üniversiteden"], ["uni_orta", "Orta halli bir üniversiteden"], ["uni_kotu", "Taşradaki yeni bir üniversiteden"]]:
@@ -192,14 +206,21 @@ func build_summary() -> Dictionary:
 	lines.append(edu)
 
 	if s.pension > 0:
-		lines.append("Emekliydi; haftalık %d ZL aylık alıyordu." % s.pension)
+		lines.append("Emekliydi; haftalık %s aylık alıyordu." % s.zl(s.pension))
 	elif s.has_job():
-		lines.append("İşi: %s, haftalık %d ZL." % [s.job["title"], int(s.job["salary"])])
+		lines.append("İşi: %s, haftalık %s." % [s.job["title"], s.zl(int(s.job["salary"]))])
 	else:
-		lines.append("Şu an işsiz.")
-	lines.append("Cebinde %d ZL, yatırımları %d ZL, %d aktif kredisi var. %s." % [
-		s.money, s.portfolio_value(), s.loans.size(), s.LIVING_COSTS[s.living]["label"]
-	])
+		lines.append("Son günlerinde işsizdi.")
+	var money_parts: Array = ["Cebinde %s" % s.zl(s.money)]
+	if s.portfolio_value() > 0:
+		money_parts.append("yatırımlarında %s" % s.zl(s.portfolio_value()))
+	if not s.loans.is_empty():
+		money_parts.append("%d taksiti süren kredisi" % s.loans.size())
+	lines.append("%s vardı. %s." % [", ".join(money_parts), s.LIVING_COSTS[s.living]["label"]])
+	# Bugünün parasıyla ne demek: çocukken bir bardak çay kaç ZL idiyse
+	var tea := maxi(1, s.scaled(20))
+	if s.money > tea * 10:
+		lines.append("(Bu, o günün fiyatlarıyla aşağı yukarı %s bardak çay ediyordu.)" % _thousands(s.money / tea))
 	match s.asset_tier("ev"):
 		1: lines.append("Kendi gecekondusu vardı; tapusu olmasa da evi evdi.")
 		2: lines.append("Bir ev sahibi oldu; Zargonya'da bu küçük bir mucize.")
@@ -243,6 +264,10 @@ func build_summary() -> Dictionary:
 	lines.append("\nUNVAN: \"%s\"" % life_title())
 	lines.append("Hayat puanı: %d" % life_score())
 	return { "title": "HAYAT GAZETESİ — Özel Sayı", "description": "\n".join(lines) }
+
+
+func _thousands(n: int) -> String:
+	return GameState.zl(n).replace(" ZL", "")
 
 
 func _bolum_name() -> String:

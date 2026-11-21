@@ -633,16 +633,14 @@ func _update_goal_ui() -> void:
 	var dholder: Control = dream_box.get_meta("holder")
 	dholder.visible = s.hayal != "" or s.yildiz > 0
 	if s.hayal != "":
-		var lines: Array = ["[b]Hayalin: %s[/b]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), s.yildiz]]
-		var first_open := true
-		for st in Goals.dream_steps():
-			if st["done"]:
-				lines.append("[color=#3F7A3A]✓[/color] [s]%s[/s]" % st["label"])
-			elif first_open:
+		# Kenar çubuğu kısa kalsın: başlık, ilerleme ve yalnızca sıradaki adım
+		var steps: Array = Goals.dream_steps()
+		var done_n := steps.filter(func(st): return st["done"]).size()
+		var lines: Array = ["[b]Hayalin: %s[/b]  [color=#6B5B45]%d/%d[/color]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), done_n, steps.size(), s.yildiz]]
+		for st in steps:
+			if not st["done"]:
 				lines.append("➜ [b]%s[/b]" % st["label"])
-				first_open = false
-			else:
-				lines.append("[color=#8C7F60]○ %s[/color]" % st["label"])
+				break
 		if Goals.dream_done():
 			lines[0] = "[b]Hayalin gerçek oldu: %s[/b]   [color=#8a5a10]★ %d[/color]" % [Goals.dream_title(), s.yildiz]
 		dream_label.text = "\n".join(lines)
@@ -1586,7 +1584,7 @@ func _add_choice_buttons(ev: Dictionary, indices: Array, shown: int = 0, tag: St
 				stat_label = "%s ile bağ" % GameState.get_rel_name(GameState.resolve_rel(stat_key.substr(4)))
 			var chance_color: Color = SAGE if chance >= 65 else (OCHRE if chance >= 40 else BURGUNDY)
 			chips.append(["%s %%%d" % [stat_label, chance], chance_color if open else Color("#A9A398")])
-		var btn := _choice_button(EventEngine.format_text(choice.get("text", "Devam et")), shown)
+		var btn := _choice_button(EventEngine.choice_text(choice) if choice.has("text") else "Devam et", shown)
 		_add_chips(btn, chips)
 		shown += 1
 		btn.disabled = not open
@@ -1710,7 +1708,11 @@ func _fit_event() -> void:
 	_fit_pending = false
 	if not event_panel.visible:
 		return
-	var overflow: float = ($Margin as Control).get_combined_minimum_size().y - size.y
+	# Yalnızca olayın durduğu sütunun taşmasına bak: kenar çubuğu kendi içinde kayar.
+	var margin := $Margin as MarginContainer
+	var avail := size.y - margin.get_theme_constant("margin_top") - margin.get_theme_constant("margin_bottom")
+	var col: Control = $Margin/Root/MainCol
+	var overflow: float = (col.get_combined_minimum_size().y - avail) if not portrait_mode else (margin.get_combined_minimum_size().y - size.y)
 	if overflow <= 0.0:
 		return
 	var log_panel: Control = get_node(MAIN + "LogPanel")
@@ -1842,7 +1844,7 @@ func _on_choice_selected(ev: Dictionary, choice_index: int) -> void:
 		return
 	haggle = {}
 	_reset_baseline()
-	var choice_text: String = EventEngine.format_text(choice.get("text", ""))
+	var choice_text: String = EventEngine.choice_text(choice)
 	var title: String = EventEngine.format_text(ev.get("title", ""))
 	_fx_hold = true
 	EventEngine.mini_handled = mini.get("done", false)
