@@ -36,6 +36,7 @@ func choose(i: int) -> void:
 	if busy() or i < 0 or i > 2:
 		return
 	_chosen = i
+	Ses.play("sayfa")
 	var tw := create_tween()
 	tw.tween_method(func(v): _flip[i] = v; queue_redraw(), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE)
 	tw.tween_interval(0.5)

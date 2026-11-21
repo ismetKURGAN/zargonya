@@ -97,6 +97,7 @@ func tap(i: int, col: int) -> bool:
 	var reg := puzzle.play(i, col)
 	if reg.is_empty():
 		return false
+	Ses.play("kat")
 	var far := 0
 	for x in reg.keys():
 		_anim[x] = [before, _clock + int(reg[x]) * STEP]

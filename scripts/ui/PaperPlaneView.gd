@@ -159,6 +159,7 @@ func _process(delta: float) -> void:
 			inside = absf(marker - zone) <= zone_size / 2.0
 			if inside and not was:
 				_sparkle = 1.0
+				Ses.play("tik", -6.0, 0.15)
 			meter = clampf(meter + (FILL_IN if inside else -DRAIN_OUT) * delta, 0.0, 1.0)
 			if meter >= 1.0 or meter <= 0.0 or _aim_t >= AIM_TIME:
 				_release()
@@ -218,6 +219,7 @@ func _release() -> void:
 	_shown = 0.0
 	_anim = 0.0
 	phase = "atis"
+	Ses.play("vuss", 0.0 if quality >= 0.5 else -6.0)
 	phase_changed.emit(phase)
 
 

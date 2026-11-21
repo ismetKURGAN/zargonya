@@ -1,0 +1,1663 @@
+[
+  {
+    "id": "ilk_beyaz_sac",
+    "type": "random",
+    "conditions": {
+      "min_age": 34,
+      "max_age": 42
+    },
+    "probability": 0.02,
+    "title": "İlk Beyaz Saç",
+    "description": "Banyo aynasında, tam ortada, gümüş bir tel. Işığa tuttun; hâlâ orada. Annenin sesi kulağında: 'Yolarsan yedi tane çıkar.'",
+    "choices": [
+      {
+        "text": "Yol, kimse görmeden",
+        "effects": {
+          "ruh": -1
+        },
+        "rastgele": [
+          {
+            "agirlik": 2,
+            "text": "Gitti. Şimdilik.",
+            "effects": {}
+          },
+          {
+            "agirlik": 1,
+            "text": "Ertesi hafta yedi tane çıktı. Annen haklıydı.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        ]
+      },
+      {
+        "text": "Bırak; bilgelik telidir",
+        "effects": {
+          "ozsaygi": 3,
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Kuaföre git, 'gençleştirin' de",
+        "cost": 400,
+        "effects": {
+          "ruh": 3,
+          "sosyallik": 1
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "mezunlar_grubu",
+    "type": "random",
+    "conditions": {
+      "min_age": 35,
+      "max_age": 52
+    },
+    "probability": 0.012,
+    "title": "Mezunlar Grubu",
+    "description": "Biri lise mezunları grubunu kurdu. İlk gün 214 mesaj: kim evlenmiş, kim boşanmış, kim 'kendi işini kurmuş'. Sınıf birincisi taksi şoförü, en tembel olan milletvekili danışmanı.",
+    "choices": [
+      {
+        "text": "Kendi hayatını parlatarak anlat",
+        "effects": {
+          "ruh": 2,
+          "ozsaygi": -2,
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Sessizce oku, karşılaştır, iç çek",
+        "effects": {
+          "ruh": -3
+        }
+      },
+      {
+        "text": "Buluşma organize et",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Yirmi kişi geldi; eski sıra arkadaşınla saatlerce güldünüz. Gruptaki gerginlik eridi.",
+            "effects": {
+              "sosyallik": 4,
+              "ruh": 4,
+              "baglanti": 2
+            }
+          },
+          "fail": {
+            "text": "Üç kişi geldi, biri de geç. Hesabı sen ödedin.",
+            "effects": {
+              "ruh": -2,
+              "para": -300
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "tahlil_sonuclari",
+    "type": "random",
+    "conditions": {
+      "min_age": 40,
+      "max_age": 75
+    },
+    "probability": 0.012,
+    "title": "Tahlil Sonuçları",
+    "description": "Doktor kâğıda baktı, gözlüğünü indirdi: 'Kolesterol yüksek, şeker sınırda, D vitamini yerlerde. Kırk yaşından sonra vücut senet istiyor.'",
+    "choices": [
+      {
+        "text": "Ciddiye al: yürüyüş, sebze, ekmeği azalt",
+        "effects": {
+          "saglik": 6,
+          "ruh": -2
+        },
+        "set_flags": [
+          "saglikli_yasam"
+        ]
+      },
+      {
+        "text": "İlacı yaz doktor, gerisine karışma",
+        "cost": 300,
+        "effects": {
+          "saglik": 2
+        }
+      },
+      {
+        "text": "Kâğıdı katla, cebine koy, unut",
+        "effects": {
+          "saglik": -4,
+          "ruh": 1
+        }
+      }
+    ],
+    "cooldown_weeks": 208
+  },
+  {
+    "id": "genc_mudur",
+    "type": "random",
+    "conditions": {
+      "min_age": 36,
+      "max_age": 58,
+      "has_job": true
+    },
+    "probability": 0.012,
+    "title": "Yeni Müdür 27 Yaşında",
+    "description": "Yeni müdür toplantıya kapüşonlu geldi. 'Abi/abla, sizin tecrübenize çok değer veriyoruz' dedi ve seni 'eski sistemleri dokümante etme' projesine atadı.",
+    "choices": [
+      {
+        "text": "Ona işi öğret, mentorun ol",
+        "effects": {
+          "ozsaygi": 3,
+          "itibar": 2,
+          "ruh": 1
+        },
+        "salary_raise": 5
+      },
+      {
+        "text": "Kahve makinesinin başında dedikodu yap",
+        "effects": {
+          "sosyallik": 2,
+          "itibar": -2,
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Yeni şeyler öğren, onu geç",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 60,
+          "success": {
+            "text": "Yapay zekâ kursunu bitirdin; şimdi müdür sana danışıyor.",
+            "effects": {
+              "zeka": 4,
+              "itibar": 3
+            }
+          },
+          "fail": {
+            "text": "Kursun yarısında bıraktın; şifreni bile unuttun.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "ege_hayali",
+    "type": "random",
+    "conditions": {
+      "min_age": 38,
+      "max_age": 55,
+      "has_job": true
+    },
+    "probability": 0.008,
+    "title": "Her Şeyi Bırakıp Ege'ye",
+    "description": "Gece yarısı internette 'Ayvalık'ta satılık zeytinlik' ilanlarına bakıyorsun. Toplantıda 'aksiyon maddeleri' konuşulurken sen zeytin ağacının kaç yılda meyve verdiğini hesaplıyorsun.",
+    "choices": [
+      {
+        "text": "İstifa et, zeytinliğe yerleş",
+        "cost": 8000,
+        "set_job": {
+          "title": "Zeytin üreticisi",
+          "salary": 260
+        },
+        "effects": {
+          "ruh": 10,
+          "saglik": 4,
+          "sosyallik": -3
+        },
+        "set_flags": [
+          "ege_hayali"
+        ]
+      },
+      {
+        "text": "Hafta sonları git, işten çıkma",
+        "cost": 1500,
+        "effects": {
+          "ruh": 4,
+          "saglik": 1
+        }
+      },
+      {
+        "text": "İlanları kapat, Excel'i aç",
+        "effects": {
+          "ruh": -3,
+          "ozsaygi": -1
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "annen_teknoloji",
+    "type": "random",
+    "conditions": {
+      "min_age": 32,
+      "max_age": 62,
+      "has_rel": [
+        "anne"
+      ]
+    },
+    "probability": 0.012,
+    "title": "Annenin Telefonu",
+    "description": "Annen aradı: 'Telefonda bir şey çıktı, tebrikler kazandınız diyor, bastım, şimdi her yer reklam.' Arkada babanın sesi: 'Ben demiştim.'",
+    "choices": [
+      {
+        "text": "Gidip düzelt, bir de kısa kurs ver",
+        "effects": {
+          "rel:anne": 5,
+          "ruh": -1,
+          "zeka": 1
+        }
+      },
+      {
+        "text": "Telefonda tarif etmeye çalış",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 60,
+          "success": {
+            "text": "Kırk dakika sonra annen ana ekrana döndü. 'Bu kadar kolay mıydı?'",
+            "effects": {
+              "rel:anne": 3
+            }
+          },
+          "fail": {
+            "text": "'Yukarıdaki üç nokta anne.' 'Hangi üç nokta?' Telefon kapandı, sorun büyüdü.",
+            "effects": {
+              "rel:anne": -2,
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Yeni telefon al, ayarlarını kendin yap",
+        "cost": 1500,
+        "effects": {
+          "rel:anne": 6,
+          "rel:baba": 2
+        }
+      }
+    ],
+    "cooldown_weeks": 208
+  },
+  {
+    "id": "uzak_akraba_cenaze",
+    "type": "random",
+    "conditions": {
+      "min_age": 35,
+      "max_age": 80
+    },
+    "probability": 0.01,
+    "title": "Uzak Bir Akrabanın Cenazesi",
+    "description": "Babanın dayısının oğlu vefat etmiş. Cenazede kimin kim olduğunu bilmiyorsun; herkes seni tanıyor. Helva kokusu arasında miras fısıltıları başladı bile.",
+    "choices": [
+      {
+        "text": "Taziyeye katıl, yemeği sen ısmarla",
+        "cost": 500,
+        "effects": {
+          "itibar": 3,
+          "rel:baba": 3,
+          "baglanti": 2
+        }
+      },
+      {
+        "text": "Kısa bir başsağlığı, sonra işe dön",
+        "effects": {
+          "rel:baba": -1
+        }
+      },
+      {
+        "text": "Miras fısıltılarına kulak kabart",
+        "effects": {
+          "sosyallik": 1,
+          "ozsaygi": -2
+        },
+        "rastgele": [
+          {
+            "agirlik": 3,
+            "text": "Fısıltılar boş çıktı; mirasın tamamı borçmuş.",
+            "effects": {}
+          },
+          {
+            "agirlik": 1,
+            "text": "Sana da bir yorgan ve bir kol saati kalmış. Saat çalışıyor!",
+            "effects": {
+              "ruh": 2,
+              "para": 300
+            }
+          }
+        ]
+      }
+    ],
+    "cooldown_weeks": 260
+  },
+  {
+    "id": "koydeki_tarla",
+    "type": "random",
+    "conditions": {
+      "min_age": 40,
+      "max_age": 70
+    },
+    "probability": 0.008,
+    "title": "Köydeki Tarla",
+    "description": "Dedenden kalan tarla için kardeşler toplandı. Kimse tarlayı görmemiş, tapu üç kuşaktır güncellenmemiş, bir de kuzen 'ben ekiyordum' diyor. Masada çay, havada fırtına.",
+    "choices": [
+      {
+        "text": "Sat, paylaş, herkes rahatlasın",
+        "effects": {
+          "para": 6000,
+          "rel:kardes": -2,
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Payını kardeşine bırak",
+        "effects": {
+          "rel:kardes": 8,
+          "ozsaygi": 3,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Avukat tut, hakkını sonuna kadar ara",
+        "cost": 1500,
+        "check": {
+          "stat": "zeka",
+          "difficulty": 55,
+          "success": {
+            "text": "Dava üç yılda bitti; payın beklenenden büyük çıktı.",
+            "effects": {
+              "para": 12000,
+              "rel:kardes": -8
+            }
+          },
+          "fail": {
+            "text": "Dava sürüyor. Bayramlarda kimse kimseyle konuşmuyor.",
+            "effects": {
+              "rel:kardes": -10,
+              "ruh": -4
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "evlilik_yildonumu",
+    "type": "random",
+    "conditions": {
+      "min_age": 28,
+      "max_age": 80,
+      "flags_all": [
+        "evli"
+      ],
+      "has_rel": [
+        "partner"
+      ]
+    },
+    "probability": 0.012,
+    "title": "Evlilik Yıldönümü",
+    "description": "Takvime bakınca kalbin durdu: yıldönümü bugün. {partner} sabah 'akşam bir şey yapıyor muyuz?' diye sormuştu; sen de 'işe bağlı' demiştin.",
+    "choices": [
+      {
+        "text": "Kâğıttan yüz turna katla, masaya diz",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 45,
+          "success": {
+            "text": "{partner} turnaları görünce ağladı. Bir tanesini cüzdanında taşıyor.",
+            "effects": {
+              "rel:partner": 10,
+              "ruh": 5
+            }
+          },
+          "fail": {
+            "text": "Turnalar daha çok kaz gibi oldu. Ama niyet iyi; gülüştünüz.",
+            "effects": {
+              "rel:partner": 4,
+              "ruh": 2
+            }
+          }
+        }
+      },
+      {
+        "text": "Son dakika restoran rezervasyonu",
+        "cost": 800,
+        "effects": {
+          "rel:partner": 5,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Unutmuş gibi yap, ertesi gün sürpriz yap",
+        "effects": {
+          "rel:partner": -4
+        },
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Sürpriz işe yaradı; affedildin.",
+            "effects": {
+              "rel:partner": 6
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "Ertesi gün iş çıktı, sürpriz bir hafta ertelendi.",
+            "effects": {
+              "rel:partner": -5,
+              "ruh": -2
+            }
+          }
+        ]
+      }
+    ],
+    "cooldown_weeks": 52
+  },
+  {
+    "id": "ogrenci_evi_kirasi",
+    "type": "random",
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        18,
+        23
+      ]
+    },
+    "probability": 0.02,
+    "title": "Öğrenci Evi Kirası",
+    "description": "{cocuk} aradı: 'Ev sahibi kirayı ikiye katladı, yurt çıkmadı, üç kişi bir odada kalıyoruz.' Sesi neşeli çalışıyor; sen kirayı hesaplıyorsun.",
+    "choices": [
+      {
+        "text": "Kiranın yarısını sen öde",
+        "cost": 1800,
+        "effects": {
+          "rel:cocuk": 5,
+          "ruh": -1
+        }
+      },
+      {
+        "text": "Yarı zamanlı iş bulmasını öner",
+        "effects": {
+          "rel:cocuk": -1,
+          "ozsaygi": 1
+        }
+      },
+      {
+        "text": "Eve dönüp okumayı teklif et",
+        "effects": {
+          "rel:cocuk": -3,
+          "para": 200
+        }
+      }
+    ],
+    "cooldown_weeks": 104
+  },
+  {
+    "id": "cocugun_dugunu",
+    "type": "random",
+    "conditions": {
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        24,
+        36
+      ]
+    },
+    "probability": 0.03,
+    "title": "Çocuğun Evleniyor",
+    "description": "{cocuk} sevdiği kişiyi eve getirdi, sonra dünürler geldi, sonra 'kaç bilezik' konuşması geldi. Salon, takı, fotoğrafçı, 'drone çekimi şart mı?' tartışması…",
+    "choices": [
+      {
+        "text": "Gösterişli düğün: herkes konuşsun",
+        "cost": 12000,
+        "effects": {
+          "itibar": 5,
+          "rel:cocuk": 5,
+          "ruh": 3,
+          "finans": -4
+        }
+      },
+      {
+        "text": "Sade nikâh, parayı ev için ver",
+        "cost": 4000,
+        "effects": {
+          "rel:cocuk": 8,
+          "ozsaygi": 3
+        }
+      },
+      {
+        "text": "Dünürlerle pazarlık savaşına gir",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 60,
+          "success": {
+            "text": "Masraflar adil bölündü, dünürle kanka oldunuz.",
+            "effects": {
+              "para": 2000,
+              "sosyallik": 3
+            }
+          },
+          "fail": {
+            "text": "Pazarlık kavgaya döndü; düğünde iki aile ayrı masada.",
+            "effects": {
+              "rel:cocuk": -6,
+              "ruh": -3
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "yakini_goremiyorsun",
+    "type": "random",
+    "conditions": {
+      "min_age": 41,
+      "max_age": 52
+    },
+    "probability": 0.02,
+    "title": "Kollar Yetmiyor",
+    "description": "Menüyü okumak için kolunu uzatıyorsun, yetmiyor. Garson acıyarak telefonunun ışığını tuttu. Göz doktoru kapıda.",
+    "choices": [
+      {
+        "text": "Göz doktoruna git, gözlüğü kabul et",
+        "cost": 600,
+        "effects": {
+          "zeka": 1,
+          "ozsaygi": 1
+        }
+      },
+      {
+        "text": "Ucuz eczane gözlüğü al",
+        "cost": 80,
+        "effects": {
+          "saglik": -1
+        }
+      },
+      {
+        "text": "'Işık kötü' de, menüyü ezbere sipariş et",
+        "effects": {
+          "ozsaygi": -1,
+          "ruh": 1
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "hafta_sonu_ek_is",
+    "type": "random",
+    "conditions": {
+      "min_age": 30,
+      "max_age": 62,
+      "has_job": true
+    },
+    "probability": 0.01,
+    "title": "Hafta Sonu Ek İş",
+    "description": "Maaş ay sonunu görmüyor. Bir tanıdık, hafta sonları düğün fotoğrafçısına asistanlık / muhasebe bürosuna yardım teklif etti. Nakit, faturasız, yorucu.",
+    "choices": [
+      {
+        "text": "Kabul et",
+        "effects": {
+          "para": 2500,
+          "saglik": -3,
+          "ruh": -2,
+          "sosyallik": 1
+        }
+      },
+      {
+        "text": "Hafta sonu senin, reddet",
+        "effects": {
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Origami atölyesi aç, kendi ek işin olsun",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 55,
+          "success": {
+            "text": "Atölye doldu; çocuklar kâğıttan turna katlarken sen de para katladın.",
+            "effects": {
+              "para": 2000,
+              "ruh": 4,
+              "itibar": 2
+            }
+          },
+          "fail": {
+            "text": "İlk hafta iki çocuk geldi, biri senin yeğenin.",
+            "effects": {
+              "ruh": -1,
+              "para": -200
+            }
+          }
+        }
+      }
+    ],
+    "cooldown_weeks": 156
+  },
+  {
+    "id": "bayram_sofrasi_siyaset",
+    "type": "random",
+    "conditions": {
+      "min_age": 30,
+      "max_age": 85
+    },
+    "probability": 0.012,
+    "title": "Bayram Sofrasında Siyaset",
+    "description": "Tatlıdan önce enişte haberlerde duyduğu bir şeyi açtı. Amca karşı çıktı, kuzen telefonu çıkardı, teyze 'bayram bayram yapmayın' dedi ve herkes sana döndü: 'Sen ne diyorsun?'",
+    "choices": [
+      {
+        "text": "Konuyu baklavaya çevir",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 45,
+          "success": {
+            "text": "'Bu baklava kimin elinden?' Ortalık yumuşadı, enişte bile güldü.",
+            "effects": {
+              "sosyallik": 2,
+              "ruh": 2
+            }
+          },
+          "fail": {
+            "text": "Baklava da siyasi çıktı: 'Fıstığı nereden alıyorsunuz?'",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      },
+      {
+        "text": "Fikrini dürüstçe söyle",
+        "effects": {
+          "ozsaygi": 3,
+          "rel:anne": -2
+        },
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Sofra sustu; sonra amca 'haklısın aslında' dedi.",
+            "effects": {
+              "ozsaygi": 2
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "Enişte kalktı, kapıyı çarptı. Kuzen hâlâ yazıyor.",
+            "effects": {
+              "sosyallik": -2,
+              "ruh": -2
+            }
+          }
+        ]
+      },
+      {
+        "text": "Mutfağa kaç, bulaşık yıka",
+        "effects": {
+          "rel:anne": 3,
+          "ruh": 1
+        }
+      }
+    ],
+    "cooldown_weeks": 208
+  },
+  {
+    "id": "uykusuzluk",
+    "type": "random",
+    "conditions": {
+      "min_age": 36,
+      "max_age": 70
+    },
+    "probability": 0.012,
+    "title": "Gece 3'te Tavan",
+    "description": "Saat 03.12. Kafanda kira, kredi, çocuğun okulu, annenin tahlilleri ve 2009'da söylediğin bir laf dönüyor. Uyku bir türlü gelmiyor.",
+    "choices": [
+      {
+        "text": "Kalk, bir kâğıda hepsini yaz, katla, kenara koy",
+        "effects": {
+          "ruh": 3,
+          "saglik": 1
+        }
+      },
+      {
+        "text": "Telefonda 'kısa' bir video aç",
+        "effects": {
+          "saglik": -2,
+          "ruh": -1
+        }
+      },
+      {
+        "text": "Doktora git, uyku düzenine bak",
+        "cost": 400,
+        "effects": {
+          "saglik": 4,
+          "ruh": 2
+        }
+      }
+    ],
+    "cooldown_weeks": 156
+  },
+  {
+    "id": "sektor_odulu",
+    "type": "random",
+    "conditions": {
+      "min_age": 38,
+      "max_age": 62,
+      "has_job": true,
+      "min": {
+        "zeka": 55
+      }
+    },
+    "probability": 0.006,
+    "title": "Yılın Profesyoneli",
+    "description": "Sektör derneği seni 'Yılın Profesyoneli' ödülüne aday gösterdi. Tören otelde, konuşma üç dakika, plaket ağır. Ödül için 'katılım bedeli' de var.",
+    "choices": [
+      {
+        "text": "Katıl, teşekkür konuşmanı annene adayarak yap",
+        "cost": 600,
+        "effects": {
+          "itibar": 6,
+          "ozsaygi": 4,
+          "rel:anne": 3,
+          "baglanti": 3
+        },
+        "set_flags": [
+          "sektor_odulu"
+        ]
+      },
+      {
+        "text": "'Ödülü parayla almam' de, katılma",
+        "effects": {
+          "ozsaygi": 4,
+          "itibar": -1
+        }
+      },
+      {
+        "text": "Plaketi kargoyla iste",
+        "effects": {
+          "itibar": 2,
+          "ruh": 1
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "erken_emeklilik_paketi",
+    "type": "random",
+    "conditions": {
+      "min_age": 54,
+      "max_age": 63,
+      "has_job": true
+    },
+    "probability": 0.02,
+    "title": "Erken Emeklilik Paketi",
+    "description": "İK davet etti: 'Size özel bir teklifimiz var.' Masada kalın bir dosya: tazminat, plaket ve 'yeni nesle yer açma' üzerine güzel cümleler.",
+    "choices": [
+      {
+        "text": "Paketi kabul et, erken emekli ol",
+        "effects": {
+          "para": 8000,
+          "ruh": 4
+        },
+        "retire": true
+      },
+      {
+        "text": "Reddet, emekliliğe kadar dayan",
+        "effects": {
+          "ozsaygi": 2,
+          "ruh": -2
+        }
+      },
+      {
+        "text": "Pazarlık et: tazminatı büyüt",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 60,
+          "success": {
+            "text": "İK iki maaş daha ekledi. Plaket de daha büyük.",
+            "effects": {
+              "para": 12000,
+              "ruh": 5
+            },
+            "retire": true
+          },
+          "fail": {
+            "text": "İK 'teklif geri çekildi' dedi. Masan pencereden uzaklaştı.",
+            "effects": {
+              "ruh": -4,
+              "itibar": -2
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "yasli_komsu",
+    "type": "random",
+    "conditions": {
+      "min_age": 35,
+      "max_age": 75,
+      "not_living": "aile"
+    },
+    "probability": 0.01,
+    "title": "Karşı Dairedeki Nuriye Teyze",
+    "description": "Karşı dairedeki Nuriye teyze seksen yaşında, yalnız yaşıyor. Bugün kapıda poşetleri merdivenden çıkaramamış; seni görünce gözleri doldu.",
+    "choices": [
+      {
+        "text": "Haftada bir pazarını sen yap",
+        "effects": {
+          "ruh": 4,
+          "ozsaygi": 3,
+          "saglik": -1
+        },
+        "set_flags": [
+          "komsuya_bakti"
+        ]
+      },
+      {
+        "text": "Poşetleri taşı, kapıda vedalaş",
+        "effects": {
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Belediyenin yaşlı hizmetini ara",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 40,
+          "success": {
+            "text": "Belediye ekibi haftada iki kez gelmeye başladı. Nuriye teyze sana reçel yolladı.",
+            "effects": {
+              "ruh": 3,
+              "itibar": 1
+            }
+          },
+          "fail": {
+            "text": "Hat sürekli meşgul. Akşam kendin taşıdın yine.",
+            "effects": {
+              "ruh": 1
+            }
+          }
+        }
+      }
+    ],
+    "cooldown_weeks": 260
+  },
+  {
+    "id": "kahvehane_park",
+    "type": "random",
+    "conditions": {
+      "min_age": 60,
+      "stage": "emeklilik"
+    },
+    "probability": 0.015,
+    "title": "Kahvehane mi, Park mı?",
+    "description": "Emekliliğin ilk ayı. Sabahlar uzun. Köşedeki kahvehanede okey masası boş bir sandalye tutuyor; parkta da tai chi yapan bir grup el sallıyor.",
+    "choices": [
+      {
+        "text": "Kahvehane: okey, çay, dedikodu",
+        "effects": {
+          "sosyallik": 4,
+          "saglik": -1,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Park: tai chi grubuna katıl",
+        "effects": {
+          "saglik": 4,
+          "sosyallik": 2,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Evde kal, haber kanalları arasında gidip gel",
+        "effects": {
+          "ruh": -3
+        }
+      }
+    ],
+    "cooldown_weeks": 260
+  },
+  {
+    "id": "torun_bakimi",
+    "type": "random",
+    "conditions": {
+      "min_age": 55,
+      "has_rel": [
+        "cocuk"
+      ],
+      "cocuk_yas": [
+        26,
+        48
+      ]
+    },
+    "probability": 0.015,
+    "title": "Torun Nöbeti",
+    "description": "{cocuk} işe başladı, kreş çok pahalı. 'Haftada üç gün torunu sana bıraksak?' Torun şu an halıya meyve suyu döküyor ve çok mutlu.",
+    "choices": [
+      {
+        "text": "Kabul et, torunla kâğıt kuklalar yap",
+        "effects": {
+          "ruh": 6,
+          "saglik": -2,
+          "rel:cocuk": 6
+        },
+        "set_flags": [
+          "torun_bakti"
+        ]
+      },
+      {
+        "text": "Haftada bir gün olur de",
+        "effects": {
+          "ruh": 3,
+          "rel:cocuk": 2
+        }
+      },
+      {
+        "text": "'Biz sizi büyüttük, şimdi sıra bizde' de, tatile çık",
+        "cost": 1200,
+        "effects": {
+          "ruh": 4,
+          "rel:cocuk": -4
+        }
+      }
+    ],
+    "cooldown_weeks": 260
+  },
+  {
+    "id": "whatsapp_gunaydin",
+    "type": "random",
+    "conditions": {
+      "min_age": 60
+    },
+    "probability": 0.015,
+    "title": "Aile Grubu Yöneticisi",
+    "description": "Torunun telefonuna WhatsApp kurdu. Artık her sabah 'Hayırlı Cumalar' gifleri, gül resimleri ve 'bu mesajı 10 kişiye gönder' zincirleri senin parmaklarından çıkıyor.",
+    "choices": [
+      {
+        "text": "Her sabah aileye parlak bir günaydın gönder",
+        "effects": {
+          "ruh": 3,
+          "sosyallik": 2,
+          "rel:cocuk": 1
+        }
+      },
+      {
+        "text": "Gelen haberleri kontrol etmeden paylaşma",
+        "effects": {
+          "zeka": 2,
+          "itibar": 1
+        }
+      },
+      {
+        "text": "'Mucize bitki çayı' reklamına bak",
+        "rastgele": [
+          {
+            "agirlik": 2,
+            "text": "Torunun 'dede/nine o sahte' dedi; siparişi iptal ettin.",
+            "effects": {
+              "rel:cocuk": 2
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "Çay geldi. Tadı saman gibi; fatura değil.",
+            "effects": {
+              "para": -600,
+              "ruh": -2
+            }
+          }
+        ]
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "termal_otel",
+    "type": "random",
+    "conditions": {
+      "min_age": 62
+    },
+    "probability": 0.012,
+    "title": "Termal Otel Kampanyası",
+    "description": "Mahalleye bir broşür: 'Sadece 99 ZL'ye termal otel gezisi, öğle yemeği dahil!' Otobüs dolu; yolda bir 'tanıtım' için durulacakmış. Tanıtım: tencere seti ve yünlü battaniye.",
+    "choices": [
+      {
+        "text": "Git, battaniyeye kanma",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 50,
+          "success": {
+            "text": "Kaplıca iyi geldi; battaniye sunumunda horladın, kimse satamadı.",
+            "effects": {
+              "saglik": 4,
+              "ruh": 4,
+              "sosyallik": 2
+            }
+          },
+          "fail": {
+            "text": "Sunumun sonunda elinde dört battaniye, bir tencere seti ve taksit senedi vardı.",
+            "effects": {
+              "para": -2500,
+              "ruh": -3
+            }
+          }
+        }
+      },
+      {
+        "text": "Broşürü atık kâğıt kutusuna at",
+        "effects": {
+          "ozsaygi": 1
+        }
+      },
+      {
+        "text": "Komşularla birlikte kendi geziniz düzenleyin",
+        "cost": 700,
+        "effects": {
+          "saglik": 3,
+          "sosyallik": 4,
+          "ruh": 3
+        }
+      }
+    ],
+    "cooldown_weeks": 260
+  },
+  {
+    "id": "emekli_ama_calisan",
+    "type": "random",
+    "conditions": {
+      "min_age": 60,
+      "max_age": 72,
+      "stage": "emeklilik"
+    },
+    "probability": 0.015,
+    "title": "Emekli Ama Çalışan",
+    "description": "Emekli aylığı faturalara yetmiyor. Eski iş yerinden aradılar: 'Danışman olarak yarı zamanlı gelir misiniz?' Mahalledeki eczane de kasaya birini arıyor.",
+    "choices": [
+      {
+        "text": "Danışman ol, deneyimini sat",
+        "set_job": {
+          "title": "Emekli danışman",
+          "salary": 250
+        },
+        "effects": {
+          "ozsaygi": 3,
+          "saglik": -1
+        }
+      },
+      {
+        "text": "Eczanede kasaya geç",
+        "set_job": {
+          "title": "Eczane kasiyeri",
+          "salary": 160
+        },
+        "effects": {
+          "sosyallik": 3
+        }
+      },
+      {
+        "text": "Kemer sık, çalışma",
+        "effects": {
+          "ruh": -2,
+          "para": -200
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "dogdugun_mahalle",
+    "type": "random",
+    "conditions": {
+      "min_age": 63
+    },
+    "probability": 0.01,
+    "title": "Doğduğun Mahalle",
+    "description": "Yıllar sonra doğduğun sokağa gittin. Bakkalın yerinde zincir market, oynadığınız arsada site var. Ama köşedeki erik ağacı hâlâ duvardan sarkıyor.",
+    "choices": [
+      {
+        "text": "Ağacın altında dur, bir erik kopar",
+        "effects": {
+          "ruh": 5
+        },
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Ekşi, yeşil, aynı. Bir an on yaşındaydın.",
+            "effects": {
+              "ruh": 3
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "Sitenin güvenliği 'Özel mülk amca/teyze' dedi. Bazı şeyler hiç değişmiyor.",
+            "effects": {
+              "sosyallik": 1
+            }
+          }
+        ]
+      },
+      {
+        "text": "Eski komşulardan kim kaldı, kapı kapı sor",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 45,
+          "success": {
+            "text": "Üçüncü katta çocukluk arkadaşının annesi çıktı; seni hemen tanıdı.",
+            "effects": {
+              "ruh": 6,
+              "sosyallik": 2
+            }
+          },
+          "fail": {
+            "text": "Kimse kalmamış. Kaldırımda biraz oturdun.",
+            "effects": {
+              "ruh": -1
+            }
+          }
+        }
+      },
+      {
+        "text": "Fotoğraf çek, torunlara anlat",
+        "effects": {
+          "ruh": 3,
+          "rel:cocuk": 2
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "balkon_guvercinleri",
+    "type": "random",
+    "conditions": {
+      "min_age": 60
+    },
+    "probability": 0.012,
+    "title": "Balkondaki Güvercinler",
+    "description": "Her sabah balkona ekmek kırıntısı koyuyorsun; artık yirmi güvercin seni bekliyor. Alt kat komşusu 'balkonuma ne yağdığını biliyor musunuz?' diye yönetime yazmış.",
+    "choices": [
+      {
+        "text": "Yemlemeye devam, kuşlar senin dostun",
+        "effects": {
+          "ruh": 4,
+          "sosyallik": -2,
+          "itibar": -1
+        }
+      },
+      {
+        "text": "Parka taşı, bankta yemle",
+        "effects": {
+          "ruh": 3,
+          "saglik": 2
+        }
+      },
+      {
+        "text": "Komşuya kâğıttan güvercin hediye et, barış",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Komşu gülümsedi; artık o da balkona kırıntı koyuyor.",
+            "effects": {
+              "sosyallik": 3,
+              "ruh": 2
+            }
+          },
+          "fail": {
+            "text": "'Çocuk muyuz biz?' dedi, kapıyı kapadı.",
+            "effects": {
+              "ruh": -1
+            }
+          }
+        }
+      }
+    ],
+    "cooldown_weeks": 260
+  },
+  {
+    "id": "doktor_yuruyus",
+    "type": "random",
+    "conditions": {
+      "min_age": 58
+    },
+    "probability": 0.012,
+    "title": "Doktor 'Yürüyüş' Dedi",
+    "description": "Doktor 'Günde yarım saat yürüyüş, yoksa dizler gider' dedi. Sahil yolu güzel, ama televizyonda senin dizin başlamak üzere.",
+    "choices": [
+      {
+        "text": "Her sabah sahilde yürü",
+        "effects": {
+          "saglik": 6,
+          "ruh": 2
+        }
+      },
+      {
+        "text": "Yürüyüş grubuna katıl",
+        "effects": {
+          "saglik": 4,
+          "sosyallik": 3
+        }
+      },
+      {
+        "text": "Yarın başlarsın",
+        "effects": {
+          "saglik": -2
+        }
+      }
+    ],
+    "cooldown_weeks": 156
+  },
+  {
+    "id": "anilarini_yaz",
+    "type": "random",
+    "conditions": {
+      "min_age": 65,
+      "min": {
+        "zeka": 40
+      }
+    },
+    "probability": 0.01,
+    "title": "Anılarını Yaz",
+    "description": "Torunun 'Siz küçükken internet yok muydu, ne yapıyordunuz?' diye sordu. O akşam bir deftere yazmaya başladın: misketler, kumbara, karne günleri, kâğıt uçaklar…",
+    "choices": [
+      {
+        "text": "Defteri bitir, aileye dağıt",
+        "effects": {
+          "ruh": 6,
+          "ozsaygi": 4,
+          "rel:cocuk": 3
+        },
+        "set_flags": [
+          "anilarini_yazdi"
+        ]
+      },
+      {
+        "text": "Bir yayınevine gönder",
+        "check": {
+          "stat": "zeka",
+          "difficulty": 65,
+          "success": {
+            "text": "Küçük bir yayınevi bastı! Mahalle kütüphanesinde imza günü yaptın.",
+            "effects": {
+              "ruh": 8,
+              "itibar": 5,
+              "ozsaygi": 4
+            }
+          },
+          "fail": {
+            "text": "Kibar bir ret mektubu geldi; defter yine ailede kıymetli.",
+            "effects": {
+              "ruh": 1
+            }
+          }
+        },
+        "set_flags": [
+          "anilarini_yazdi"
+        ]
+      },
+      {
+        "text": "Yazmaya otur, televizyon açık kalsın",
+        "effects": {
+          "ruh": 1
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "sandik_gorevlisi",
+    "type": "random",
+    "conditions": {
+      "min_age": 58
+    },
+    "probability": 0.008,
+    "title": "Sandık Görevlisi",
+    "description": "Seçimde okul sınıfında sandık görevlisi olmak için gönüllü aradılar. Sabah yedide sınıftasın; sıralar küçük, tebeşir kokusu tanıdık.",
+    "choices": [
+      {
+        "text": "Gönüllü ol, sayım bitene kadar kal",
+        "effects": {
+          "ozsaygi": 4,
+          "saglik": -2,
+          "itibar": 2,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "Oyunu ver, eve dön",
+        "effects": {
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Sınıftaki kırık sırayı tamir et, not bırak",
+        "effects": {
+          "ruh": 3,
+          "zeka": 1
+        }
+      }
+    ],
+    "cooldown_weeks": 260
+  },
+  {
+    "id": "origami_ustasi",
+    "type": "random",
+    "conditions": {
+      "min_age": 60
+    },
+    "probability": 0.012,
+    "title": "Parktaki Origami Ustası",
+    "description": "Parkta bankta otururken bir peçeteden turna katladın. Bir çocuk yaklaştı, sonra bir çocuk daha. On dakika sonra etrafında küçük bir kalabalık var.",
+    "choices": [
+      {
+        "text": "Her cumartesi parkta ücretsiz atölye yap",
+        "effects": {
+          "ruh": 6,
+          "sosyallik": 4,
+          "ozsaygi": 3
+        },
+        "set_flags": [
+          "origami_ustasi"
+        ]
+      },
+      {
+        "text": "Turnayı ilk çocuğa ver, yoluna devam et",
+        "effects": {
+          "ruh": 3
+        }
+      },
+      {
+        "text": "Ailelerden küçük bir ücret iste",
+        "check": {
+          "stat": "sosyallik",
+          "difficulty": 50,
+          "success": {
+            "text": "Atölye tuttu; emekli aylığına güzel bir ek oldu.",
+            "effects": {
+              "para": 1500,
+              "ruh": 3
+            }
+          },
+          "fail": {
+            "text": "Aileler 'parkta para mı?' dedi; kalabalık dağıldı.",
+            "effects": {
+              "ruh": -2
+            }
+          }
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "parkta_bir_bank",
+    "type": "random",
+    "conditions": {
+      "min_age": 62,
+      "no_rel": [
+        "partner"
+      ]
+    },
+    "probability": 0.008,
+    "title": "Parkta Bir Bank",
+    "description": "Parkta her sabah aynı bankta oturan biri var. Bugün gazetesini sana uzattı: 'Bulmacanın on dördüncü sorusunu bilir misiniz?' Biliyordun.",
+    "choices": [
+      {
+        "text": "Bulmacayı birlikte çözün, yarın da gel",
+        "add_rel": {
+          "id": "partner",
+          "type": "partner",
+          "bond": 50
+        },
+        "effects": {
+          "ruh": 6,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "Cevabı söyle, kibarca kalk",
+        "effects": {
+          "ruh": 1
+        }
+      },
+      {
+        "text": "Çocuklarına anlat, ne derler?",
+        "rastgele": [
+          {
+            "agirlik": 1,
+            "text": "Çocukların 'Ne güzel!' dedi. Ertesi sabah bankta yerin hazırdı.",
+            "effects": {
+              "ruh": 5
+            },
+            "add_rel": {
+              "id": "partner",
+              "type": "partner",
+              "bond": 45
+            }
+          },
+          {
+            "agirlik": 1,
+            "text": "'Bu yaşta mı?' dediler. Banka bir süre gitmedin.",
+            "effects": {
+              "ruh": -3
+            }
+          }
+        ]
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "emekli_dernegi",
+    "type": "random",
+    "conditions": {
+      "min_age": 61,
+      "stage": "emeklilik"
+    },
+    "probability": 0.01,
+    "title": "Emekliler Derneği",
+    "description": "Emekliler derneği seçim yapıyor; başkan adayı yok. Toplantıda biri seni gösterdi: 'O hep haklarımızı savunur.' Bir kere bir mektup yazmıştın.",
+    "choices": [
+      {
+        "text": "Başkan ol, emekli zammı için mektuplar yaz",
+        "effects": {
+          "sosyallik": 4,
+          "itibar": 3,
+          "ruh": 2,
+          "baglanti": 3
+        }
+      },
+      {
+        "text": "Üye ol ama yönetime girme",
+        "effects": {
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "Derneğin çay ocağını üstlen",
+        "effects": {
+          "sosyallik": 3,
+          "ruh": 3
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "dis_protezi",
+    "type": "random",
+    "conditions": {
+      "min_age": 63
+    },
+    "probability": 0.012,
+    "title": "Diş Meselesi",
+    "description": "Dişçi röntgene baktı: 'Köprü mü, implant mı, takma mı?' Fiyat listesi uzun; kalbin daha uzun çarpıyor.",
+    "choices": [
+      {
+        "text": "İmplant yaptır, cevizi kır",
+        "cost": 6000,
+        "effects": {
+          "saglik": 4,
+          "ruh": 4
+        }
+      },
+      {
+        "text": "Devlet hastanesinde takma diş sırasına gir",
+        "effects": {
+          "saglik": 2,
+          "ruh": -1
+        },
+        "rastgele": [
+          {
+            "agirlik": 2,
+            "text": "Sıra dört ay sürdü ama diş geldi.",
+            "effects": {}
+          },
+          {
+            "agirlik": 1,
+            "text": "Takma diş bayram sofrasında baklavanın içinde kaldı. Bütün aile gördü.",
+            "effects": {
+              "ruh": -2,
+              "sosyallik": 1
+            }
+          }
+        ]
+      },
+      {
+        "text": "Çorbayla idare et",
+        "effects": {
+          "saglik": -3
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "yasli_bilgisayar_kursu",
+    "type": "random",
+    "conditions": {
+      "min_age": 60
+    },
+    "probability": 0.01,
+    "title": "Halk Eğitim Kursu",
+    "description": "Halk eğitim merkezi yeni dönem kurslarını açtı: bilgisayar, ebru, ud, İngilizce, bir de 'akıllı telefonla dolandırılmamak'.",
+    "choices": [
+      {
+        "text": "Bilgisayar kursuna yazıl",
+        "effects": {
+          "zeka": 4,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "Ud kursuna yazıl, gençlik hayalini çal",
+        "cost": 300,
+        "effects": {
+          "ruh": 5,
+          "sosyallik": 2
+        }
+      },
+      {
+        "text": "'Dolandırılmamak' kursu: en gereklisi",
+        "effects": {
+          "zeka": 2,
+          "ozsaygi": 2
+        },
+        "set_flags": [
+          "dolandirici_bilinci"
+        ]
+      }
+    ],
+    "cooldown_weeks": 208
+  },
+  {
+    "id": "kardes_barisma",
+    "type": "random",
+    "conditions": {
+      "min_age": 55,
+      "has_rel": [
+        "kardes"
+      ]
+    },
+    "probability": 0.008,
+    "title": "Küs Kardeşler",
+    "description": "{kardes} ile yıllardır küssünüz; sebebini ikiniz de tam hatırlamıyorsunuz. Bir düğünde aynı masaya oturtuldunuz. Garson çayları getirdi.",
+    "choices": [
+      {
+        "text": "Çay bardağını tokuştur, 'yeter artık' de",
+        "effects": {
+          "rel:kardes": 15,
+          "ruh": 6
+        }
+      },
+      {
+        "text": "Sessizce otur, düğün bitsin",
+        "effects": {
+          "ruh": -2
+        }
+      },
+      {
+        "text": "Eski meseleyi yeniden aç, haklı olduğunu kanıtla",
+        "effects": {
+          "rel:kardes": -10,
+          "ruh": -3,
+          "ozsaygi": 1
+        }
+      }
+    ],
+    "once": true
+  },
+  {
+    "id": "yasli_saglik_kontrol_bekleyen",
+    "type": "random",
+    "conditions": {
+      "min_age": 60
+    },
+    "probability": 0.012,
+    "title": "Randevu Sistemi",
+    "description": "Hastaneden randevu almak için sabah 8'de sisteme girdin. 'Uygun randevu bulunamadı.' 8.01'de bir daha. 8.02'de bir daha. Torunun 'bot yazayım' diyor.",
+    "choices": [
+      {
+        "text": "Sabırla dene, sonunda bul",
+        "effects": {
+          "saglik": 2,
+          "ruh": -2
+        }
+      },
+      {
+        "text": "Özel hastaneye git",
+        "cost": 800,
+        "effects": {
+          "saglik": 4
+        }
+      },
+      {
+        "text": "Torunun 'tanıdığını' aratsın",
+        "effects": {
+          "saglik": 3,
+          "yozlasma": 1,
+          "ozsaygi": -1
+        }
+      }
+    ],
+    "cooldown_weeks": 156
+  }
+]

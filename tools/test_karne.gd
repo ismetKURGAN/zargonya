@@ -172,3 +172,13 @@ func _run() -> void:
 	gs.job["salary"] = int(gs.market_wage() * 0.8)
 	_check(gs.effective_raise(30.0) == 30.0, "piyasanın altındaysan zam tam")
 	_check(gs.zl(7194194) == "7.194.194 ZL" and gs.zl(-1500) == "-1.500 ZL" and gs.zl(12300000) == "12,3 milyon ZL", "para okunur yazılıyor")
+
+	# Borç yapılandırma: eksi bakiye uzun vadeli krediye döner
+	gs.reset_new_game("male", "normal")
+	gs.current_week = 40 * 52
+	gs.money = -26000
+	var n_loans: int = gs.loans.size()
+	engine.apply_choice(engine.events["borc_yapilandirma"], 0)
+	_check(gs.money == 0 and gs.loans.size() == n_loans + 1, "borç krediye çevrildi")
+	var ln: Dictionary = gs.loans[-1]
+	_check(absi(int(ln["weekly"]) * 260 - int(26000 * 1.35)) < 600, "taksit toplamı borç + faiz kadar (%d/hf)" % ln["weekly"])

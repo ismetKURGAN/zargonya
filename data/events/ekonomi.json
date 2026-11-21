@@ -99,8 +99,8 @@
         "para": -200
       }
     },
-    "probability": 0.5,
-    "cooldown_weeks": 8,
+    "probability": 0.35,
+    "cooldown_weeks": 26,
     "title": "Borç Batağı",
     "description": "Hesabın eksiye düştü. Faturalar, kira, kredi kartı... Gece tavanı izleyip faiz hesaplıyorsun.",
     "choices": [
@@ -253,6 +253,44 @@
         "effects": {
           "finans": -3,
           "saglik": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "borc_yapilandirma",
+    "type": "random",
+    "conditions": {
+      "min_age": 20,
+      "max": {
+        "para": -3000
+      }
+    },
+    "probability": 0.25,
+    "cooldown_weeks": 104,
+    "title": "Yapılandırma Kampanyası",
+    "description": "Bankadan mektup: 'Borçlarınızı tek kalemde toplayın, uzun vadeye yayın!' Altında küçük harflerle faiz oranı yazıyor; büyüteçle bile okunmuyor.",
+    "choices": [
+      {
+        "text": "Yapılandır: borcu beş yıla yay",
+        "yapilandir": 260,
+        "effects": {
+          "ruh": 4,
+          "ozsaygi": -1
+        }
+      },
+      {
+        "text": "Yapılandır: iki yılda kapat, kemer sık",
+        "yapilandir": 104,
+        "effects": {
+          "ruh": 2,
+          "saglik": -1
+        }
+      },
+      {
+        "text": "Mektubu katla, çekmeceye koy",
+        "effects": {
+          "ruh": -1
         }
       }
     ]
