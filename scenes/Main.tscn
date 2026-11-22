@@ -106,7 +106,7 @@ text = "İlişkiler"
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 4
-columns = 3
+columns = 4
 
 [node name="Sep4" type="HSeparator" parent="Margin/Root/Sidebar/Scroll/VBox"]
 layout_mode = 2
@@ -118,67 +118,74 @@ theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 text = "-"
 
-[node name="MainCol" type="VBoxContainer" parent="Margin/Root"]
+[node name="MainScroll" type="ScrollContainer" parent="Margin/Root"]
 layout_mode = 2
 size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 0
+
+[node name="MainCol" type="VBoxContainer" parent="Margin/Root/MainScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="TopBar" type="HFlowContainer" parent="Margin/Root/MainCol"]
+[node name="TopBar" type="HFlowContainer" parent="Margin/Root/MainScroll/MainCol"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="LeaveHomeButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+[node name="LeaveHomeButton" type="Button" parent="Margin/Root/MainScroll/MainCol/TopBar"]
 layout_mode = 2
 text = "Evden Ayrıl"
 
-[node name="InvestButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+[node name="InvestButton" type="Button" parent="Margin/Root/MainScroll/MainCol/TopBar"]
 layout_mode = 2
 text = "Yatırım Masası"
 
-[node name="Spacer" type="Control" parent="Margin/Root/MainCol/TopBar"]
+[node name="Spacer" type="Control" parent="Margin/Root/MainScroll/MainCol/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="AchievementsButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+[node name="AchievementsButton" type="Button" parent="Margin/Root/MainScroll/MainCol/TopBar"]
 layout_mode = 2
 text = "Başarımlar"
 
-[node name="TorpilButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+[node name="TorpilButton" type="Button" parent="Margin/Root/MainScroll/MainCol/TopBar"]
 layout_mode = 2
 tooltip_text = "Bağlantıların ve yakınlarınla bağın yeterliyse torpil isteyebilirsin."
 text = "Torpil İste"
 
-[node name="SaveButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+[node name="SaveButton" type="Button" parent="Margin/Root/MainScroll/MainCol/TopBar"]
 layout_mode = 2
 text = "Kaydet"
 
-[node name="MenuButton" type="Button" parent="Margin/Root/MainCol/TopBar"]
+[node name="MenuButton" type="Button" parent="Margin/Root/MainScroll/MainCol/TopBar"]
 layout_mode = 2
 text = "Menü"
 
-[node name="EventPanel" type="PanelContainer" parent="Margin/Root/MainCol"]
+[node name="EventPanel" type="PanelContainer" parent="Margin/Root/MainScroll/MainCol"]
 visible = false
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainCol/EventPanel"]
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainScroll/MainCol/EventPanel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="EventTitleLabel" type="Label" parent="Margin/Root/MainCol/EventPanel/VBox"]
+[node name="EventTitleLabel" type="Label" parent="Margin/Root/MainScroll/MainCol/EventPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.16, 0.08, 1)
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 text = "Olay"
 
-[node name="EventDescLabel" type="RichTextLabel" parent="Margin/Root/MainCol/EventPanel/VBox"]
+[node name="EventDescLabel" type="RichTextLabel" parent="Margin/Root/MainScroll/MainCol/EventPanel/VBox"]
 layout_mode = 2
 theme_override_font_sizes/normal_font_size = 18
 fit_content = true
 autowrap_mode = 3
 text = "-"
 
-[node name="VoiceLabel" type="RichTextLabel" parent="Margin/Root/MainCol/EventPanel/VBox"]
+[node name="VoiceLabel" type="RichTextLabel" parent="Margin/Root/MainScroll/MainCol/EventPanel/VBox"]
 layout_mode = 2
 theme_override_colors/default_color = Color(0.42, 0.3, 0.5, 1)
 theme_override_font_sizes/normal_font_size = 16
@@ -186,90 +193,90 @@ fit_content = true
 autowrap_mode = 3
 text = ""
 
-[node name="ChoicesContainer" type="VBoxContainer" parent="Margin/Root/MainCol/EventPanel/VBox"]
+[node name="ChoicesContainer" type="VBoxContainer" parent="Margin/Root/MainScroll/MainCol/EventPanel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="WeekPanel" type="PanelContainer" parent="Margin/Root/MainCol"]
+[node name="WeekPanel" type="PanelContainer" parent="Margin/Root/MainScroll/MainCol"]
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainCol/WeekPanel"]
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainScroll/MainCol/WeekPanel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="PlanTitle" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+[node name="PlanTitle" type="Label" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
 theme_override_font_sizes/font_size = 18
 text = "Bu haftanın planı"
 
-[node name="PlanRow" type="GridContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+[node name="PlanRow" type="GridContainer" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox"]
 layout_mode = 2
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 8
 columns = 4
 
-[node name="EveningLabel" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
+[node name="EveningLabel" type="Label" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
 text = "Akşamlar:"
 
-[node name="EveningOption" type="OptionButton" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
+[node name="EveningOption" type="OptionButton" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="WeekendLabel" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
+[node name="WeekendLabel" type="Label" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
 text = "Hafta sonu:"
 
-[node name="WeekendOption" type="OptionButton" parent="Margin/Root/MainCol/WeekPanel/VBox/PlanRow"]
+[node name="WeekendOption" type="OptionButton" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox/PlanRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PlanHint" type="Label" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+[node name="PlanHint" type="Label" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.36, 0.24, 1)
 theme_override_font_sizes/font_size = 14
 autowrap_mode = 3
 text = "-"
 
-[node name="AdvanceRow" type="HBoxContainer" parent="Margin/Root/MainCol/WeekPanel/VBox"]
+[node name="AdvanceRow" type="HBoxContainer" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="AdvanceButton" type="Button" parent="Margin/Root/MainCol/WeekPanel/VBox/AdvanceRow"]
+[node name="AdvanceButton" type="Button" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox/AdvanceRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Kısayol: Boşluk"
 text = "Haftayı Geçir"
 
-[node name="SkipButton" type="Button" parent="Margin/Root/MainCol/WeekPanel/VBox/AdvanceRow"]
+[node name="SkipButton" type="Button" parent="Margin/Root/MainScroll/MainCol/WeekPanel/VBox/AdvanceRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "Kısayol: Enter"
 text = "Bir şey olana kadar ilerle"
 
-[node name="LogPanel" type="PanelContainer" parent="Margin/Root/MainCol"]
+[node name="LogPanel" type="PanelContainer" parent="Margin/Root/MainScroll/MainCol"]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainCol/LogPanel"]
+[node name="VBox" type="VBoxContainer" parent="Margin/Root/MainScroll/MainCol/LogPanel"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="LogTitle" type="Label" parent="Margin/Root/MainCol/LogPanel/VBox"]
+[node name="LogTitle" type="Label" parent="Margin/Root/MainScroll/MainCol/LogPanel/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.45, 0.2, 0.1, 1)
 theme_override_font_sizes/font_size = 18
 text = "Hayat Defteri"
 
-[node name="LogScroll" type="ScrollContainer" parent="Margin/Root/MainCol/LogPanel/VBox"]
+[node name="LogScroll" type="ScrollContainer" parent="Margin/Root/MainScroll/MainCol/LogPanel/VBox"]
 custom_minimum_size = Vector2(0, 80)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="LogLabel" type="RichTextLabel" parent="Margin/Root/MainCol/LogPanel/VBox/LogScroll"]
+[node name="LogLabel" type="RichTextLabel" parent="Margin/Root/MainScroll/MainCol/LogPanel/VBox/LogScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

@@ -2,7 +2,7 @@ extends Control
 
 const SIDE := "Margin/Root/Sidebar/Scroll/VBox/"
 const PROP_PATH := "res://assets/props/%s_%d.svg"
-const MAIN := "Margin/Root/MainCol/"
+const MAIN := "Margin/Root/MainScroll/MainCol/"
 const MENU := "MenuOverlay/Center/Row/Panel/VBox/"
 const CARD := "MenuOverlay/Center/Row/CharCard/VBox/"
 
@@ -57,7 +57,7 @@ const STAT_COLORS := {
 	"ruh": Color(0.52, 0.34, 0.6), "finans": Color(0.6, 0.5, 0.2),
 }
 const REL_COLOR := Color(0.68, 0.3, 0.3)
-const REL_TYPE_NAMES := { "aile": "Aile", "arkadas": "Arkadaş", "partner": "Sevgili", "es": "Eş", "cocuk": "Çocuk" }
+const REL_TYPE_NAMES := { "aile": "Kardeş", "arkadas": "Arkadaş", "partner": "Sevgili", "es": "Eş", "cocuk": "Çocuk" }
 const STAGE_NAMES := {
 	"dogum": "Çocukluk", "ilkokul": "İlkokul", "ortaokul": "Ortaokul", "lise": "Lise", "universite": "Üniversite",
 	"mezun_hazirlik": "Mezuniyet sonrası hazırlık", "calisma": "Çalışma hayatı", "kariyer": "Kariyer", "emeklilik": "Emeklilik",
@@ -227,6 +227,88 @@ func _ready() -> void:
 	_open_menu(has_save)
 
 
+# --- Dokunmatik kaydırma ----------------------------------------------------
+# Telefonda parmakla sürükleyince altındaki kaydırılabilir alan (ana sütun, durum paneli, defter,
+# uzun olay metni) kayar. Düğmelerin üstünden başlayan sürükleme de kaydırır; düğme basılmış
+# sayılmaz. Mini oyunların (kağıt uçak, bulmaca, harita…) üstünde sürükleme oyuna aittir.
+const DRAG_START := 12.0
+var _touch := {}
+var _fling := 0.0
+var _fling_target: Control
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.index == 0:
+		if event.pressed:
+			_fling = 0.0
+			var target := _scroll_target_at(event.position)
+			_touch = { "start": event.position, "target": target, "drag": false, "vel": 0.0, "t": Time.get_ticks_msec() } if target else {}
+		else:
+			if _touch.get("drag", false):
+				_fling = float(_touch.get("vel", 0.0))
+				_fling_target = _touch["target"]
+				get_viewport().set_input_as_handled()
+			_touch = {}
+	elif event is InputEventScreenDrag and event.index == 0 and not _touch.is_empty():
+		var d: Vector2 = event.position - _touch["start"]
+		if not _touch["drag"] and absf(d.y) > DRAG_START and absf(d.y) > absf(d.x) * 1.2:
+			_touch["drag"] = true
+			_cancel_gui_press()
+		if _touch["drag"]:
+			_scroll_by(_touch["target"], -event.relative.y)
+			var now := Time.get_ticks_msec()
+			var dt := maxf(1.0, float(now - int(_touch["t"])))
+			_touch["vel"] = lerpf(float(_touch["vel"]), -event.relative.y / dt * 16.0, 0.5)
+			_touch["t"] = now
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and _touch.get("drag", false):
+		get_viewport().set_input_as_handled() # dokunmadan türeyen fare hareketi düğmeleri karıştırmasın
+
+
+## Sürükleme başlayınca, parmağın altındaki düğmeye "basılı" durumu bıraktır (tıklama sayılmasın).
+func _cancel_gui_press() -> void:
+	var up := InputEventMouseButton.new()
+	up.button_index = MOUSE_BUTTON_LEFT
+	up.pressed = false
+	up.position = Vector2(-4000, -4000)
+	up.global_position = up.position
+	Input.parse_input_event(up)
+
+
+func _scroll_by(target: Control, dy: float) -> void:
+	if not is_instance_valid(target):
+		return
+	var bar: VScrollBar = target.get_v_scroll_bar()
+	bar.value = clampf(bar.value + dy, bar.min_value, bar.max_value - bar.page)
+
+
+func _scroll_target_at(pos: Vector2) -> Control:
+	for v in [plane.get("view"), puzzle.get("view"), mini.get("view"), ballot.get("view"), map_view]:
+		if v is Control and is_instance_valid(v) and v.is_visible_in_tree() and v.get_global_rect().has_point(pos):
+			return null
+	var candidates: Array = [event_desc_label, get_node(MAIN + "LogPanel/VBox/LogScroll"), $Margin/Root/MainScroll, $Margin/Root/Sidebar/Scroll]
+	for c in candidates:
+		var ctl: Control = c
+		if not ctl.is_visible_in_tree() or not ctl.get_global_rect().has_point(pos):
+			continue
+		if ctl is RichTextLabel and not (ctl as RichTextLabel).scroll_active:
+			continue
+		if ctl is ScrollContainer and (ctl as ScrollContainer).vertical_scroll_mode == ScrollContainer.SCROLL_MODE_DISABLED:
+			continue
+		var bar: VScrollBar = ctl.get_v_scroll_bar()
+		if bar.max_value - bar.page > 1.0:
+			return ctl
+	return null
+
+
+func _physics_process(delta: float) -> void:
+	if absf(_fling) > 0.3 and is_instance_valid(_fling_target):
+		_scroll_by(_fling_target, _fling * delta * 60.0)
+		_fling = lerpf(_fling, 0.0, minf(1.0, delta * 5.0))
+	else:
+		_fling = 0.0
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
@@ -323,6 +405,18 @@ func _build_paper_menu() -> void:
 		i += 1
 		_paper_field(ctrl, 50 + i, [-0.5, 0.4, -0.3, 0.5][i - 1])
 	_build_start_points()
+	# Telefon tarayıcısında oyunun yazı kutusu klavyeyi açamıyor: dokununca tarayıcının kendi
+	# isim sorma penceresini kullan.
+	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+		name_edit.focus_mode = Control.FOCUS_NONE
+		name_edit.editable = false
+		name_edit.add_theme_color_override("font_uneditable_color", Color("#2B2622"))
+		name_edit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		name_edit.gui_input.connect(func(ev: InputEvent):
+			if (ev is InputEventMouseButton and not ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT) \
+					or (ev is InputEventScreenTouch and not ev.pressed):
+				_web_name_prompt.call_deferred())
+	_web_test_hooks()
 	for sep_name in ["Sep", "Sep2"]:
 		var sep: HSeparator = get_node(MENU + sep_name)
 		sep.add_theme_constant_override("separation", 14)
@@ -339,6 +433,74 @@ func _build_paper_menu() -> void:
 	_update_char_card()
 
 
+## Tarayıcı testleri için: window.zargonyaRects() ekrandaki önemli düğmelerin yerlerini verir
+## (otomatik dokunmatik testler bunlara dokunur). Oyuncu için görünür bir etkisi yok.
+var _js_rects_cb
+
+
+func _web_test_hooks() -> void:
+	if not OS.has_feature("web"):
+		return
+	# JS geri çağırmaları değer döndüremiyor: sonucu window.zargonyaOut'a yaz
+	_js_rects_cb = JavaScriptBridge.create_callback(func(_args):
+		JavaScriptBridge.get_interface("window").zargonyaOut = JSON.stringify(_test_rects()))
+	JavaScriptBridge.get_interface("window").zargonyaRects = _js_rects_cb
+
+
+func _test_rects() -> Dictionary:
+	var out := { "vp": [get_viewport_rect().size.x, get_viewport_rect().size.y] }
+	var named := { "isim": name_edit, "basla": new_game_button, "ozellik": start_toggle, "ilerle": advance_button }
+	if tab_buttons.size() > 0:
+		for id in tab_buttons.keys():
+			named["sekme_" + id] = tab_buttons[id]
+	for k in named.keys():
+		var c: Control = named[k]
+		if is_instance_valid(c) and c.is_visible_in_tree():
+			var r := c.get_global_rect()
+			out[k] = [r.position.x, r.position.y, r.size.x, r.size.y]
+	var i := 0
+	for c in choices_container.get_children():
+		if c is Control and c.is_visible_in_tree():
+			var r: Rect2 = (c as Control).get_global_rect()
+			out["secim%d" % i] = [r.position.x, r.position.y, r.size.x, r.size.y, c.get_class()]
+			i += 1
+	for k in ["plane", "puzzle", "mini"]:
+		var d: Dictionary = get(k)
+		var v = d.get("view")
+		if v is Control and is_instance_valid(v) and v.is_visible_in_tree():
+			var r: Rect2 = (v as Control).get_global_rect()
+			out[k] = [r.position.x, r.position.y, r.size.x, r.size.y, String(v.get("phase")) if v.get("phase") != null else ""]
+			if v is PaperPlaneView:
+				var tr: Rect2 = (v as PaperPlaneView).track_rect()
+				out["ucak_iz"] = [r.position.x + tr.position.x, r.position.y + tr.position.y, tr.size.x, tr.size.y, v.marker, v.zone, v.meter]
+	if start_value_labels.size() > 0 and start_box.visible:
+		for k in start_value_labels.keys():
+			var row: Control = (start_value_labels[k] as Control).get_parent()
+			var plus: Control = row.get_child(row.get_child_count() - 1)
+			var r := plus.get_global_rect()
+			out["arti_" + k] = [r.position.x, r.position.y, r.size.x, r.size.y]
+	var ms: ScrollContainer = $Margin/Root/MainScroll
+	out["kaydirma"] = [ms.scroll_vertical, ($Margin/Root/Sidebar/Scroll as ScrollContainer).scroll_vertical]
+	out["stat"] = [GameState.get_value("zeka"), GameState.get_value("sosyallik"), GameState.get_value("saglik"), GameState.get_value("ruh")]
+	out["ad"] = GameState.character_name
+	return out
+
+
+var _prompt_at := 0
+
+
+func _web_name_prompt() -> void:
+	# Bir dokunuş hem dokunma hem fare olayı üretir: art arda açılmasın
+	if Time.get_ticks_msec() - _prompt_at < 1500:
+		return
+	_prompt_at = Time.get_ticks_msec()
+	var cur := name_edit.text.replace("'", "").replace("\\", "")
+	var got = JavaScriptBridge.eval("window.prompt('Karakterinin adı (boş bırakırsan rastgele seçilir):', '%s')" % cur, true)
+	if got is String:
+		name_edit.text = String(got).strip_edges().left(24)
+	_prompt_at = Time.get_ticks_msec()
+
+
 ## Başlangıç hakları: isteyen oyuncu %d puanı zeka / sosyallik / sağlık / ruh arasında dağıtır.
 ## Her puan statı 2 artırır; bir stattan en fazla %d puan geri alınabilir, o da öbürlerine hak olur.
 func _build_start_points() -> void:
@@ -347,6 +509,8 @@ func _build_start_points() -> void:
 	start_toggle.add_theme_color_override("font_color", Color("#2B2622"))
 	start_toggle.add_theme_color_override("font_pressed_color", Color("#2B2622"))
 	start_toggle.add_theme_color_override("font_hover_color", Color("#2E3B55"))
+	start_toggle.add_theme_color_override("font_hover_pressed_color", Color("#2B2622"))
+	start_toggle.add_theme_color_override("font_focus_color", Color("#2B2622"))
 	start_toggle.add_theme_font_size_override("font_size", 14)
 	difficulty_option.add_sibling(start_toggle)
 	start_box = VBoxContainer.new()
@@ -374,7 +538,7 @@ func _build_start_points() -> void:
 		row.add_child(name_l)
 		for d in [-1, 1]:
 			var b := Button.new()
-			b.text = "−" if d < 0 else "+"
+			b.text = "-" if d < 0 else "+"
 			b.custom_minimum_size = Vector2(28, 26)
 			b.focus_mode = Control.FOCUS_NONE
 			seed_i += 1
@@ -413,6 +577,17 @@ func _build_start_points() -> void:
 			setter.call(on)
 			Sfx.play("tik"))
 		sound_row.add_child(cb)
+	# Telefon tarayıcısında adres çubuğu ekranı yiyor: tam ekran düğmesi
+	if OS.has_feature("web") and DisplayServer.is_touchscreen_available():
+		var fs := Button.new()
+		fs.text = "Tam ekran"
+		fs.focus_mode = Control.FOCUS_NONE
+		fs.add_theme_font_size_override("font_size", 14)
+		_paper_button(fs, Color("#2E3B55"), Color("#FBF3E1"), 77, 0.0)
+		fs.pressed.connect(func():
+			var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN))
+		sound_row.add_child(fs)
 	_refresh_start_points()
 
 
@@ -958,7 +1133,9 @@ func _plane_start(design: String) -> void:
 func _plane_text() -> void:
 	var throws: Array = plane.get("throws", [])
 	var view: PaperPlaneView = plane.get("view")
-	var tip := "Uçağı atacak olan sensin. Dokununca nişan başlar: sağdaki şeritte yeşil bölge değişen hızlarla kaçıyor. Uçağı fareyle ya da parmağınla (klavyede Boşluk/↑) yeşilin içinde tut; isabet dolunca kolunu savurup fırlatırsın."
+	var touch := DisplayServer.is_touchscreen_available()
+	var tip := ("Uçağı atacak olan sensin. Sahneye dokun, parmağını kaldırmadan yukarı aşağı kaydırarak sağdaki uçağı yeşil bölgede tut. İsabet dolunca uçak elinden çıkar." if touch else
+		"Uçağı atacak olan sensin. Dokununca nişan başlar: sağdaki şeritte yeşil bölge değişen hızlarla kaçıyor. Uçağı fareyle (klavyede Boşluk/↑) yeşilin içinde tut; isabet dolunca uçak elinden çıkar.")
 	if view and view.phase == "nisan":
 		tip = "Yeşilin içinde kal! İçerdeyken isabet dolar, dışarıdayken boşalır. Dolunca ya da süre bitince atarsın."
 	elif view and view.phase == "atis":
@@ -1276,9 +1453,22 @@ func _set_tab(id: String) -> void:
 
 ## Dikeyde sekmeye göre hangi blokların görüneceği; yatayda her şey görünür.
 func _apply_tab() -> void:
+	_apply_tab_inner()
+	# Ana sütun dikey ekranda kaydırılabilir (uzun olay + mini oyun ekrana sığmayabilir);
+	# yatay ekranda kaydırma kapalı, sığdırma _fit_event ile yapılır.
+	var ms: ScrollContainer = $Margin/Root/MainScroll
+	var col: Control = $Margin/Root/MainScroll/MainCol
+	ms.visible = col.visible
+	ms.size_flags_vertical = col.size_flags_vertical
+	# Kaydırma kutusunun içinde sütun en az kutu kadar uzasın (defter alttaki boşluğu doldursun)
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	ms.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if portrait_mode else ScrollContainer.SCROLL_MODE_DISABLED
+
+
+func _apply_tab_inner() -> void:
 	var sidebar: Control = $Margin/Root/Sidebar
 	var scroll: ScrollContainer = $Margin/Root/Sidebar/Scroll
-	var main_col: Control = $Margin/Root/MainCol
+	var main_col: Control = $Margin/Root/MainScroll/MainCol
 	var side_extra: Array = [get_node(SIDE + "TitleLabel"), get_node(SIDE + "Sep2"), money_row, money_label,
 		props_row, get_node(SIDE + "Sep3"), get_node(SIDE + "RelTitle"), rel_grid, get_node(SIDE + "Sep4"), zargonya_label]
 	var log_nodes: Array = [get_node(MAIN + "LogPanel")]
@@ -1447,6 +1637,8 @@ func _set_controls_enabled(on: bool) -> void:
 func _advance_one_week() -> Array:
 	GameState.advance_week()
 	var triggered: Array = EventEngine.check_events()
+	for note in EventEngine.plan_rel_notes:
+		_log("[color=#8E3B3B]♥[/color] " + note)
 	_drain_messages()
 	_goal_notes.append_array(Goals.update(GameState.current_week % GameState.WEEKS_PER_YEAR == 0))
 	return triggered
@@ -1740,10 +1932,10 @@ func _fit_event() -> void:
 	# Yalnızca olayın durduğu sütunun taşmasına bak: kenar çubuğu kendi içinde kayar.
 	var margin := $Margin as MarginContainer
 	var avail := size.y - margin.get_theme_constant("margin_top") - margin.get_theme_constant("margin_bottom")
-	var col: Control = $Margin/Root/MainCol
+	var col: Control = $Margin/Root/MainScroll/MainCol
 	var overflow: float = (col.get_combined_minimum_size().y - avail) if not portrait_mode else (margin.get_combined_minimum_size().y - size.y)
-	if overflow <= 0.0:
-		return
+	if overflow <= 0.0 or portrait_mode:
+		return # dikey ekranda ana sütun zaten kayar
 	var log_panel: Control = get_node(MAIN + "LogPanel")
 	if not portrait_mode and log_panel.visible:
 		_log_squeezed = true
@@ -2428,6 +2620,22 @@ func _on_new_game_pressed() -> void:
 	mini = {}
 	_sync_shown()
 	GameState.save_game()
+	# Tarayıcıda test kolaylığı: adres satırında ?olay=<id> varsa o olay hemen açılır
+	if OS.has_feature("web"):
+		var test_id = JavaScriptBridge.eval("new URLSearchParams(location.search).get('olay') || ''", true)
+		if test_id is String and test_id != "" and EventEngine.events.has(test_id):
+			event_queue.push_front(EventEngine.events[test_id])
+			_process_next_event()
+
+
+func _on_care_pressed(id: String) -> void:
+	var msg := GameState.spend_time_with(id)
+	if msg == "":
+		return
+	Ses.play("kagit")
+	_log("[color=#8E3B3B]♥[/color] " + msg)
+	_update_ui()
+	GameState.save_game()
 
 
 func _on_save_pressed() -> void:
@@ -2584,6 +2792,18 @@ func _update_ui() -> void:
 		val.text = str(int(r["bond"]))
 		val.add_theme_font_size_override("font_size", 14)
 		rel_grid.add_child(val)
+		# Emek: haftada bir kişiye bilerek vakit ayır
+		var care := Button.new()
+		var wait := s.can_spend_time(id)
+		care.text = "İlgilen" if wait == 0 else ("%d hf" % wait if wait > 0 else "İlgilen")
+		care.disabled = wait != 0 or s.game_over
+		care.tooltip_text = "Bu hafta %s ile vakit geçir" % r["name"] if wait == 0 else ("Bu hafta zaten birine vakit ayırdın" if wait < 0 else "%d hafta sonra yeniden" % wait)
+		care.focus_mode = Control.FOCUS_NONE
+		care.custom_minimum_size = Vector2(72, 30)
+		care.add_theme_font_size_override("font_size", 13)
+		_paper_button(care, Color("#E9D9C2") if wait == 0 else Color("#D6D2C8"), Color("#8E3B3B") if wait == 0 else Color("#8C857A"), 300 + rel_grid.get_child_count(), 0.0)
+		care.pressed.connect(_on_care_pressed.bind(id))
+		rel_grid.add_child(care)
 
 	_update_goal_ui()
 	var z := s.zargonya

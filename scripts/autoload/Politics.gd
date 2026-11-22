@@ -24,6 +24,10 @@ const FLAVOR_HEADLINES := [
 ]
 
 var _rng := RandomNumberGenerator.new()
+## Gazetenin köşeleri (data/gazete.json): manşet, hava, burç, küçük ilan, spor, köşe yazısı ve
+## oyuncunun geçen yılından haberler. Aynı yazı art arda yıllarda tekrarlanmasın diye son kullanılanlar tutulur.
+var gazete: Dictionary = {}
+var _recent: Array = []
 
 
 const ELECTION_DAY := {
@@ -66,6 +70,27 @@ var count_shift := 0.0
 
 func _ready() -> void:
 	_rng.randomize()
+	if FileAccess.file_exists("res://data/gazete.json"):
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/gazete.json"))
+		if d is Dictionary:
+			gazete = d
+	if not gazete.has("manset"):
+		gazete["manset"] = FLAVOR_HEADLINES
+
+
+## Bir köşeden, yakın zamanda çıkmamış bir yazı seç.
+func _pick(section: String) -> String:
+	var pool: Array = gazete.get(section, [])
+	if pool.is_empty():
+		return ""
+	var fresh: Array = pool.filter(func(t): return not _recent.has(t))
+	if fresh.is_empty():
+		fresh = pool
+	var t: String = fresh[_rng.randi() % fresh.size()]
+	_recent.append(t)
+	if _recent.size() > 40:
+		_recent.pop_front()
+	return t
 
 
 ## Yıllık ülke dalgalanması. Gazete manşetlerini döndürür.
@@ -99,14 +124,39 @@ func yearly(inflation: float) -> Array:
 		headlines.append("Seçim anketleri: " + ("iktidar rahat önde." if climate >= 55 else ("başa baş, kararsızlar belirleyecek." if climate >= 40 else "iktidar ilk kez açık ara geride!")))
 	if _rng.randf() < 0.3:
 		headlines.append(apply_random_policy())
-	headlines.append(FLAVOR_HEADLINES[_rng.randi_range(0, FLAVOR_HEADLINES.size() - 1)])
+	headlines.append(_pick("manset"))
+	if _rng.randf() < 0.5:
+		headlines.append(_pick("manset"))
 	return headlines
+
+
+const MASTHEADS := ["ZARGONYA GAZETESİ", "ZARGONYA POSTASI", "SABAH KÂĞIDI", "MAHALLE BÜLTENİ", "KATLANMIŞ HABER"]
+const SECTIONS := [["hava", "HAVA DURUMU"], ["burc", "YILDIZNAME"], ["ilan", "KÜÇÜK İLANLAR"], ["spor", "SPOR"], ["kose", "KÖŞE YAZISI"]]
 
 
 func build_newspaper(headlines: Array) -> Dictionary:
 	var lines: Array = []
+	var age := GameState.get_age()
+	lines.append("Sayı %d · Fiyatı %s (geçen yıl daha ucuzdu)" % [1923 + GameState.current_week / GameState.WEEKS_PER_YEAR, GameState.zl(GameState.scaled(5))])
+	lines.append("")
 	for h in headlines:
 		lines.append("• " + String(h))
+	# Oyuncunun geçen yılından haberler: yeni kazanılan izler
+	var personal := _personal_news()
+	if not personal.is_empty():
+		lines.append("")
+		for p in personal:
+			lines.append("★ " + p)
+	# Her sayıda iki farklı köşe
+	var secs: Array = SECTIONS.duplicate()
+	for i in range(2):
+		if secs.is_empty():
+			break
+		var sec: Array = secs.pop_at(_rng.randi() % secs.size())
+		var text := _pick(sec[0])
+		if text != "":
+			lines.append("")
+			lines.append("— %s — %s" % [sec[1], text])
 	var mine := year_review()
 	if mine != "":
 		lines.append("")
@@ -114,10 +164,22 @@ func build_newspaper(headlines: Array) -> Dictionary:
 	return {
 		"id": "gazete",
 		"type": "synthetic",
-		"title": "ZARGONYA GAZETESİ — %d yaşına bastığın yıl" % GameState.get_age(),
+		"title": "%s — %d yaşına bastığın yıl" % [MASTHEADS[(age / 3) % MASTHEADS.size()] if age > 7 else MASTHEADS[0], age],
 		"description": "\n".join(lines),
 		"choices": [{ "text": "Gazeteyi katla, hayatına dön" }],
 	}
+
+
+## Geçen gazeteden bu yana kazanılan izlerden (bayraklar) kişisel haberler.
+func _personal_news() -> Array:
+	var s := GameState
+	var stories: Dictionary = gazete.get("kisisel", {})
+	var before: Array = s.year_snapshot.get("flags", [])
+	var out: Array = []
+	for f in stories.keys():
+		if s.flags.has(f) and not before.has(f):
+			out.append(EventEngine.format_text(String(stories[f]).replace("{ad}", s.character_name)))
+	return out.slice(0, 2)
 
 
 ## Gazetenin arka sayfası: senin geçen yılın. Statlardaki değişim, para ve en büyük kayıp/kazanç.
@@ -129,6 +191,7 @@ func year_review() -> String:
 	for k in ["zeka", "sosyallik", "saglik", "ruh"]:
 		now[k] = s.get_value(k)
 	now["money_real"] = int(s.money / maxf(0.01, s.price_index))
+	now["flags"] = s.flags.duplicate()
 	s.year_snapshot = now
 	if snap.is_empty():
 		return ""
