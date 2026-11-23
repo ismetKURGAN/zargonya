@@ -182,3 +182,42 @@ func _run() -> void:
 	_check(gs.money == 0 and gs.loans.size() == n_loans + 1, "borç krediye çevrildi")
 	var ln: Dictionary = gs.loans[-1]
 	_check(absi(int(ln["weekly"]) * 260 - int(26000 * 1.35)) < 600, "taksit toplamı borç + faiz kadar (%d/hf)" % ln["weekly"])
+
+	# İlişkiler emeksiz gelişmez
+	gs.reset_new_game("female", "normal")
+	gs.current_week = 10 * 52
+	gs.living = "aile"
+	gs.weekly_plan = ["ders", "dinlen"]
+	var before_bonds := {}
+	for id in gs.relationships.keys():
+		before_bonds[id] = gs.get_rel_bond(id)
+	var grew := false
+	for w in range(104):
+		engine._apply_relationship_drift()
+		for id in gs.relationships.keys():
+			if gs.get_rel_bond(id) > int(before_bonds[id]):
+				grew = true
+	_check(not grew, "planda aile/sosyal yokken hiçbir bağ kendiliğinden artmadı")
+	var some: String = gs.relationships.keys()[0]
+	var b0: int = gs.get_rel_bond(some)
+	var msg: String = gs.spend_time_with(some)
+	_check(msg != "" and gs.get_rel_bond(some) > b0, "İlgilen bağı artırır: " + msg)
+	_check(gs.can_spend_time(gs.relationships.keys()[1]) == -1, "haftada yalnızca bir kişiye vakit ayrılır")
+	gs.current_week += 1
+	_check(gs.can_spend_time(some) > 0, "aynı kişiye hemen tekrar olmaz")
+
+	# Gazete: köşeler ve kişisel haber
+	var pol = root.get_node("Politics")
+	gs.reset_new_game("male", "normal", "Kerem")
+	gs.current_week = 12 * 52
+	gs.year_snapshot = { "flags": [] }
+	gs.add_flag("takdir_aldi")
+	var paper: Dictionary = pol.build_newspaper(pol.yearly(0.1))
+	var txt: String = paper["description"]
+	_check(txt.contains("★") and txt.contains("Kerem"), "gazetede oyuncunun haberi var")
+	_check(txt.count("— ") >= 2, "gazetede iki köşe var")
+	var titles := {}
+	for i in range(6):
+		var t: String = pol.build_newspaper(pol.yearly(0.1))["description"]
+		titles["|".join(t.split("\n").slice(3, 6))] = true
+	_check(titles.size() >= 4, "manşetler yıldan yıla değişiyor (%d farklı)" % titles.size())

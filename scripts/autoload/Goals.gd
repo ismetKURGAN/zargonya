@@ -193,7 +193,7 @@ func new_goal() -> Dictionary:
 		var b := s.get_rel_bond(rid)
 		options.append({ "id": "bag_" + rid, "kind": "rel", "key": rid, "start": b, "target": mini(100, b + 8),
 			"text": "%s ile aranı ısıt: bağınız %d olsun" % [s.get_rel_name(rid), mini(100, b + 8)],
-			"hint": "Sevdiklerine vakit ayır" })
+			"hint": "Durum sekmesinde 'İlgilen' ile ona vakit ayır" })
 	var last := String(s.hedef.get("id", ""))
 	var fresh := options.filter(func(o): return o["id"] != last)
 	if not fresh.is_empty():

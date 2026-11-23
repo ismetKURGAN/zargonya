@@ -299,24 +299,32 @@ func _apply_weekly_plan(age: int) -> void:
 		s.modify_stat("sosyallik", -1)
 
 
-## İlişkiler ilgi görmezse zayıflar; plan ve yaşam yeri bağları etkiler.
+## İlişkiler kendiliğinden gelişmez: ilgi görmeyen bağ zamanla zayıflar. Artış yalnızca
+## emekle gelir: haftalık planda "aile/ilişki" ya da "sosyal" seçmek bir kişiyi biraz yakınlaştırır,
+## "İlgilen" ile birine bilerek vakit ayırmak daha çok. Plandan gelen artış deftere yazılır.
+var plan_rel_notes: Array = []
+
+
 func _apply_relationship_drift() -> void:
 	var s := GameState
+	plan_rel_notes.clear()
 	var iliski: int = s.weekly_plan.count("iliski")
 	var sosyal: int = s.weekly_plan.count("sosyal")
 	for id in s.relationships.keys():
-		var t: String = s.relationships[id]["type"]
-		var delta := 0
 		if _rng.randf() < 0.05:
-			delta -= 1
-		if t == "aile" and s.living == "aile" and _rng.randf() < 0.04:
-			delta += 1
-		if t != "arkadas" and _rng.randf() < 0.18 * iliski:
-			delta += 1
-		if (t == "arkadas" or t == "partner") and _rng.randf() < 0.15 * sosyal:
-			delta += 1
-		if delta != 0:
-			s.modify_rel(id, delta)
+			s.modify_rel(id, -1)
+	var close: Array = s.relationships.keys().filter(func(i): return s.relationships[i]["type"] != "arkadas")
+	var friends: Array = s.relationships.keys().filter(func(i): return s.relationships[i]["type"] in ["arkadas", "partner"])
+	for k in range(iliski):
+		if not close.is_empty() and _rng.randf() < 0.3:
+			var id: String = close[_rng.randi() % close.size()]
+			s.modify_rel(id, 1)
+			plan_rel_notes.append("%s ile vakit geçirdin (+1)" % s.get_rel_name(id))
+	for k in range(sosyal):
+		if not friends.is_empty() and _rng.randf() < 0.25:
+			var id: String = friends[_rng.randi() % friends.size()]
+			s.modify_rel(id, 1)
+			plan_rel_notes.append("%s ile takıldınız (+1)" % s.get_rel_name(id))
 	if s.living != "aile" and _rng.randf() < 0.05:
 		s.modify_stat("sosyallik", 1)
 	if s.living != "aile" and s.relationships.size() <= 2 and _rng.randf() < 0.05:

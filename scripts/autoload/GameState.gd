@@ -108,6 +108,8 @@ var son_karne := -1 # son karnenin ortalaması (yoksa -1)
 ## Plastik kumbara: { "rate": harçlığın ne kadarı atılır, "amount": içindeki, "capacity": dolma sınırı }
 var kumbara: Dictionary = {}
 var year_snapshot: Dictionary = {} # geçen doğum günündeki statlar (gazetenin "senin yılın" bölümü)
+var ilgi_week := -1 # en son kiminle bilerek vakit geçirildi (haftada bir kez)
+var ilgi_cd: Dictionary = {} # kişi -> tekrar ilgilenilebilecek hafta
 var karneler: Array = [] # bütün karne ortalamaları
 ## stance: yandas | tarafsiz | muhalif (o anki iktidara göre); closeness: iktidar/muhalefetle iç içelik (0-100); origin: doğuş kademesi (0 Yoksul - 4 Zengin)
 var family := { "stance": "tarafsiz", "closeness": 0, "origin": 2 }
@@ -180,7 +182,7 @@ const LIVING_COSTS := {
 }
 
 const SAVE_FIELDS := [
-	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "ders_hafta", "son_karne", "hedef", "bulmaca_cozulen", "bulmaca_sira", "ders_puan", "ders_hafta", "son_karne", "karneler", "kumbara", "year_snapshot", "current_week", "life_stage", "exam_system",
+	"stats", "hidden_stats", "character_name", "gender", "character_id", "torpil_ready_week", "kayirma", "reddetme", "makam_week", "hayal", "hayal_adim", "yildiz", "hedefler_tamam", "bulmaca_cozulen", "ders_hafta", "son_karne", "hedef", "bulmaca_cozulen", "bulmaca_sira", "ders_puan", "ders_hafta", "son_karne", "karneler", "kumbara", "year_snapshot", "ilgi_week", "ilgi_cd", "current_week", "life_stage", "exam_system",
 	"zargonya", "triggered_event_ids", "scheduled_events", "event_log", "flags", "event_cooldowns",
 	"weekly_plan", "difficulty", "money", "price_index", "living", "rent_extra", "job", "relationships",
 	"assets", "loans", "investments", "inflation_rate", "peak_money", "policy", "next_election_week",
@@ -701,6 +703,52 @@ func get_rel_name(id: String) -> String:
 	return String(relationships[id]["name"])
 
 
+## İlişkiler ancak emekle gelişir: oyuncu haftada bir kez birine bilerek vakit ayırabilir.
+## Aynı kişiye en erken 4 haftada bir. Arkadaş ve sevgiliyle vakit biraz para da tutar.
+const ILGI_CD := 4
+
+
+func can_spend_time(id: String) -> int:
+	## 0: şimdi olur; >0: kaç hafta sonra olur; -1: bu hafta başkasına ayrıldı
+	if not relationships.has(id):
+		return 99
+	if ilgi_week == current_week:
+		return -1
+	return maxi(0, int(ilgi_cd.get(id, 0)) - current_week)
+
+
+func spend_time_with(id: String) -> String:
+	if can_spend_time(id) != 0:
+		return ""
+	var r: Dictionary = relationships[id]
+	var t: String = r["type"]
+	var n: String = r["name"]
+	var lines := {
+		"aile": ["%s'la oturup çay içtiniz, eski fotoğraflara baktınız.", "%s'la pazara gittiniz; dönüşte poşetleri sen taşıdın.", "%s'la mutfakta birlikte yemek yaptınız."],
+		"arkadas": ["%s'la sahilde uzun bir yürüyüş yaptınız.", "%s'la simitçide oturup dertleştiniz.", "%s'la eski şarkıları açıp güldünüz."],
+		"partner": ["%s'la baş başa bir akşam geçirdiniz.", "%s için kâğıttan bir çiçek katladın.", "%s'la telefonları kapatıp sadece konuştunuz."],
+		"es": ["%s'la baş başa bir akşam geçirdiniz.", "%s'la çocukluk fotoğraflarınıza baktınız.", "%s'la ertelediğiniz yürüyüşe nihayet çıktınız."],
+		"cocuk": ["%s'la kâğıttan gemi yapıp küvette yüzdürdünüz.", "%s'a masal okudun, uyuyakaldınız.", "%s'la parkta salıncakta yarıştınız."],
+		"kardes": ["%s'la eski oyunlarınızı oynadınız.", "%s'la gece yarısına kadar konuştunuz.", "%s'la annenlere birlikte sürpriz yaptınız."],
+	}
+	var pool: Array = lines.get(t, lines["arkadas"])
+	var text := TrEk.apply(String(pool[randi() % pool.size()]) % n, n)
+	if id == "anne" or id == "baba":
+		text = text.replace(n + "'", n) # "Annenle", "Babanla": cins isimde kesme yok
+	var cost := 0
+	if t == "arkadas" or t == "partner":
+		cost = scaled(25)
+	var bond := int(r["bond"])
+	var gain := randi_range(2, 4) if bond < 85 else 1
+	modify_rel(id, gain)
+	modify_stat("ruh", 1)
+	if cost > 0:
+		add_money(-cost)
+	ilgi_week = current_week
+	ilgi_cd[id] = current_week + ILGI_CD
+	return "%s (%s +%d%s)" % [text, n, gain, (", -" + zl(cost)) if cost > 0 else ""]
+
+
 func modify_rel(id: String, delta: int) -> void:
 	if relationships.has(id):
 		relationships[id]["bond"] = clampi(int(relationships[id]["bond"]) + delta, 0, 100)
@@ -883,6 +931,8 @@ func reset_new_game(selected_gender: String = "male", selected_difficulty: Strin
 	son_karne = -1
 	kumbara = {}
 	year_snapshot = {}
+	ilgi_week = -1
+	ilgi_cd = {}
 	karneler = []
 	# Herkes sıradan başlar; yükselmek emek ister.
 	stats = { "zeka": 42 + randi_range(-4, 4), "sosyallik": 40 + randi_range(-4, 4), "saglik": 55, "ruh": 58, "finans": int(diff()["finans"]) }

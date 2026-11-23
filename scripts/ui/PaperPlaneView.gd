@@ -25,9 +25,10 @@ const GROUND_DARK := Color("#C4B083")
 const COLORS := [Color("#4E8C88"), Color("#6B4E71"), Color("#B8674A")]
 const RANGE_M := 32.0
 const AIM_TIME := 7.0 # saniye; süre bitince eldeki isabetle atılır
-const FILL_IN := 0.40 # içerdeyken saniyede dolma
-const DRAIN_OUT := 0.28 # dışarıdayken saniyede boşalma
-const START_METER := 0.3
+const FILL_IN := 0.38 # içerdeyken saniyede dolma
+const DRAIN_OUT := 0.18 # dışarıdayken saniyede boşalma
+const START_METER := 0.35
+const GRACE := 1.2 # ilk saniyelerde isabet düşmez: parmağını şeride getirmeye vakit
 const KEY_SPEED := 1.5 # klavyeyle imlecin hızı (şerit/sn)
 const RELEASE_TIME := 0.3
 
@@ -160,8 +161,10 @@ func _process(delta: float) -> void:
 			if inside and not was:
 				_sparkle = 1.0
 				Ses.play("tik", -6.0, 0.15)
-			meter = clampf(meter + (FILL_IN if inside else -DRAIN_OUT) * delta, 0.0, 1.0)
-			if meter >= 1.0 or meter <= 0.0 or _aim_t >= AIM_TIME:
+			var drain := DRAIN_OUT if _aim_t > GRACE else 0.0
+			meter = clampf(meter + (FILL_IN if inside else -drain) * delta, 0.0, 1.0)
+			# İsabet sıfırlansa da süre bitene kadar toparlamak mümkün
+			if meter >= 1.0 or _aim_t >= AIM_TIME:
 				_release()
 		"atis":
 			_anim += delta
