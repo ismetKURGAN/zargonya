@@ -176,7 +176,7 @@
     },
     "probability": 0.03,
     "title": "Plastik Kumbara",
-    "description": "Babaannen pazardan pembe, plastik bir domuz kumbara getirdi: 'Bunun tıpası yok, kırılmaz da. Dolunca keseriz, istediğini alırsın.' İçine şimdiden iki bozukluk attı; biri yabancı para.",
+    "description": "Babaannen bankadan silindir şeklinde, üstü yarıklı, kırmızı kapaklı plastik bir kumbara getirdi. 'Bunun kapağı açılmaz, kırılmaz da. Dolunca keseriz, istediğini alırsın.' İçine şimdiden iki bozukluk attı; biri yabancı para.",
     "choices": [
       {
         "text": "Her hafta harçlığının yarısını at",
@@ -448,7 +448,7 @@
     "id": "kumbara_doldu",
     "type": "scheduled",
     "title": "Kumbara Doldu!",
-    "description": "Plastik domuz artık sallayınca ses çıkarmıyor: tıka basa dolu, {tutar} ZL. Babaannen mutfaktan maket bıçağını getirdi: 'Hadi bakalım, ne alacaksın?'",
+    "description": "Silindir kumbara artık sallayınca ses çıkarmıyor: yarıktan bozukluk sığmıyor, tıka basa dolu, {tutar} ZL. Babaannen mutfaktan maket bıçağını getirdi: 'Hadi bakalım, ne alacaksın?'",
     "choices": [
       {
         "text": "Bisiklet al, mahallenin en hızlısı ol",
